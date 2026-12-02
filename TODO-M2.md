@@ -30,6 +30,7 @@ All of this is in `packages/core`, web-standard APIs only, unless noted.
    - Translate `allowedDomains` into Tavily's include-domains filter, then filter again in our code.
    - Add the query budget: one search per claim, a second only if the first has no allow-listed hit, and a cap of about 25 per check.
    - Brave is the second adapter and can come after M2 if time is short.
+     3b. **Unlisted-hit hook:** the allow-list filter returns dropped, non-blocked hits (domain and example URL only) alongside the kept ones, so M5b can build source suggestions on it. They are never cited.
 4. **Verbatim check:** a pure function that normalizes whitespace and quotes and requires the passage to appear in the fetched or returned page text. Tests included.
 5. **Pipeline steps** (prompts in `prompts/`, the user text always inside delimited blocks)
    - Segment, classify and atomize.

@@ -228,22 +228,22 @@ sources:
   - domain: zeit.de
     tier: 3
     region: de
-    rationale: National weekly newspaper; secondary source (REVIEW - confirm you want it).
+    rationale: National weekly newspaper; secondary source.
     evidence: https://www.zeit.de/impressum/index
   - domain: sueddeutsche.de
     tier: 3
     region: de
-    rationale: National daily newspaper; secondary source (REVIEW - confirm you want it).
+    rationale: National daily newspaper; secondary source.
     evidence: https://www.sueddeutsche.de/impressum
   - domain: faz.net
     tier: 3
     region: de
-    rationale: National daily newspaper; secondary source (REVIEW - confirm you want it).
+    rationale: National daily newspaper; secondary source.
     evidence: https://www.faz.net/impressum
   - domain: spiegel.de
     tier: 3
     region: de
-    rationale: National news magazine; secondary source (REVIEW - confirm you want it).
+    rationale: National news magazine; secondary source.
     evidence: https://www.spiegel.de/impressum
   - domain: bbc.com
     tier: 3
@@ -256,12 +256,13 @@ sources:
     rationale: Quality daily with published editorial code; secondary source (opinion section is not evidence).
     evidence: https://www.theguardian.com/info/about-guardian-us
 
-  # Candidates NOT enabled yet (need a decision or a verified evidence link):
-  #   dpa-Faktencheck (dpa-factchecking.com?)  - listed in PLAN.md, exact domain and IFCN status to confirm
-  #   mimikama.org (AT)                         - fact-checker, IFCN status to confirm
-  #   br.de (#Faktenfuchs)                      - public broadcaster fact-check desk, path to confirm
-  #   bund.de / bmj / bmwk ministries           - add per topic if wanted
-  #   eurostat data pages live under europa.eu  - already covered above
+  # Candidates NOT enabled yet (checked 2026-12-02, none confirmable well enough to add):
+  #   dpa-Faktencheck   - IFCN signatory (assessment found), but its article domain/path is unclear:
+  #                       dpa-factchecking.com was the hub, the dpa website is being renewed. Needs the exact current URL.
+  #   BR24 #Faktenfuchs - IFCN assessment found, but the latest badge seen ran 2023-11-03 to 2024-11-03; renewal and exact br.de path not confirmed.
+  #   mimikama.org (AT) - IFCN signatory status not confirmed.
+  #   bund.de / bmj / bmwk ministries - add per topic if wanted.
+  #   Eurostat data pages live under europa.eu - already covered above.
 
 blocklist:
   - domain: rt.com
