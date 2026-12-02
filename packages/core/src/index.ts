@@ -4,3 +4,7 @@
 export { APP_NAME, healthSchema, type Health } from "./health.js";
 export * from "./schema.js";
 export { fixtures } from "./fixtures/index.js";
+export * from "./sources.js";
+export * from "./verbatim.js";
+export * from "./decide.js";
+export * from "./scoring.js";

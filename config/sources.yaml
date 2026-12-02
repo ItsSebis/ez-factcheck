@@ -1,0 +1,283 @@
+# EZ-Factcheck source policy.  *** DRAFT 1: needs review by the maintainer before M2 is merged. ***
+#
+# Only domains listed here may be cited as evidence. Everything else is dropped.
+# Matching: a source entry matches its domain and all subdomains. If `pathPrefix`
+# is set, it only matches URLs whose path starts with it (most specific entry wins).
+# The blocklist always wins over the source list.
+#
+# Every entry needs: domain, tier, region, rationale, evidence (a URL that shows why
+# the source is reputable, e.g. an IFCN signatory page or the institution's mandate).
+#
+# Tiers:  1 = primary (statistics offices, official bodies, courts, parliaments, journals)
+#         2 = established fact-checkers and wire services
+#         3 = context only (encyclopedias, quality press): never enough alone for true/false
+# Regions: de, eu, int (international bodies), us, uk. DE/EU entries are searched first.
+#
+# Evidence links below were written from general knowledge and are NOT yet re-verified;
+# the reviewer should click through them (see NEEDS-FROM-SEBI.md).
+
+version: "2026-12-02-draft1"
+
+sources:
+  # ---------------------------------------------------------------- Tier 1, Germany
+  - domain: destatis.de
+    tier: 1
+    region: de
+    rationale: Federal Statistical Office of Germany, the official producer of German national statistics.
+    evidence: https://www.destatis.de/EN/Service/About-us/_node.html
+  - domain: bundesbank.de
+    tier: 1
+    region: de
+    rationale: German central bank, primary source for monetary and financial statistics.
+    evidence: https://www.bundesbank.de/en/bundesbank
+  - domain: rki.de
+    tier: 1
+    region: de
+    rationale: Robert Koch Institute, the federal public health institute (infection and disease statistics).
+    evidence: https://www.rki.de/EN/Home/homepage_node.html
+  - domain: bundestag.de
+    tier: 1
+    region: de
+    rationale: German parliament; primary source for bills, debates, minutes and votes (incl. dip.bundestag.de).
+    evidence: https://www.bundestag.de/en
+  - domain: bundesrat.de
+    tier: 1
+    region: de
+    rationale: Federal Council; primary source for state-level legislative documents.
+    evidence: https://www.bundesrat.de/EN/homepage/homepage-node.html
+  - domain: bundesverfassungsgericht.de
+    tier: 1
+    region: de
+    rationale: Federal Constitutional Court; primary source for its own rulings.
+    evidence: https://www.bundesverfassungsgericht.de/EN/Homepage/home_node.html
+  - domain: bundesgerichtshof.de
+    tier: 1
+    region: de
+    rationale: Federal Court of Justice; primary source for its own rulings.
+    evidence: https://www.bundesgerichtshof.de/DE/Home/home_node.html
+  - domain: gesetze-im-internet.de
+    tier: 1
+    region: de
+    rationale: Official portal for federal law texts, run by the Federal Ministry of Justice.
+    evidence: https://www.gesetze-im-internet.de/
+  - domain: bundesregierung.de
+    tier: 1
+    region: de
+    rationale: Federal Government; primary source for government decisions and statements (not for neutral assessment of them).
+    evidence: https://www.bundesregierung.de/breg-en
+  - domain: umweltbundesamt.de
+    tier: 1
+    region: de
+    rationale: Federal Environment Agency; primary source for German emissions and environmental data.
+    evidence: https://www.umweltbundesamt.de/en
+  - domain: dwd.de
+    tier: 1
+    region: de
+    rationale: German Weather Service; official weather and climate data for Germany.
+    evidence: https://www.dwd.de/EN/Home/home_node.html
+  - domain: arbeitsagentur.de
+    tier: 1
+    region: de
+    rationale: Federal Employment Agency; official labour market statistics (statistik.arbeitsagentur.de).
+    evidence: https://www.arbeitsagentur.de/en/welcome
+
+  # ---------------------------------------------------------------- Tier 1, EU
+  - domain: europa.eu
+    tier: 1
+    region: eu
+    rationale: Official domain of EU institutions and bodies (Eurostat, Commission, Parliament, Council, ECB, EUR-Lex, courts, agencies).
+    evidence: https://european-union.europa.eu/institutions-law-budget_en
+
+  # ---------------------------------------------------------------- Tier 1, international
+  - domain: who.int
+    tier: 1
+    region: int
+    rationale: World Health Organization; primary source for global health data and guidance.
+    evidence: https://www.who.int/about
+  - domain: imf.org
+    tier: 1
+    region: int
+    rationale: International Monetary Fund; primary source for its own economic data and forecasts.
+    evidence: https://www.imf.org/en/About
+  - domain: oecd.org
+    tier: 1
+    region: int
+    rationale: OECD; primary source for comparable economic and social statistics.
+    evidence: https://www.oecd.org/en/about.html
+  - domain: un.org
+    tier: 1
+    region: int
+    rationale: United Nations; primary source for UN reports and resolutions.
+    evidence: https://www.un.org/en/about-us
+  - domain: worldbank.org
+    tier: 1
+    region: int
+    rationale: World Bank; primary source for development and economic indicators.
+    evidence: https://www.worldbank.org/en/about
+  - domain: ipcc.ch
+    tier: 1
+    region: int
+    rationale: Intergovernmental Panel on Climate Change; primary source for its assessment reports.
+    evidence: https://www.ipcc.ch/about/
+  - domain: nih.gov
+    tier: 1
+    region: us
+    rationale: US National Institutes of Health; hosts PubMed and PubMed Central (pubmed.ncbi.nlm.nih.gov), the index of peer-reviewed biomedical literature.
+    evidence: https://pubmed.ncbi.nlm.nih.gov/about/
+  - domain: cdc.gov
+    tier: 1
+    region: us
+    rationale: US Centers for Disease Control and Prevention; official US health statistics.
+    evidence: https://www.cdc.gov/about/index.html
+  - domain: nature.com
+    tier: 1
+    region: int
+    rationale: Peer-reviewed journals (Nature and sister journals). Peer review applies to research articles, not to news or opinion pieces on the site.
+    evidence: https://www.nature.com/nature/for-authors/peer-review
+  - domain: science.org
+    tier: 1
+    region: us
+    rationale: Peer-reviewed journals of the AAAS (Science). Research articles only, not news or editorials.
+    evidence: https://www.science.org/content/page/science-journals-editorial-policies
+  - domain: thelancet.com
+    tier: 1
+    region: uk
+    rationale: Peer-reviewed medical journals. Research articles only, not comment pieces.
+    evidence: https://www.thelancet.com/pb-assets/Lancet/authors/tl-info-for-authors.pdf
+  - domain: bmj.com
+    tier: 1
+    region: uk
+    rationale: Peer-reviewed medical journals (BMJ). Research articles only, not opinion pieces.
+    evidence: https://www.bmj.com/about-bmj/resources-authors
+  - domain: cochranelibrary.com
+    tier: 1
+    region: int
+    rationale: Cochrane systematic reviews, a standard source for evidence on medical interventions.
+    evidence: https://www.cochranelibrary.com/about/about-cochrane-reviews
+
+  # ---------------------------------------------------------------- Tier 2, fact-checkers and wires
+  - domain: correctiv.org
+    pathPrefix: /faktencheck
+    tier: 2
+    region: de
+    rationale: CORRECTIV.Faktencheck, German fact-checking unit and IFCN signatory.
+    evidence: https://ifcncodeofprinciples.poynter.org/signatories
+  - domain: tagesschau.de
+    pathPrefix: /faktenfinder
+    tier: 2
+    region: de
+    rationale: Faktenfinder, the fact-checking desk of ARD-aktuell (public broadcaster). Only this path; the rest of tagesschau.de is Tier 3.
+    evidence: https://www.tagesschau.de/faktenfinder/ueber-uns
+  - domain: faktencheck.afp.com
+    tier: 2
+    region: de
+    rationale: AFP Faktencheck, the German-language fact-checking of Agence France-Presse (IFCN signatory).
+    evidence: https://ifcncodeofprinciples.poynter.org/signatories
+  - domain: reuters.com
+    tier: 2
+    region: int
+    rationale: International wire service with a published editorial standards policy.
+    evidence: https://www.thomsonreuters.com/en/about-us/trust-principles.html
+  - domain: apnews.com
+    tier: 2
+    region: us
+    rationale: Associated Press, wire service with published news values and principles (AP Fact Check also IFCN signatory).
+    evidence: https://www.ap.org/about/news-values-and-principles/
+  - domain: snopes.com
+    tier: 2
+    region: us
+    rationale: Established US fact-checker, IFCN signatory.
+    evidence: https://ifcncodeofprinciples.poynter.org/signatories
+  - domain: politifact.com
+    tier: 2
+    region: us
+    rationale: US fact-checker run by the Poynter Institute, IFCN signatory.
+    evidence: https://ifcncodeofprinciples.poynter.org/signatories
+  - domain: factcheck.org
+    tier: 2
+    region: us
+    rationale: FactCheck.org, project of the Annenberg Public Policy Center, IFCN signatory.
+    evidence: https://ifcncodeofprinciples.poynter.org/signatories
+  - domain: fullfact.org
+    tier: 2
+    region: uk
+    rationale: UK independent fact-checking charity, IFCN signatory.
+    evidence: https://ifcncodeofprinciples.poynter.org/signatories
+
+  # ---------------------------------------------------------------- Tier 3, context only
+  - domain: wikipedia.org
+    tier: 3
+    region: int
+    rationale: Encyclopedia; useful for background and pointers to primary sources, but anyone can edit it.
+    evidence: https://en.wikipedia.org/wiki/Wikipedia:Reliable_sources
+  - domain: britannica.com
+    tier: 3
+    region: int
+    rationale: Editor-curated encyclopedia; background only.
+    evidence: https://www.britannica.com/about-us
+  - domain: tagesschau.de
+    tier: 3
+    region: de
+    rationale: Public-broadcaster news (ARD-aktuell); quality reporting, secondary source.
+    evidence: https://www.tagesschau.de/ueber-uns
+  - domain: deutschlandfunk.de
+    tier: 3
+    region: de
+    rationale: Public-broadcaster radio news; secondary source.
+    evidence: https://www.deutschlandfunk.de/ueber-uns
+  - domain: zeit.de
+    tier: 3
+    region: de
+    rationale: National weekly newspaper; secondary source (REVIEW - confirm you want it).
+    evidence: https://www.zeit.de/impressum/index
+  - domain: sueddeutsche.de
+    tier: 3
+    region: de
+    rationale: National daily newspaper; secondary source (REVIEW - confirm you want it).
+    evidence: https://www.sueddeutsche.de/impressum
+  - domain: faz.net
+    tier: 3
+    region: de
+    rationale: National daily newspaper; secondary source (REVIEW - confirm you want it).
+    evidence: https://www.faz.net/impressum
+  - domain: spiegel.de
+    tier: 3
+    region: de
+    rationale: National news magazine; secondary source (REVIEW - confirm you want it).
+    evidence: https://www.spiegel.de/impressum
+  - domain: bbc.com
+    tier: 3
+    region: uk
+    rationale: Public broadcaster with published editorial guidelines; secondary source.
+    evidence: https://www.bbc.com/editorialguidelines/guidelines
+  - domain: theguardian.com
+    tier: 3
+    region: uk
+    rationale: Quality daily with published editorial code; secondary source (opinion section is not evidence).
+    evidence: https://www.theguardian.com/info/about-guardian-us
+
+  # Candidates NOT enabled yet (need a decision or a verified evidence link):
+  #   dpa-Faktencheck (dpa-factchecking.com?)  - listed in PLAN.md, exact domain and IFCN status to confirm
+  #   mimikama.org (AT)                         - fact-checker, IFCN status to confirm
+  #   br.de (#Faktenfuchs)                      - public broadcaster fact-check desk, path to confirm
+  #   bund.de / bmj / bmwk ministries           - add per topic if wanted
+  #   eurostat data pages live under europa.eu  - already covered above
+
+blocklist:
+  - domain: rt.com
+    rationale: Russian state media (RT, incl. de.rt.com); broadcast and distribution banned in the EU under Council sanctions since 2022.
+    evidence: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R0350
+  - domain: sputniknews.com
+    rationale: Russian state media (Sputnik); banned in the EU under the same sanctions regulation.
+    evidence: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R0350
+  - domain: infowars.com
+    rationale: Repeated publication of fabricated claims; held liable for defamation over false claims in US courts.
+    evidence: https://en.wikipedia.org/wiki/Infowars
+  - domain: naturalnews.com
+    rationale: Well-documented health misinformation site.
+    evidence: https://en.wikipedia.org/wiki/NaturalNews
+  - domain: anonymousnews.org
+    rationale: German disinformation site, repeatedly debunked by German fact-checkers.
+    evidence: https://correctiv.org/faktencheck/
+  # Candidates NOT enabled yet (contested, need your call): compact-online.de, epochtimes.de,
+  # tichyseinblick.de, reitschuster.de, nachdenkseiten.de, rtde.live.
