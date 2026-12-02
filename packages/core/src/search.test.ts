@@ -81,6 +81,36 @@ describe("searchForClaim", () => {
     const d = s.calls[0]!.domains;
     expect(d.indexOf("destatis.de")).toBeLessThan(d.indexOf("who.int"));
   });
+  it("searches only decisive tiers and treats Tier-3 hits as no hit", async () => {
+    const s = fakeSearch(
+      [hit("https://www.spiegel.de/a"), hit("https://www.tagesschau.de/inland/b")],
+      [hit("https://www.destatis.de/c")],
+    );
+    const r = await searchForClaim({
+      provider: s,
+      policy,
+      budget: budget(),
+      query: "q1",
+      reformulate: () => "q2",
+    });
+    expect(s.calls[0]!.domains).not.toContain("spiegel.de");
+    expect(s.calls[0]!.domains).not.toContain("wikipedia.org");
+    expect(s.calls[0]!.domains).toContain("destatis.de");
+    expect(r.searches).toBe(2);
+    expect(r.hits.map((h) => h.host)).toEqual(["destatis.de"]);
+  });
+  it("can include Tier 3 when asked to", async () => {
+    const s = fakeSearch([hit("https://www.spiegel.de/a")]);
+    const r = await searchForClaim({
+      provider: s,
+      policy,
+      budget: budget(),
+      query: "q1",
+      maxTier: 3,
+    });
+    expect(s.calls[0]!.domains).toContain("spiegel.de");
+    expect(r.hits).toHaveLength(1);
+  });
   it("reformulates once when the first search yields no listed hit, and keeps unlisted hits from both", async () => {
     const s = fakeSearch(
       [hit("https://blog-a.example/1")],

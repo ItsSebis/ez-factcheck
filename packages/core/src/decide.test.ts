@@ -216,6 +216,12 @@ describe("recency", () => {
     expect(d.flags).toMatchObject({ undated: true, outdated: false });
     expect(d.confidence).toBe("medium");
   });
+  it("skips the recency check for claims about a past period", () => {
+    const e = [ev(1, "supports", { date: "2019-03-01" })];
+    const d = decide({ checkable: true, evidence: e }, { now, recency: false });
+    expect(d.flags.outdated).toBe(false);
+    expect(d.confidence).toBe("medium");
+  });
   it("respects maxAgeDays", () => {
     const e = [ev(1, "supports", { date: "2026-01-01" })];
     expect(decide({ checkable: true, evidence: e }, { now, maxAgeDays: 30 }).flags.outdated).toBe(

@@ -32,6 +32,8 @@ export function estimateInputTokens(system: string, input: GenerateArgs<unknown>
 
 export class RunBudget {
   tokensUsed = 0;
+  inputTokens = 0;
+  outputTokens = 0;
   searchesUsed = 0;
   searchCredits = 0;
   costUsd = 0;
@@ -57,6 +59,8 @@ export class RunBudget {
 
   recordUsage(u: Usage): void {
     this.tokensUsed += u.inputTokens + u.outputTokens;
+    this.inputTokens += u.inputTokens;
+    this.outputTokens += u.outputTokens;
     if (u.costUsd !== undefined) {
       this.costUsd += u.costUsd;
       this.costReported = true;

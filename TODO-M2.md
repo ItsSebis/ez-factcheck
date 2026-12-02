@@ -63,6 +63,6 @@ I can start on items 1, 4, 6 and 8 (the pure, key-free parts) right away.
 
 ## Progress (updated 2026-12-02)
 
-- Done: items 1, 4, 6, 8 (commit 02d5707); provider layer: interfaces, typed errors with secret redaction, OpenAI-compatible adapter (json_schema, json_object, prompt-only fallback, one repair retry), Tavily adapter, run budget, allow-list filter with the unlisted-hit hook (3b), claim search with the two-query budget logic. Live smoke tests pass for OpenRouter and Tavily; Gemini passes for `gemini-3.5-flash-lite`.
-- Open: Gemini free tier returns 503 or 429 for the stronger models (see commit message), so verify/judge on Gemini needs a decision.
-- Next: pipeline steps and prompts (5), judge pass (7), `runCheck()` and SSE (9), golden evals (10).
+- Done: items 1, 3, 3b, 4, 6, 8 (key-free parts and provider layer) and 5, 7, 9 (pipeline steps, prompts, judge pass, `runCheck()` as an async generator with progress, warning and diagnostics events).
+- Live runs against OpenRouter (gpt-5-nano + deepseek-v4-pro) and Tavily: both claims of the sample text usually get the right verdict with verified Tier-1 quotes; failures degrade to `unverifiable`, never to a wrong verdict. A run takes 50 to 120 seconds, dominated by deepseek-v4-pro latency.
+- Open: SSE route in `apps/api` (second half of 9), golden eval set and runner (10), second endpoint run on Gemini, model latency decision.

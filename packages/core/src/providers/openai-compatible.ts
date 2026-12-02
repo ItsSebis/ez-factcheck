@@ -56,6 +56,9 @@ export const OPENAI_COMPATIBLE_PRESETS = {
   },
 } as const satisfies Record<string, Omit<OpenAICompatibleConfig, "apiKey">>;
 
+/** Ceiling for the truncation retry. */
+const MAX_RETRY_TOKENS = 16_000;
+
 const DOWNGRADE: Record<StructuredMode, StructuredMode | undefined> = {
   json_schema: "json_object",
   json_object: "prompt",
@@ -121,7 +124,7 @@ export class OpenAICompatibleProvider implements LLMProvider {
     let reply: { content: string; usage: Usage };
     for (;;) {
       try {
-        reply = await this.complete(args, baseMessages(mode), mode, jsonSchema);
+        reply = await this.completeWithRoom(args, baseMessages(mode), mode, jsonSchema);
         break;
       } catch (e) {
         const next = DOWNGRADE[mode];
@@ -152,7 +155,7 @@ export class OpenAICompatibleProvider implements LLMProvider {
         content: `That reply was not valid: ${first.problem}. Reply again with ONLY the corrected JSON object.`,
       },
     ];
-    const retry = await this.complete(args, repair, mode, jsonSchema);
+    const retry = await this.completeWithRoom(args, repair, mode, jsonSchema);
     usage = addUsage(usage, retry.usage);
     const second = parseAndValidate(retry.content, args.schema);
     if (second.ok) return { data: second.data, usage };
@@ -177,6 +180,26 @@ export class OpenAICompatibleProvider implements LLMProvider {
         ? { type: "text", text: p.text }
         : { type: "image_url", image_url: { url: `data:${p.mimeType};base64,${p.dataBase64}` } },
     );
+  }
+
+  /**
+   * Reasoning models can spend the whole token cap on hidden thinking and return nothing
+   * (finish_reason "length"). Retry once with double the cap, up to a ceiling.
+   */
+  private async completeWithRoom<T>(
+    args: GenerateArgs<T>,
+    messages: Message[],
+    mode: StructuredMode,
+    jsonSchema: Record<string, unknown>,
+  ): Promise<{ content: string; usage: Usage }> {
+    try {
+      return await this.complete(args, messages, mode, jsonSchema);
+    } catch (e) {
+      if (!(e instanceof ProviderError) || e.kind !== "output_truncated") throw e;
+      const bigger = Math.min(args.maxTokens * 2, MAX_RETRY_TOKENS);
+      if (bigger <= args.maxTokens) throw e;
+      return this.complete({ ...args, maxTokens: bigger }, messages, mode, jsonSchema);
+    }
   }
 
   private async complete<T>(

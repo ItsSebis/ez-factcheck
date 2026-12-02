@@ -14,6 +14,10 @@ export type HttpResult = {
 
 const MAX_ERROR_TEXT = 300;
 
+function isTimeout(e: unknown): boolean {
+  return e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
+}
+
 export function parseRetryAfter(headers: Headers, nowMs: number = Date.now()): number | undefined {
   const v = headers.get("retry-after");
   if (!v) return undefined;
@@ -45,7 +49,7 @@ export async function postJson(args: {
       signal: AbortSignal.timeout(args.timeoutMs),
     });
   } catch (e) {
-    const timedOut = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
+    const timedOut = isTimeout(e);
     throw new ProviderError(
       timedOut ? "timeout" : "network",
       args.provider,
@@ -60,6 +64,17 @@ export async function postJson(args: {
   try {
     text = await res.text();
   } catch (e) {
+    // The request timeout also covers reading the body, so a slow model can time out here.
+    if (isTimeout(e))
+      throw new ProviderError(
+        "timeout",
+        args.provider,
+        `Request timed out after ${args.timeoutMs} ms`,
+        {
+          status: res.status,
+          cause: e,
+        },
+      );
     throw new ProviderError(
       "network",
       args.provider,

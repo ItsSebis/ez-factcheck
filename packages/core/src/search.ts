@@ -75,11 +75,17 @@ export async function searchForClaim(args: {
   max?: number;
   region?: Region;
   regionOrder?: readonly Region[];
+  /**
+   * Highest tier to search for and return. Default 2: Tier-3 sources can never decide a verdict,
+   * and searching them lets them crowd primary sources out of the top results.
+   */
+  maxTier?: 1 | 2 | 3;
 }): Promise<ClaimSearchResult> {
-  const domains = allowedDomains(
-    args.policy,
-    args.regionOrder ? { regionOrder: args.regionOrder } : {},
-  );
+  const maxTier = args.maxTier ?? 2;
+  const domains = allowedDomains(args.policy, {
+    maxTier,
+    ...(args.regionOrder ? { regionOrder: args.regionOrder } : {}),
+  });
   const out: ClaimSearchResult = { hits: [], unlisted: [], blocked: 0, searches: 0, queries: [] };
   const seenUnlisted = new Set<string>();
 
@@ -103,8 +109,10 @@ export async function searchForClaim(args: {
         seenUnlisted.add(u.host);
         out.unlisted.push(u);
       }
-    out.hits.push(...filtered.allowed);
-    return filtered.allowed.length > 0;
+    // Path rules can still turn a domain-level match into Tier 3 (e.g. tagesschau.de outside /faktenfinder).
+    const usable = filtered.allowed.filter((h) => h.entry.tier <= maxTier);
+    out.hits.push(...usable);
+    return usable.length > 0;
   };
 
   if (await attempt(args.query)) return out;

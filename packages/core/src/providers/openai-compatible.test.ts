@@ -248,9 +248,31 @@ describe("error mapping", () => {
     ]);
     await expect(nested.p.generateStructured(args)).rejects.toMatchObject({ kind: "server" });
   });
-  it("reports truncation by reasoning models instead of retrying", async () => {
-    const { p, requests } = make([jsonResponse(completion("", { finish: "length" }))]);
+  it("retries once with double the token cap when a reasoning model runs out of tokens", async () => {
+    const { p, requests } = make([
+      jsonResponse(completion("", { finish: "length" })),
+      jsonResponse(completion(ok)),
+    ]);
+    const out = await p.generateStructured(args);
+    expect(out.data.n).toBe(1);
+    expect(requests.map((r) => r.body.max_tokens)).toEqual([500, 1000]);
+  });
+  it("gives up after that one retry", async () => {
+    const { p, requests } = make([
+      jsonResponse(completion("", { finish: "length" })),
+      jsonResponse(completion("", { finish: "length" })),
+    ]);
     await expect(p.generateStructured(args)).rejects.toMatchObject({ kind: "output_truncated" });
+    expect(requests).toHaveLength(2);
+  });
+  it("reports truncation by reasoning models instead of retrying forever", async () => {
+    const { p, requests } = make([
+      jsonResponse(completion("", { finish: "length" })),
+      jsonResponse(completion("", { finish: "length" })),
+    ]);
+    await expect(p.generateStructured({ ...args, maxTokens: 20_000 })).rejects.toMatchObject({
+      kind: "output_truncated",
+    });
     expect(requests).toHaveLength(1);
   });
   it("maps network failures and timeouts", async () => {
@@ -258,6 +280,21 @@ describe("error mapping", () => {
     await expect(net.p.generateStructured(args)).rejects.toMatchObject({ kind: "network" });
     const to = make([Object.assign(new Error("t"), { name: "TimeoutError" })]);
     await expect(to.p.generateStructured(args)).rejects.toMatchObject({ kind: "timeout" });
+  });
+  it("classifies a timeout while reading the body as a timeout, not a network error", async () => {
+    const slow = new Response(
+      new ReadableStream({
+        pull() {
+          throw Object.assign(new Error("aborted"), { name: "TimeoutError" });
+        },
+      }),
+      { status: 200 },
+    );
+    const { p } = make([slow]);
+    await expect(p.generateStructured(args)).rejects.toMatchObject({
+      kind: "timeout",
+      retryable: true,
+    });
   });
   it("rejects a malformed 200 body", async () => {
     const { p } = make([new Response("<html>gateway</html>", { status: 200 })]);

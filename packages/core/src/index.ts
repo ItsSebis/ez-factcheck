@@ -10,3 +10,8 @@ export * from "./decide.js";
 export * from "./scoring.js";
 export * from "./providers/index.js";
 export * from "./search.js";
+export * from "./prompts/generated.js";
+export * from "./pipeline/run-check.js";
+export { explainClaim, summarize, limitations } from "./pipeline/explain.js";
+export { locateQuote } from "./pipeline/locate.js";
+export { escapeUntrusted, untrustedBlock } from "./pipeline/untrusted.js";

@@ -1,0 +1,128 @@
+import type { EvidenceItem } from "../decide.js";
+import { PROMPTS } from "../prompts/generated.js";
+import type { LLMProvider } from "../providers/types.js";
+import type { ListedHit } from "../search.js";
+import { preparePage, verifyPassage } from "../verbatim.js";
+import { evidenceSchema } from "./schemas.js";
+import { tag, untrustedBlock } from "./untrusted.js";
+
+/** Evidence that survived the allow-list and the verbatim check. */
+export type VerifiedEvidence = EvidenceItem & {
+  title: string;
+  publisher: string;
+  passage: string;
+};
+
+export type RejectedEvidence = {
+  url: string;
+  reason: "not_verbatim" | "irrelevant" | "no_text" | "unlabelled" | "unrelated";
+};
+
+const WORD = /\p{L}{3,}/gu;
+const MIN_LABEL_WORDS = 4;
+const MIN_TERM_LENGTH = 5;
+const STEM = 6;
+
+/**
+ * A quote that is mostly numbers and table pipes ("| 2023 | 2 608 672 | 6,2 |") does not say what
+ * is measured, so a model can only guess which figure is meant. Require real words in the passage.
+ */
+export function isLabelledPassage(passage: string): boolean {
+  return (passage.match(WORD) ?? []).length >= MIN_LABEL_WORDS;
+}
+
+/**
+ * The passage must share at least one key term with the claim (words of 5+ letters, compared by
+ * their first 6 letters so "Arbeitslosenquote" matches "Arbeitslosenquoten"). A quote about
+ * something else cannot contradict or confirm the claim, whatever stance the model reports.
+ */
+export function sharesTermWithClaim(passage: string, claimText: string): boolean {
+  const stems = (claimText.match(/\p{L}+/gu) ?? [])
+    .filter((w) => w.length >= MIN_TERM_LENGTH)
+    .map((w) => w.toLowerCase().slice(0, STEM));
+  const haystack = passage.toLowerCase();
+  return stems.some((stem) => haystack.includes(stem));
+}
+
+/**
+ * The text the model sees for a hit. The verbatim check runs against exactly this text, so a
+ * quote can never be "verified" against text the model did not see. Tavily's snippet is already
+ * the relevance-ranked part of the page; raw page text is only a fallback.
+ */
+export function excerptOf(hit: ListedHit, maxChars: number): string {
+  const text = hit.snippet.trim() || hit.content?.trim() || "";
+  return text.slice(0, maxChars);
+}
+
+/** Step 5, gather: the model reads excerpts and reports stance and a quote; code verifies the quote. */
+export async function gatherEvidence(args: {
+  llm: LLMProvider;
+  model: string;
+  claimText: string;
+  hits: readonly ListedHit[];
+  maxExcerptChars: number;
+}): Promise<{ evidence: VerifiedEvidence[]; rejected: RejectedEvidence[] }> {
+  const rejected: RejectedEvidence[] = [];
+  const sources: { id: string; hit: ListedHit; excerpt: string }[] = [];
+  for (const hit of args.hits) {
+    const excerpt = excerptOf(hit, args.maxExcerptChars);
+    if (!excerpt) {
+      rejected.push({ url: hit.url, reason: "no_text" });
+      continue;
+    }
+    sources.push({ id: String(sources.length + 1), hit, excerpt });
+  }
+  if (sources.length === 0) return { evidence: [], rejected };
+
+  const { data } = await args.llm.generateStructured({
+    model: args.model,
+    system: PROMPTS.evidence,
+    input: untrustedBlock(
+      tag("claim", args.claimText),
+      ...sources.map((s) => tag("source", s.excerpt, { id: s.id })),
+    ),
+    schema: evidenceSchema,
+    schemaName: "evidence",
+    maxTokens: 6000,
+  });
+
+  const evidence: VerifiedEvidence[] = [];
+  const seen = new Set<string>();
+  for (const out of data.sources) {
+    const src = sources.find((s) => s.id === out.id.trim());
+    if (!src || seen.has(src.id)) continue; // unknown or repeated ids are ignored
+    seen.add(src.id);
+
+    if (out.stance === "irrelevant") {
+      rejected.push({ url: src.hit.url, reason: "irrelevant" });
+      continue;
+    }
+    if (!verifyPassage(out.passage, preparePage(src.excerpt)).ok) {
+      rejected.push({ url: src.hit.url, reason: "not_verbatim" });
+      continue;
+    }
+    if (!isLabelledPassage(out.passage)) {
+      rejected.push({ url: src.hit.url, reason: "unlabelled" });
+      continue;
+    }
+    if (!sharesTermWithClaim(out.passage, args.claimText)) {
+      rejected.push({ url: src.hit.url, reason: "unrelated" });
+      continue;
+    }
+    const origin = out.cites_origin?.trim();
+    const date = src.hit.publishedDate ?? (out.published?.trim() || undefined);
+    const missing = out.missing_context?.trim();
+    evidence.push({
+      url: src.hit.url,
+      title: src.hit.title,
+      publisher: src.hit.host,
+      tier: src.hit.entry.tier,
+      stance: out.stance,
+      passage: out.passage.trim(),
+      ...(date ? { date } : {}),
+      ...(origin ? { originId: origin } : {}),
+      ...(out.stance === "mixed" && missing ? { missingContext: missing } : {}),
+    });
+  }
+  return { evidence, rejected };
+}

@@ -83,6 +83,11 @@ export type DecideOptions = {
   now: Date;
   /** Older evidence is flagged as outdated. Default 730 days. */
   maxAgeDays?: number;
+  /**
+   * Apply the recency check. Default true. Set false for claims about a past period or a
+   * timeless fact, where an old source is exactly right.
+   */
+  recency?: boolean;
 };
 
 export const DEFAULT_MAX_AGE_DAYS = 730;
@@ -233,7 +238,8 @@ export function decide<E extends EvidenceItem>(
   const nowMs = opts.now.getTime();
   const maxAgeMs = (opts.maxAgeDays ?? DEFAULT_MAX_AGE_DAYS) * DAY_MS;
   const dates = agreeing.map((e) => parseEvidenceDate(e.date)).filter((t) => t !== undefined);
-  const outdated = dates.length > 0 && dates.every((t) => nowMs - t > maxAgeMs);
+  const outdated =
+    (opts.recency ?? true) && dates.length > 0 && dates.every((t) => nowMs - t > maxAgeMs);
   const undated = dates.length === 0;
 
   if (outdated) confidence = lower(confidence);

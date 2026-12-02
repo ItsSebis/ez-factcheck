@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import { explainClaim, limitations, summarize, type ClaimNote } from "./explain.js";
+
+const KEYS: ClaimNote[] = [
+  "true_tier1",
+  "true_tier2",
+  "false_tier1",
+  "false_tier2",
+  "misleading_tier1",
+  "misleading_tier2",
+  "vague_guess",
+  "unverifiable_no_evidence",
+  "unverifiable_only_tier3",
+  "unverifiable_conflict_tier1",
+  "unverifiable_conflict_tier2",
+  "unverifiable_single_tier2",
+  "unverifiable_missing_context",
+  "unverifiable_no_search_key",
+  "unverifiable_judge_rejected",
+  "unverifiable_budget",
+  "unverifiable_error",
+];
+
+describe("explainClaim", () => {
+  it.each(["de", "en"] as const)("has a calibrated sentence for every key in %s", (lang) => {
+    for (const key of KEYS) {
+      const t = explainClaim(key, lang, { sources: ["destatis.de"], missingContext: "per capita" });
+      expect(t.length, key).toBeGreaterThan(10);
+      expect(t, key).not.toMatch(/\b(lie|lies|lying|lügt|Lüge)\b/i);
+    }
+  });
+  it("names sources once and the missing context", () => {
+    expect(explainClaim("false_tier1", "en", { sources: ["a.de", "a.de", "b.de"] })).toBe(
+      "Contradicted by a.de, b.de.",
+    );
+    expect(
+      explainClaim("misleading_tier1", "de", { sources: ["a.de"], missingContext: "pro Kopf" }),
+    ).toContain("pro Kopf");
+  });
+  it("flags outdated sources", () => {
+    expect(explainClaim("true_tier1", "en", { sources: ["a.de"], outdated: true })).toMatch(
+      /two years old/,
+    );
+  });
+});
+
+describe("summary and limitations", () => {
+  const c = { claims: 4, true: 1, false: 1, misleading: 1, unchecked: 1, opinions: 2 };
+  it("summarizes counts in at most three sentences", () => {
+    for (const lang of ["de", "en"] as const) {
+      const s = summarize(c, lang);
+      expect(s).toContain("4");
+      expect(s.split(/\.\s/).length).toBeLessThanOrEqual(3);
+    }
+    expect(summarize({ ...c, claims: 0, opinions: 0 }, "en")).toBe("No statements were found.");
+  });
+  const none = {
+    noSearch: 0,
+    budget: 0,
+    errors: 0,
+    overCap: 0,
+    unlocated: 0,
+    judgeRejected: 0,
+    languageUnsupported: false,
+    noStatements: false,
+    opinionsFailed: false,
+    neutralityFailed: false,
+  };
+  it("is empty when nothing went wrong", () => {
+    expect(limitations(none, "en")).toEqual([]);
+  });
+  it("lists each problem", () => {
+    const l = limitations(
+      {
+        noSearch: 2,
+        budget: 1,
+        errors: 1,
+        overCap: 3,
+        unlocated: 1,
+        judgeRejected: 1,
+        languageUnsupported: true,
+        noStatements: true,
+        opinionsFailed: true,
+        neutralityFailed: true,
+      },
+      "en",
+    );
+    expect(l).toHaveLength(10);
+  });
+});

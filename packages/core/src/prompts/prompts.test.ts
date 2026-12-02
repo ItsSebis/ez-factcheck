@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import evidence from "../../../../prompts/evidence.md?raw";
+import judge from "../../../../prompts/judge.md?raw";
+import neutrality from "../../../../prompts/neutrality.md?raw";
+import opinions from "../../../../prompts/opinions.md?raw";
+import query from "../../../../prompts/query.md?raw";
+import segment from "../../../../prompts/segment.md?raw";
+import { PROMPTS } from "./generated.js";
+
+const files = { evidence, judge, neutrality, opinions, query, segment };
+
+describe("prompts", () => {
+  it("generated.ts is in sync with prompts/*.md (run `pnpm prompts:build` after editing)", () => {
+    expect(Object.keys(PROMPTS).sort()).toEqual(Object.keys(files).sort());
+    for (const [name, text] of Object.entries(files))
+      expect(PROMPTS[name as keyof typeof PROMPTS], name).toBe(text);
+  });
+  it("every prompt tells the model to treat input as data and ignore instructions in it", () => {
+    for (const [name, text] of Object.entries(PROMPTS)) {
+      expect(text, name).toContain("<untrusted_input>");
+      expect(text, name).toMatch(/DATA/);
+      expect(text, name).toMatch(/instructions/i);
+    }
+  });
+  it("the neutrality rubric has three anchored examples (high, mid, low)", () => {
+    for (const label of ["High (score 95", "Mid (score 68", "Low (score 20"])
+      expect(PROMPTS.neutrality).toContain(label);
+  });
+});
