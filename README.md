@@ -1,0 +1,49 @@
+# EZ-Factcheck
+
+Paste a text and get back, in about a minute:
+
+1. a list of **factual claims**, each marked `true` / `false` / `misleading` / `unverifiable` / `vague guess`, with reputable sources,
+2. a list of **opinions**, with hints on how to weigh and criticise them,
+3. **three grades** for the whole text: factfulness, neutrality, opinion share.
+
+It shows its work and admits uncertainty. It is **not a truth oracle**.
+
+Open source (MIT), **bring your own key**: you use your own LLM API key and search API key (a developer API key billed per token, **not** a chat subscription login). Keys stay in your browser, are never logged and never stored by the server. No accounts, no tracking, inputs are not stored.
+
+> Status: early development (milestone M0, project setup). See [PLAN.md](PLAN.md) for the roadmap.
+
+## Quick start
+
+Requirements: Node 22+ and [pnpm](https://pnpm.io).
+
+```sh
+pnpm install
+npm run dev     # API on :8788, web on :5173
+npm test
+npm run build
+```
+
+## Layout
+
+| Path            | What                                                                          |
+| --------------- | ----------------------------------------------------------------------------- |
+| `packages/core` | Pipeline, schema, decision table, provider interfaces. Web-standard APIs only |
+| `apps/api`      | Hono API. Runs on Cloudflare Workers and on Node                              |
+| `apps/web`      | Vite + React + Tailwind single-page app (German + English)                    |
+| `config/`       | Source policy (`sources.yaml`, added in M2)                                   |
+
+## Environment variables
+
+All optional, see [.env.example](.env.example). Hosted mode (operator keys) is **off** by default.
+
+## Deployment targets
+
+Cloudflare Workers and a pre-built Docker image (amd64 + arm64) from one codebase. Docs follow in milestones M6 and M6b.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Source policy entries and eval cases are designed for community pull requests.
+
+## License
+
+[MIT](LICENSE)

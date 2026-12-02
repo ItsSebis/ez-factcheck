@@ -1,0 +1,4 @@
+// Core pipeline, schema, decision table and provider interfaces live here.
+// Web-standard APIs only (fetch, Web Crypto, streams): no Node-only imports,
+// so the same code runs on Cloudflare Workers and in Node.
+export { APP_NAME, healthSchema, type Health } from "./health.js";

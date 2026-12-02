@@ -1,0 +1,19 @@
+name: Source policy change
+description: Propose adding, moving or removing a source in config/sources.yaml
+labels: [sources]
+body:
+  - type: input
+    id: domain
+    attributes: { label: Domain }
+    validations: { required: true }
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Proposed tier
+      options: ["1 (primary)", "2 (fact-checker / wire)", "3 (context only)", "Blocklist"]
+    validations: { required: true }
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Rationale and evidence link (for example IFCN signatory page)
+    validations: { required: true }
