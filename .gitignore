@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+build/
+.wrangler/
+*.sqlite
+*.sqlite-journal
+coverage/
+.turbo/
+.vite/
