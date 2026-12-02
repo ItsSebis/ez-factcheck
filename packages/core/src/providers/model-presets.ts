@@ -35,8 +35,11 @@ export const PROVIDER_PRESETS: Record<"openrouter" | "gemini", ProviderPreset> =
     connection: OPENAI_COMPATIBLE_PRESETS.gemini,
     models: {
       extract: "gemini-3.5-flash-lite",
-      verify: "gemini-3.8-flash",
-      judge: "gemini-3.8-flash",
+      // The stronger gemini-3.x/4 models returned 503 (capacity) or 429 (free-tier quota) on a
+      // free key on 2026-12-02, so all roles use the one model that was reliably available.
+      // Switch verify/judge to a stronger model once billing is enabled or capacity returns.
+      verify: "gemini-3.5-flash-lite",
+      judge: "gemini-3.5-flash-lite",
     },
     signupUrl: "https://aistudio.google.com/apikey",
   },
