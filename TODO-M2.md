@@ -60,3 +60,9 @@ All of this is in `packages/core`, web-standard APIs only, unless noted.
 - **Ok to spend a few dollars** on eval runs, or a cap you'd rather set.
 
 I can start on items 1, 4, 6 and 8 (the pure, key-free parts) right away.
+
+## Progress (updated 2026-12-02)
+
+- Done: items 1, 4, 6, 8 (commit 02d5707); provider layer: interfaces, typed errors with secret redaction, OpenAI-compatible adapter (json_schema, json_object, prompt-only fallback, one repair retry), Tavily adapter, run budget, allow-list filter with the unlisted-hit hook (3b), claim search with the two-query budget logic. Live smoke tests pass for OpenRouter and Tavily; Gemini passes for `gemini-3.5-flash-lite`.
+- Open: Gemini free tier returns 503 or 429 for the stronger models (see commit message), so verify/judge on Gemini needs a decision.
+- Next: pipeline steps and prompts (5), judge pass (7), `runCheck()` and SSE (9), golden evals (10).

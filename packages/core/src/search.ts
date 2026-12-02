@@ -1,0 +1,116 @@
+import type { RunBudget } from "./providers/budget.js";
+import type { SearchHit, SearchProvider } from "./providers/types.js";
+import {
+  allowedDomains,
+  lookupSource,
+  type Region,
+  type SourceEntry,
+  type SourcePolicy,
+} from "./sources.js";
+
+/** A hit from an allow-listed domain, with the policy entry that allowed it. */
+export type ListedHit = SearchHit & { entry: SourceEntry; host: string };
+
+/** A hit from a domain that is neither listed nor blocked. Never cited; kept for source suggestions (M5b). */
+export type UnlistedHit = { host: string; url: string; title: string };
+
+export type FilteredHits = {
+  allowed: ListedHit[];
+  unlisted: UnlistedHit[];
+  /** Hits dropped because the domain is on the blocklist. */
+  blocked: number;
+};
+
+function hostOf(url: string): string | undefined {
+  try {
+    return new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The safety net after query-time restriction: keep only hits the policy allows, report
+ * the rest. Unlisted hits carry only domain, url and title (no claim or input text).
+ */
+export function filterHits(policy: SourcePolicy, hits: readonly SearchHit[]): FilteredHits {
+  const allowed: ListedHit[] = [];
+  const unlisted = new Map<string, UnlistedHit>();
+  let blocked = 0;
+  const seenUrls = new Set<string>();
+  for (const hit of hits) {
+    if (seenUrls.has(hit.url)) continue;
+    seenUrls.add(hit.url);
+    const host = hostOf(hit.url);
+    if (!host) continue;
+    const found = lookupSource(policy, hit.url);
+    if (found.status === "allowed") allowed.push({ ...hit, entry: found.entry, host });
+    else if (found.status === "blocked") blocked += 1;
+    else if (!unlisted.has(host)) unlisted.set(host, { host, url: hit.url, title: hit.title });
+  }
+  return { allowed, unlisted: [...unlisted.values()], blocked };
+}
+
+export type ClaimSearchResult = {
+  hits: ListedHit[];
+  unlisted: UnlistedHit[];
+  blocked: number;
+  /** Searches actually issued for this claim (0 to 2). */
+  searches: number;
+  queries: string[];
+  /** Set when the run's search budget stopped us before a hit was found. */
+  skipped?: "budget";
+};
+
+/**
+ * Search budget logic (PLAN.md 3c): one search per claim; a second, reformulated query only
+ * when the first returned no allow-listed hit. Every search counts against the run budget.
+ */
+export async function searchForClaim(args: {
+  provider: SearchProvider;
+  policy: SourcePolicy;
+  budget: RunBudget;
+  query: string;
+  reformulate?: () => string | Promise<string>;
+  max?: number;
+  region?: Region;
+  regionOrder?: readonly Region[];
+}): Promise<ClaimSearchResult> {
+  const domains = allowedDomains(
+    args.policy,
+    args.regionOrder ? { regionOrder: args.regionOrder } : {},
+  );
+  const out: ClaimSearchResult = { hits: [], unlisted: [], blocked: 0, searches: 0, queries: [] };
+  const seenUnlisted = new Set<string>();
+
+  const attempt = async (query: string): Promise<boolean> => {
+    if (!args.budget.tryReserveSearch()) {
+      out.skipped = "budget";
+      return false;
+    }
+    out.searches += 1;
+    out.queries.push(query);
+    const res = await args.provider.search(query, {
+      allowedDomains: domains,
+      max: args.max ?? 5,
+      ...(args.region ? { region: args.region } : {}),
+    });
+    args.budget.recordSearchCredits(res.credits);
+    const filtered = filterHits(args.policy, res.hits);
+    out.blocked += filtered.blocked;
+    for (const u of filtered.unlisted)
+      if (!seenUnlisted.has(u.host)) {
+        seenUnlisted.add(u.host);
+        out.unlisted.push(u);
+      }
+    out.hits.push(...filtered.allowed);
+    return filtered.allowed.length > 0;
+  };
+
+  if (await attempt(args.query)) return out;
+  if (args.reformulate) {
+    const second = (await args.reformulate()).trim();
+    if (second && second !== args.query) await attempt(second);
+  }
+  return out;
+}

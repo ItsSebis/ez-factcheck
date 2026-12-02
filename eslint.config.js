@@ -21,5 +21,10 @@ export default tseslint.config(
     files: ["apps/api/**/*.ts", "*.config.{js,ts}"],
     languageOptions: { globals: globals.node },
   },
+  {
+    // Tests index into fixtures they just built; a failure there is a failed assertion anyway.
+    files: ["**/*.test.{ts,tsx}"],
+    rules: { "@typescript-eslint/no-non-null-assertion": "off" },
+  },
   prettier,
 );

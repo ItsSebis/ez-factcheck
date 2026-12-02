@@ -8,3 +8,5 @@ export * from "./sources.js";
 export * from "./verbatim.js";
 export * from "./decide.js";
 export * from "./scoring.js";
+export * from "./providers/index.js";
+export * from "./search.js";
