@@ -8,6 +8,7 @@ import {
   type SafeFetchLike,
   type SourcePolicy,
 } from "@ez-factcheck/core";
+import { loadLegal, type Legal } from "./legal.js";
 import { clientKey } from "./client-id.js";
 import type { Env } from "./env.js";
 import { ConcurrencyLimiter, TokenBucketLimiter } from "./rate-limit.js";
@@ -43,6 +44,7 @@ export type AppContext = {
   logger: Logger;
   cache: ClaimCache | undefined;
   store: Store;
+  legal: Legal | undefined;
   suggestions: SuggestionQueue | undefined;
   adminLimiter: TokenBucketLimiter;
   shareLimiter: TokenBucketLimiter | undefined;
@@ -79,6 +81,7 @@ export function buildContext(env: Env, opts: AppOptions): AppContext {
     logger: opts.logger ?? silentLogger,
     cache,
     store: opts.store ?? new MemoryStore({ maxEntries: env.SHARE_MAX_ENTRIES }),
+    legal: loadLegal(env.LEGAL_JSON),
     suggestions: env.SUGGEST_SOURCES
       ? new SuggestionQueue(opts.suggestStore ?? new MemoryStore({ maxEntries: 10 }), {
           maxEntries: env.SUGGEST_MAX_ENTRIES,

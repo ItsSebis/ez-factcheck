@@ -11,6 +11,9 @@ test("settings, check, export, share, open the link elsewhere, delete it", async
   context,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  // The server sends a strict Content-Security-Policy: nothing in the app may break it.
+  const violations: string[] = [];
+  page.on("console", (m) => /content security policy/i.test(m.text()) && violations.push(m.text()));
   await page.goto("/");
 
   // No key yet: the tool says so instead of failing later.
@@ -96,6 +99,8 @@ test("settings, check, export, share, open the link elsewhere, delete it", async
   await expect(question).toBeVisible();
   await other.evaluate(() => window.dispatchEvent(new Event("afterprint")));
   await expect(question).toBeHidden();
+
+  expect(violations).toEqual([]);
 
   // Delete it; the visitor now gets a clear message.
   await page.getByRole("button", { name: "Link jetzt löschen" }).click();
@@ -195,4 +200,47 @@ test("a source nobody listed is suggested, assessed and turned into a draft entr
     .withTags(["wcag2a", "wcag2aa", "best-practice"])
     .analyze();
   expect(violations.map((v) => v.id)).toEqual([]);
+});
+
+test("legal page: placeholders and a warning until the operator fills in the details", async ({
+  page,
+}) => {
+  await page.goto("/#/legal");
+  await expect(page.getByRole("alert")).toContainText("has not entered their details yet");
+  await expect(page.getByText("[Name des Betreibers / operator name]").first()).toBeVisible();
+  // Every page links to it.
+  await page.goto("/#/about");
+  await expect(
+    page.getByRole("contentinfo").getByRole("link", { name: "Imprint & privacy" }),
+  ).toBeVisible();
+});
+
+test("legal page: shows the operator's details, mail link only for a plain address", async ({
+  page,
+}) => {
+  await page.route("**/api/legal", (route) =>
+    route.fulfill({
+      json: {
+        configured: true,
+        operatorName: "Erika Beispiel",
+        street: "Musterweg 1",
+        postalCode: "12345",
+        city: "Musterstadt",
+        country: "Deutschland",
+        email: "erika@example.org",
+        hosting: "own server in Germany",
+        privacyEmail: "x@example.org?cc=evil@example.org",
+      },
+    }),
+  );
+  await page.goto("/#/legal");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByText("Erika Beispiel").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "erika@example.org" })).toHaveAttribute(
+    "href",
+    "mailto:erika@example.org",
+  );
+  await expect(page.getByText(/own server in Germany/)).toBeVisible();
+  // The odd privacy address is text, not a link.
+  await expect(page.locator('a[href^="mailto:x@"]')).toHaveCount(0);
 });

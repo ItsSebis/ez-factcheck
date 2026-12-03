@@ -6,6 +6,15 @@ const bool = z
   .transform((v) => v === "true");
 
 const envSchema = z.object({
+  /** Operator details for the Impressum and privacy page, as JSON (see config/legal.example.json). On Node, LEGAL_FILE (a path) is read into this at start. */
+  LEGAL_JSON: z.string().default(""),
+
+  /** Folder with the built web app. Set: the server serves it too (Docker). Empty: API only (development). */
+  WEB_DIST_DIR: z.string().default(""),
+  /** The source policy file. Empty: config/sources.yaml of the repository. In Docker you can mount your own. */
+  SOURCES_FILE: z.string().default(""),
+  /** Address to listen on. */
+  HOST: z.string().default(""),
   PORT: z.coerce.number().int().positive().default(8788),
   HOSTED_MODE: bool,
   MAX_INPUT_CHARS: z.coerce.number().int().positive().default(8000),

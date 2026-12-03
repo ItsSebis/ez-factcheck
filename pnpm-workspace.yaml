@@ -6,3 +6,4 @@ minimumReleaseAgeExclude:
   - vite@8.4.1
 allowBuilds:
   esbuild: true
+  workerd: true

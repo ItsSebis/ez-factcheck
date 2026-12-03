@@ -1,0 +1,13 @@
+{
+  "operatorName": "REPLACE: full name of the person or organisation",
+  "street": "REPLACE: street and number",
+  "postalCode": "REPLACE",
+  "city": "REPLACE",
+  "country": "Deutschland",
+  "email": "replace@example.org",
+  "phone": "",
+  "responsiblePerson": "",
+  "vatId": "",
+  "hosting": "REPLACE: where it runs, e.g. own server in Germany, or Cloudflare, Inc. (Workers)",
+  "privacyEmail": "replace@example.org"
+}

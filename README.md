@@ -41,7 +41,15 @@ All optional, see [.env.example](.env.example). Share links (`SHARE_*`) are on b
 
 ## Deployment targets
 
-Cloudflare Workers and a pre-built Docker image (amd64 + arm64) from one codebase. Docs follow in milestones M6 and M6b.
+One codebase, two targets. Visitors bring their own API keys, so a public instance costs you only the server.
+
+```sh
+docker compose up -d --build     # then open http://localhost:8788
+```
+
+- **Docker** (home server, Proxmox, ZimaBoard): [docs/deploy-proxmox.md](docs/deploy-proxmox.md), [docs/deploy-zimaboard.md](docs/deploy-zimaboard.md). Images for amd64 and arm64 are published to GHCR when a `v*.*.*` tag is pushed. HTTPS is required for a public instance because keys travel in request headers.
+- **Cloudflare Workers**: [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md) (runs locally in `workerd`; not yet tested on a real deploy; no link input there).
+- A public site in Germany needs an Impressum and privacy policy: see `config/legal.example.json` and section 6 of the Docker guide.
 
 ## Contributing
 

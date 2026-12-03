@@ -48,6 +48,11 @@ export function createApp(env: Env, opts: AppOptions): Hono {
     }),
   );
 
+  // Operator details for the Impressum and privacy page: public text, supplied by the operator.
+  app.get("/api/legal", (c) =>
+    c.json(ctx.legal ? { configured: true, ...ctx.legal } : { configured: false }),
+  );
+
   app.route("/api", checkRoute(ctx));
   app.route("/api", testKeyRoute(ctx));
   app.route("/api", shareRoute(ctx));

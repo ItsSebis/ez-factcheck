@@ -34,6 +34,9 @@ for (const scheme of ["light", "dark"] as const)
       await expectNoViolations(page, "start page without a key");
       await page.goto("/#/about");
       await expectNoViolations(page, "about page");
+      await page.goto("/#/legal");
+      await page.getByRole("heading", { name: "Imprint (Impressum)" }).waitFor();
+      await expectNoViolations(page, "legal page");
       await page.goto("/#/settings");
       await page.getByLabel("Provider API key").fill("sk-or-v1-e2e0123456789abcdef0123456789");
       await page.getByLabel(/Search API key/).fill("tvly-e2e0123456789abcdefghijklmn");

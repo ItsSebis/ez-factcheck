@@ -1,0 +1,28 @@
+// Cloudflare Workers deploy (PLAN.md M6b). Run from apps/api:
+//   pnpm --filter @ez-factcheck/web build && pnpm --filter @ez-factcheck/api exec wrangler deploy
+// See docs/deploy-cloudflare.md. Needs the Workers Paid plan for realistic use (a check runs for
+// tens of seconds and calls providers many times; the free plan's limits are too small).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ez-factcheck",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  // The source list is a text file imported by the Worker.
+  "rules": [{ "type": "Text", "globs": ["**/*.yaml"], "fallthrough": true }],
+  // The web app is served as static assets. The Worker runs only for /api/*.
+  "assets": {
+    "directory": "../web/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
+  // Share links. Create it once: wrangler kv namespace create SHARE_KV, then paste the id here.
+  "kv_namespaces": [{ "binding": "SHARE_KV", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }],
+  "vars": {
+    "HOSTED_MODE": "false",
+    // "SHARE_MAX_TTL_DAYS": "30"
+    // "SUGGEST_SOURCES": "false"
+  },
+  // Request headers carry the visitors' API keys. Workers Logs is off here on purpose: if you turn it
+  // on, check in the dashboard what it records for each request, and never enable header logging.
+  "observability": { "enabled": false },
+}

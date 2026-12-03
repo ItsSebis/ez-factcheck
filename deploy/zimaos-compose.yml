@@ -1,0 +1,73 @@
+# EZ-Factcheck for ZimaOS / CasaOS: import this file in the app store's "Custom Install"
+# (Install a customized app, then Import, then paste this file).
+# The x-casaos block gives the app its name, icon, port and description in the dashboard.
+name: ez-factcheck
+services:
+  ez-factcheck:
+    image: ghcr.io/OWNER/ez-factcheck:latest # replace OWNER with the GitHub account that publishes the image
+    container_name: ez-factcheck
+    restart: unless-stopped
+    ports:
+      - target: 8788
+        published: "8788"
+        protocol: tcp
+    environment:
+      - HOSTED_MODE=false
+      # Only if you put it behind a reverse proxy or a tunnel (the proxy's own address would
+      # otherwise count as the one visitor):
+      # - TRUSTED_PROXY_HOPS=1
+    volumes:
+      - type: bind
+        source: /DATA/AppData/ez-factcheck/data
+        target: /data
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    x-casaos:
+      envs:
+        - container: HOSTED_MODE
+          description:
+            en_us: Keep "false". Visitors bring their own API keys; nothing is paid from your account.
+        - container: TRUSTED_PROXY_HOPS
+          description:
+            en_us: Number of reverse proxies in front (0 if none). Needed for fair rate limits behind a proxy or tunnel.
+      ports:
+        - container: "8788"
+          description:
+            en_us: Web interface
+      volumes:
+        - container: /data
+          description:
+            en_us: Share links and the suggestion queue (SQLite)
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  main: ez-factcheck
+  author: EZ-Factcheck contributors
+  category: Utilities
+  developer: EZ-Factcheck
+  title:
+    en_us: EZ-Factcheck
+    de_de: EZ-Factcheck
+  tagline:
+    en_us: Check the claims in a text against reliable sources. Bring your own API key.
+    de_de: Behauptungen in einem Text anhand verlässlicher Quellen prüfen. Mit eigenem API-Schlüssel.
+  description:
+    en_us: >-
+      Paste a text, a link or a screenshot. EZ-Factcheck separates facts from opinions, checks the facts
+      against a fixed public list of reliable sources and shows the quoted evidence. It runs on your own
+      API keys (OpenRouter or Gemini, and Tavily for search), which are never stored or logged.
+    de_de: >-
+      Text, Link oder Screenshot einfügen. EZ-Factcheck trennt Tatsachen von Meinungen, prüft die Tatsachen
+      anhand einer festen öffentlichen Liste verlässlicher Quellen und zeigt die zitierten Belege. Es läuft
+      mit deinen eigenen API-Schlüsseln (OpenRouter oder Gemini, Tavily für die Suche), die nie gespeichert
+      oder protokolliert werden.
+  index: /
+  port_map: "8788"
+  scheme: http

@@ -5,14 +5,14 @@
  *
  *   PORT=8799 pnpm --filter @ez-factcheck/api e2e-server   (build the web app first)
  */
-import { existsSync, readFileSync } from "node:fs";
-import { extname, join, normalize } from "node:path";
+import { readFileSync } from "node:fs";
 import { serve } from "@hono/node-server";
 import { getConnInfo } from "@hono/node-server/conninfo";
 import { Hono } from "hono";
 import { parseSourcePolicy } from "@ez-factcheck/core";
 import { createApp } from "../src/app.js";
 import { parseEnv } from "../src/env.js";
+import { staticRoute } from "../src/static.js";
 
 const policy = parseSourcePolicy(
   readFileSync(new URL("../../../config/sources.yaml", import.meta.url), "utf8"),
@@ -186,26 +186,7 @@ const api = createApp(parseEnv({ RATE_LIMIT_PER_MIN: "0", SUGGEST_SOURCES: "true
 });
 const root = new Hono();
 root.route("/", api);
-const dist = new URL("../../web/dist", import.meta.url).pathname;
-const TYPES: Record<string, string> = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript",
-  ".css": "text/css",
-  ".svg": "image/svg+xml",
-  ".json": "application/json",
-};
-root.get("/*", (c) => {
-  const rel = normalize(decodeURIComponent(new URL(c.req.url).pathname)).replace(
-    /^(\.\.[/\\])+/,
-    "",
-  );
-  let file = join(dist, rel);
-  if (!file.startsWith(dist) || !existsSync(file) || rel.endsWith("/"))
-    file = join(dist, "index.html");
-  return new Response(readFileSync(file), {
-    headers: { "content-type": TYPES[extname(file)] ?? "application/octet-stream" },
-  });
-});
+root.route("/", staticRoute(new URL("../../web/dist", import.meta.url).pathname));
 
 const port = Number(process.env["PORT"] ?? 8799);
 serve({ fetch: root.fetch, port, hostname: "127.0.0.1" }, (i) =>

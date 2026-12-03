@@ -1,0 +1,31 @@
+# EZ-Factcheck with Docker Compose.
+#   docker compose up -d        then open http://localhost:8788
+# Everything is optional: copy .env.example to .env to change settings (see the comments there).
+# Behind a reverse proxy or tunnel, set TRUSTED_PROXY_HOPS (see docs/deploy-proxmox.md) and keep
+# the port on localhost: change the mapping to "127.0.0.1:8788:8788".
+services:
+  ez-factcheck:
+    # Published image: replace OWNER with the GitHub account that publishes it, or set EZFC_IMAGE.
+    # To build locally instead: remove the image line and uncomment `build: .`
+    image: ${EZFC_IMAGE:-ghcr.io/OWNER/ez-factcheck:latest}
+    # build: .
+    restart: unless-stopped
+    ports:
+      - "8788:8788"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Hosted mode (operator keys) stays off. Users bring their own keys.
+      HOSTED_MODE: "false"
+    volumes:
+      - ezfc-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  ezfc-data:

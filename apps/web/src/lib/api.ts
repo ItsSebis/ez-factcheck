@@ -175,3 +175,28 @@ export async function loadShare(
     return { ok: false, failure: { kind: "network", message: "Could not reach the server." } };
   }
 }
+
+export type Legal = {
+  operatorName: string;
+  street: string;
+  postalCode: string;
+  city: string;
+  country: string;
+  email: string;
+  phone?: string;
+  responsiblePerson?: string;
+  vatId?: string;
+  hosting: string;
+  privacyEmail?: string;
+};
+
+/** Operator details for the Impressum and privacy page, or undefined if the operator has not entered them. */
+export async function fetchLegal(): Promise<Legal | undefined> {
+  try {
+    const res = await fetch("/api/legal");
+    const body = (await res.json()) as { configured?: boolean } & Partial<Legal>;
+    return body.configured ? (body as Legal) : undefined;
+  } catch {
+    return undefined;
+  }
+}
