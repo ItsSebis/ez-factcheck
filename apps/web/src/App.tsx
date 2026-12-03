@@ -1,24 +1,34 @@
-import { fixtures } from "@ez-factcheck/core";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ResultView } from "./components/ResultView";
+import { useSettings } from "./lib/useSettings";
+import { CheckPage } from "./pages/CheckPage";
+import { SamplesPage } from "./pages/SamplesPage";
+import { SettingsPage } from "./pages/SettingsPage";
+
+type Route = "check" | "settings" | "samples";
+
+function routeFromHash(hash: string): Route {
+  if (hash.startsWith("#/settings")) return "settings";
+  if (hash.startsWith("#/samples")) return "samples";
+  return "check";
+}
 
 export function App() {
   const { t, i18n } = useTranslation();
-  const [index, setIndex] = useState(0);
-  const current = fixtures[index];
-  if (!current) throw new Error("No fixtures");
+  const [route, setRoute] = useState<Route>(() => routeFromHash(window.location.hash));
+  const { settings, update, forgetKeys } = useSettings();
 
-  // Output language follows the shown result, also on first load.
   useEffect(() => {
-    void i18n.changeLanguage(fixtures[0]?.result.language ?? "en");
-  }, [i18n]);
+    const onHash = () => setRoute(routeFromHash(window.location.hash));
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
 
-  const pick = (i: number) => {
-    setIndex(i);
-    const lang = fixtures[i]?.result.language;
-    if (lang) void i18n.changeLanguage(lang);
-  };
+  const nav: [Route, string][] = [
+    ["check", "#/"],
+    ["settings", "#/settings"],
+    ["samples", "#/samples"],
+  ];
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-6">
@@ -39,28 +49,27 @@ export function App() {
         </div>
       </header>
       <p className="mt-1 text-neutral-600 dark:text-neutral-300">{t("app.tagline")}</p>
-
-      <div
-        role="note"
-        className="mt-4 rounded-lg bg-yellow-50 p-3 text-sm text-yellow-900 dark:bg-yellow-900/30 dark:text-yellow-100"
+      <nav
+        aria-label={t("nav.label")}
+        className="mt-3 flex gap-4 border-b border-neutral-300 pb-2 dark:border-neutral-700"
       >
-        {t("sample.banner")}
-      </div>
-      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t("sample.pick")}>
-        {fixtures.map((f, i) => (
-          <button
-            key={f.id}
-            type="button"
-            aria-pressed={i === index}
-            onClick={() => pick(i)}
-            className="rounded-full border border-neutral-300 px-3 py-1 text-sm aria-pressed:border-blue-600 aria-pressed:bg-blue-600 aria-pressed:text-white dark:border-neutral-600"
+        {nav.map(([r, href]) => (
+          <a
+            key={r}
+            href={href}
+            aria-current={route === r ? "page" : undefined}
+            className="aria-[current=page]:font-semibold aria-[current=page]:underline"
           >
-            {t(`sample.${f.id}`)}
-          </button>
+            {t(`nav.${r}`)}
+          </a>
         ))}
-      </div>
+      </nav>
 
-      <ResultView key={current.id} result={current.result} />
+      {route === "check" && <CheckPage settings={settings} />}
+      {route === "settings" && (
+        <SettingsPage settings={settings} onChange={update} onForget={forgetKeys} />
+      )}
+      {route === "samples" && <SamplesPage />}
     </main>
   );
 }
