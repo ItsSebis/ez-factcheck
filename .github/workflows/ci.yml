@@ -21,6 +21,7 @@ jobs:
       - run: pnpm build
       - run: pnpm --filter @ez-factcheck/web exec playwright install --with-deps chromium
       - run: pnpm --filter @ez-factcheck/web e2e
+      - run: pnpm --filter @ez-factcheck/extension e2e
   # The image builds and answers: the same check a clean machine would do with `docker run`.
   image:
     runs-on: ubuntu-latest

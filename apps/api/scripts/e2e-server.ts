@@ -186,6 +186,16 @@ const api = createApp(parseEnv({ RATE_LIMIT_PER_MIN: "0", SUGGEST_SOURCES: "true
 });
 const root = new Hono();
 root.route("/", api);
+// A page for the browser-extension test: an article with navigation, an ad and a footer around it.
+root.get("/fixture/article", (c) =>
+  c.html(`<!doctype html><html lang="de"><head><title>Arbeitsmarkt: Zahlen und Streit</title></head><body>
+<nav><a href="/">Startseite</a> <a href="/news">Nachrichten</a> <a href="/login">Anmelden</a></nav>
+<article><h1>Arbeitsmarkt: Zahlen und Streit</h1>
+<p>${CLAIM} ${OPINION}</p>
+<p>Die Zahlen stammen aus der Statistik der Bundesagentur für Arbeit und werden jedes Jahr im Januar veröffentlicht. Fachleute weisen darauf hin, dass sich die Quote je nach Definition unterscheidet.</p>
+<p>Gewerkschaften und Arbeitgeberverbände bewerten die Entwicklung seit Jahren sehr unterschiedlich, und auch in der Politik gehen die Einschätzungen weit auseinander, wie die Debatte im Bundestag zeigte.</p>
+</article><aside>Anzeige: Jetzt Kredit sichern!</aside><footer>Impressum Datenschutz Cookie-Einstellungen</footer></body></html>`),
+);
 root.route("/", staticRoute(new URL("../../web/dist", import.meta.url).pathname));
 
 const port = Number(process.env["PORT"] ?? 8799);

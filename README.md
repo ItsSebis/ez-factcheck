@@ -39,6 +39,10 @@ pnpm --filter @ez-factcheck/web e2e
 
 All optional, see [.env.example](.env.example). Share links (`SHARE_*`) are on by default for 7 days, up to 30; set `SHARE_MAX_TTL_DAYS=0` to turn them off. Hosted mode (operator keys) is **off** by default.
 
+## Browser extension
+
+A Chrome extension (side panel, right-click "EZ-Check this", check a page, check a screenshot of the tab) that talks to your own server: [apps/extension/README.md](apps/extension/README.md). Store listing and privacy text drafted in [docs/extension-privacy.md](docs/extension-privacy.md).
+
 ## Deployment targets
 
 One codebase, two targets. Visitors bring their own API keys, so a public instance costs you only the server.

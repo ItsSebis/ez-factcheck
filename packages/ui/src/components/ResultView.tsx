@@ -6,7 +6,14 @@ import { Grades } from "./Grades";
 import { HighlightedText } from "./HighlightedText";
 import { Opinions } from "./Opinions";
 
-export function ResultView({ result }: { result: Result }) {
+export function ResultView({
+  result,
+  limitsHref = "#/limits",
+}: {
+  result: Result;
+  /** Where "how this works and what it cannot do" leads. The extension points it at the server's page. */
+  limitsHref?: string;
+}) {
   const { t } = useTranslation();
   const [activeId, setActiveId] = useState<string | null>(null);
 
@@ -51,7 +58,13 @@ export function ResultView({ result }: { result: Result }) {
           {t("limits.notOracle")}
         </p>
         <p className="no-print mt-1 text-sm">
-          <a className="text-blue-800 underline dark:text-blue-300" href="#/limits">
+          <a
+            className="text-blue-800 underline dark:text-blue-300"
+            href={limitsHref}
+            {...(limitsHref.startsWith("http")
+              ? { target: "_blank", rel: "noreferrer noopener" }
+              : {})}
+          >
             {t("limits.link")}
           </a>
         </p>

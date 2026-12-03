@@ -1,0 +1,18 @@
+@import "tailwindcss";
+/* The shared components carry Tailwind classes too. */
+@source "../../../../packages/ui/src";
+
+:root {
+  color-scheme: light dark;
+}
+body {
+  background: #fff;
+  color: #171717;
+  margin: 0;
+}
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #171717;
+    color: #f5f5f5;
+  }
+}
