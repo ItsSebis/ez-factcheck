@@ -5,16 +5,14 @@ import { buildProviders, readCredentials } from "./byok.js";
 import {
   RunBudget,
   redactSecrets,
+  retryingLLM,
+  retryingSearch,
   runCheckRequest,
   MAX_IMAGE_BYTES,
   type CheckRequest,
-  type SafeFetchLike,
   type CheckEvent,
-  type SourcePolicy,
 } from "@ez-factcheck/core";
-import type { Env } from "./env.js";
-
-export type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
+import { rateLimit, type AppContext } from "./context.js";
 
 /** Exactly one of text, url or image. */
 const bodySchema = z.union([
@@ -33,18 +31,11 @@ const MAX_BODY_BYTES = Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 4096;
  * Keys come from request headers (BYOK, see byok.ts). They are used
  * for this one request, never stored, never logged, and never echoed (errors are redacted).
  */
-export function checkRoute(
-  env: Env,
-  opts: {
-    policy: SourcePolicy;
-    fetch?: FetchLike | undefined;
-    /** SSRF-safe connector for URL input. Without it, URL input is refused. */
-    safeFetch?: SafeFetchLike | undefined;
-  },
-): Hono {
+export function checkRoute(ctx: AppContext): Hono {
+  const { env } = ctx;
   const app = new Hono();
 
-  app.post("/check", async (c) => {
+  app.post("/check", rateLimit(ctx, ctx.checkLimiter, "check"), async (c) => {
     const cred = readCredentials(c);
     if (!cred.ok) return c.json({ error: { kind: cred.kind, message: cred.message } }, cred.status);
     const { secrets, models } = cred.value;
@@ -84,13 +75,32 @@ export function checkRoute(
         `The text is longer than ${env.MAX_INPUT_CHARS} characters.`,
       );
 
-    const built = buildProviders(cred.value, opts.fetch);
+    const built = buildProviders(cred.value, ctx.fetch);
     if (!built.ok) return fail(401, "invalid_key", built.message);
+
+    // Checks running at once are capped per client and in total.
+    const slot = ctx.concurrency.acquire(ctx.clientOf(c));
+    if (!slot.ok) {
+      ctx.logger.log({ event: "limited", route: "check", scope: slot.scope });
+      c.header("retry-after", "10");
+      return slot.scope === "client"
+        ? c.json(
+            { error: { kind: "too_many_requests", message: "A check of yours is still running." } },
+            429,
+          )
+        : c.json(
+            { error: { kind: "busy", message: "The server is busy. Try again shortly." } },
+            503,
+          );
+    }
+
+    const stop = new AbortController();
     const deps = {
-      llm: built.llm,
-      search: built.search,
-      policy: opts.policy,
-      ...(opts.safeFetch ? { fetch: opts.safeFetch } : {}),
+      llm: retryingLLM(built.llm, { signal: stop.signal }),
+      search: built.search ? retryingSearch(built.search, { signal: stop.signal }) : undefined,
+      policy: ctx.policy,
+      ...(ctx.safeFetch ? { fetch: ctx.safeFetch } : {}),
+      ...(ctx.cache ? { cache: ctx.cache } : {}),
       models,
       budget: new RunBudget({
         maxTokens: env.MAX_TOKENS_PER_CHECK,
@@ -98,22 +108,69 @@ export function checkRoute(
       }),
     };
 
+    const started = Date.now();
     return streamSSE(c, async (stream) => {
       let aborted = false;
       stream.onAbort(() => {
         aborted = true;
+        stop.abort();
       });
       const send = (ev: CheckEvent) =>
         stream.writeSSE({
           event: ev.type,
           data: redactSecrets(JSON.stringify(ev), secrets),
         });
-      for await (const ev of runCheckRequest(request, deps, {
-        maxInputChars: env.MAX_INPUT_CHARS,
-        maxClaims: env.MAX_CLAIMS,
-      })) {
-        if (aborted) break;
-        await send(ev);
+      let outcome: "result" | "error" | "aborted" = "aborted";
+      let errorKind: string | undefined;
+      let claims: number | undefined;
+      // One deadline for the whole check: a stuck provider cannot hold a slot forever.
+      const deadline = setTimeout(() => stop.abort(), env.CHECK_TIMEOUT_S * 1000);
+      const timedOut = new Promise<"timeout">((r) =>
+        stop.signal.addEventListener("abort", () => r("timeout")),
+      );
+      try {
+        const events = runCheckRequest(request, deps, {
+          maxInputChars: env.MAX_INPUT_CHARS,
+          maxClaims: env.MAX_CLAIMS,
+        })[Symbol.asyncIterator]();
+        for (;;) {
+          const next = await Promise.race([events.next(), timedOut]);
+          if (next === "timeout") {
+            void events.return?.(undefined);
+            if (!aborted) {
+              outcome = "error";
+              errorKind = "timeout";
+              await send({
+                type: "error",
+                error: { kind: "timeout", message: "The check took too long and was stopped." },
+              });
+            }
+            break;
+          }
+          if (next.done || aborted) break;
+          const ev = next.value;
+          if (ev.type === "claims_found") claims = ev.claims;
+          if (ev.type === "result") outcome = "result";
+          if (ev.type === "error") {
+            outcome = "error";
+            errorKind = ev.error.problem ?? ev.error.kind;
+          }
+          await send(ev);
+        }
+      } finally {
+        clearTimeout(deadline);
+        slot.release();
+        ctx.logger.log({
+          event: "check",
+          input: request.kind,
+          outcome,
+          ...(errorKind ? { errorKind } : {}),
+          ...(claims !== undefined ? { claims } : {}),
+          searches: deps.budget.searchesUsed,
+          tokens: deps.budget.tokensUsed,
+          ...(deps.budget.costReported ? { usd: deps.budget.costUsd } : {}),
+          ms: Date.now() - started,
+        });
       }
     });
   });

@@ -34,7 +34,11 @@ describe("POST /api/check with a URL or an image", () => {
   });
 
   it("SSRF through the endpoint: internal addresses end in a typed error and never reach the network", async () => {
-    const app = createApp(parseEnv({}), { policy, fetch: never, safeFetch: never });
+    const app = createApp(parseEnv({ RATE_LIMIT_PER_MIN: "0" }), {
+      policy,
+      fetch: never,
+      safeFetch: never,
+    });
     for (const url of [
       "http://127.0.0.1/",
       "http://localhost/admin",

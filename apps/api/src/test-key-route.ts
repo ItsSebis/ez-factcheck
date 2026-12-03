@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { ProviderError, redactSecrets, type ModelRole } from "@ez-factcheck/core";
 import { buildProviders, readCredentials } from "./byok.js";
-import type { FetchLike } from "./check-route.js";
+import { rateLimit, type AppContext } from "./context.js";
 
 type Probe = { ok: true } | { ok: false; kind: string; message: string };
 
@@ -24,14 +24,14 @@ const pingSchema = z.object({ ok: z.boolean() });
  * a real check spends anything. Credentials come from headers, exactly as for /api/check; nothing
  * is stored or logged, and every message is redacted.
  */
-export function testKeyRoute(opts: { fetch?: FetchLike | undefined }): Hono {
+export function testKeyRoute(ctx: AppContext): Hono {
   const app = new Hono();
 
-  app.post("/test-key", async (c) => {
+  app.post("/test-key", rateLimit(ctx, ctx.testKeyLimiter, "test-key"), async (c) => {
     const cred = readCredentials(c);
     if (!cred.ok) return c.json({ error: { kind: cred.kind, message: cred.message } }, cred.status);
     const { secrets, models } = cred.value;
-    const built = buildProviders(cred.value, opts.fetch);
+    const built = buildProviders(cred.value, ctx.fetch);
     if (!built.ok)
       return c.json(
         { error: { kind: "invalid_key", message: redactSecrets(built.message, secrets) } },

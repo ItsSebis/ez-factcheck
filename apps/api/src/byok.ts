@@ -7,7 +7,7 @@ import {
   type ModelsByRole,
 } from "@ez-factcheck/core";
 import { z } from "zod";
-import type { FetchLike } from "./check-route.js";
+import type { FetchLike } from "./context.js";
 
 /**
  * Per-request BYOK credentials. They come from request headers only, are used for this one

@@ -1,21 +1,33 @@
 import { Hono } from "hono";
-import { APP_NAME, type Health, type SafeFetchLike, type SourcePolicy } from "@ez-factcheck/core";
+import { APP_NAME, type Health } from "@ez-factcheck/core";
 import type { Env } from "./env.js";
-import { checkRoute, type FetchLike } from "./check-route.js";
+import { checkRoute } from "./check-route.js";
+import { buildContext, type AppOptions } from "./context.js";
 import { testKeyRoute } from "./test-key-route.js";
 
-export type AppOptions = {
-  /** The parsed source list. Loaded by the entry point (Node: from disk; Workers: bundled). */
-  policy: SourcePolicy;
-  /** Injected in tests so no live provider is ever called. */
-  fetch?: FetchLike;
-  /** SSRF-safe connector for fetching pages (URL input). Node: createNodeSafeFetch(). */
-  safeFetch?: SafeFetchLike;
-};
+export type { AppOptions, FetchLike } from "./context.js";
 
 /** Runtime-agnostic app: uses only web-standard APIs so it runs on Workers and Node. */
 export function createApp(env: Env, opts: AppOptions): Hono {
+  const ctx = buildContext(env, opts);
   const app = new Hono();
+
+  // Every API response: no sniffing, no framing, no referrer, never cached (results are per user).
+  app.use("/api/*", async (c, next) => {
+    const started = Date.now();
+    await next();
+    c.header("x-content-type-options", "nosniff");
+    c.header("x-frame-options", "DENY");
+    c.header("referrer-policy", "no-referrer");
+    c.header("cache-control", "no-store");
+    // The route pattern, never the raw path: nothing a caller typed ends up in a log line.
+    ctx.logger.log({
+      event: "request",
+      route: c.req.routePath,
+      status: c.res.status,
+      ms: Date.now() - started,
+    });
+  });
 
   app.get("/api/health", (c) => {
     const body: Health = { ok: true, name: APP_NAME };
@@ -26,8 +38,15 @@ export function createApp(env: Env, opts: AppOptions): Hono {
     c.json({ hostedMode: env.HOSTED_MODE, maxInputChars: env.MAX_INPUT_CHARS }),
   );
 
-  app.route("/api", checkRoute(env, opts));
-  app.route("/api", testKeyRoute(opts));
+  app.route("/api", checkRoute(ctx));
+  app.route("/api", testKeyRoute(ctx));
+
+  app.notFound((c) => c.json({ error: { kind: "not_found", message: "Not found." } }, 404));
+  // A bug must not leak anything: log the error class only, answer with a fixed message.
+  app.onError((e, c) => {
+    ctx.logger.log({ event: "error", route: c.req.routePath, name: e.name.slice(0, 40) });
+    return c.json({ error: { kind: "internal", message: "Unexpected error." } }, 500);
+  });
 
   return app;
 }

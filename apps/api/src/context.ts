@@ -1,0 +1,111 @@
+import type { Context, MiddlewareHandler } from "hono";
+import {
+  MemoryClaimCache,
+  type ClaimCache,
+  type SafeFetchLike,
+  type SourcePolicy,
+} from "@ez-factcheck/core";
+import { clientKey } from "./client-id.js";
+import type { Env } from "./env.js";
+import { ConcurrencyLimiter, TokenBucketLimiter } from "./rate-limit.js";
+import { silentLogger, type Logger } from "./request-log.js";
+
+export type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
+
+export type AppOptions = {
+  /** The parsed source list. Loaded by the entry point (Node: from disk; Workers: bundled). */
+  policy: SourcePolicy;
+  /** Injected in tests so no live provider is ever called. */
+  fetch?: FetchLike;
+  /** SSRF-safe connector for fetching pages (URL input). Node: createNodeSafeFetch(). */
+  safeFetch?: SafeFetchLike;
+  /** The runtime's view of the caller's address (Node: the socket). Used for rate limits only. */
+  socketAddress?: (c: Context) => string | undefined;
+  /** Structured logger; events carry no input text (see request-log.ts). Default: silent. */
+  logger?: Logger;
+  /** Injected in tests; default: in-memory, sized from the environment. */
+  cache?: ClaimCache | undefined;
+};
+
+/** Everything the routes share. Built once per app. */
+export type AppContext = {
+  env: Env;
+  policy: SourcePolicy;
+  fetch: FetchLike | undefined;
+  safeFetch: SafeFetchLike | undefined;
+  logger: Logger;
+  cache: ClaimCache | undefined;
+  checkLimiter: TokenBucketLimiter | undefined;
+  testKeyLimiter: TokenBucketLimiter | undefined;
+  concurrency: ConcurrencyLimiter;
+  clientOf: (c: Context) => string;
+};
+
+export function buildContext(env: Env, opts: AppOptions): AppContext {
+  // A public (hosted) instance spends the operator's money: half the allowance.
+  const strict = env.HOSTED_MODE ? 2 : 1;
+  const bucket = (perMin: number, burst: number) =>
+    perMin === 0
+      ? undefined
+      : new TokenBucketLimiter({
+          capacity: Math.max(1, Math.floor(burst / strict)),
+          refillPerSec: perMin / strict / 60,
+        });
+  const cache =
+    "cache" in opts
+      ? opts.cache
+      : env.CLAIM_CACHE_TTL_HOURS > 0
+        ? new MemoryClaimCache({
+            ttlMs: env.CLAIM_CACHE_TTL_HOURS * 3_600_000,
+            maxEntries: env.CLAIM_CACHE_MAX_ENTRIES,
+          })
+        : undefined;
+  return {
+    env,
+    policy: opts.policy,
+    fetch: opts.fetch,
+    safeFetch: opts.safeFetch,
+    logger: opts.logger ?? silentLogger,
+    cache,
+    checkLimiter: bucket(env.RATE_LIMIT_PER_MIN, env.RATE_LIMIT_BURST),
+    // Key tests are cheap but still hit paid providers: twice the check allowance.
+    testKeyLimiter: bucket(env.RATE_LIMIT_PER_MIN * 2, env.RATE_LIMIT_BURST * 2),
+    concurrency: new ConcurrencyLimiter({
+      perKey: env.MAX_CONCURRENT_PER_CLIENT,
+      total: env.MAX_CONCURRENT_CHECKS,
+    }),
+    clientOf: (c) =>
+      clientKey(c, {
+        trustedProxyHops: env.TRUSTED_PROXY_HOPS,
+        ...(opts.socketAddress ? { socketAddress: opts.socketAddress } : {}),
+      }),
+  };
+}
+
+/** Answer 429 with Retry-After when the caller used up its allowance. */
+export function rateLimit(
+  ctx: AppContext,
+  limiter: TokenBucketLimiter | undefined,
+  route: string,
+): MiddlewareHandler {
+  return async (c, next) => {
+    if (limiter) {
+      const t = limiter.take(ctx.clientOf(c));
+      if (!t.ok) {
+        ctx.logger.log({ event: "limited", route, scope: "rate" });
+        c.header("retry-after", String(t.retryAfterSec));
+        return c.json(
+          {
+            error: {
+              kind: "too_many_requests",
+              message: `Too many checks. Try again in ${t.retryAfterSec} seconds.`,
+              retryAfterSec: t.retryAfterSec,
+            },
+          },
+          429,
+        );
+      }
+    }
+    await next();
+  };
+}
