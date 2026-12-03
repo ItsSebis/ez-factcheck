@@ -1,13 +1,20 @@
 import type { CheckEvent } from "@ez-factcheck/core";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ResultView } from "../components/ResultView";
-import { streamCheck, type CheckInput } from "../lib/api";
-import { prepareImage, type ImageProblemCode, type PreparedImage } from "../lib/image";
-import { reduceRun, type RunState } from "../lib/progress";
-import { hasLlmKey, type Settings } from "../lib/settings";
+import {
+  ResultView,
+  SourceCard,
+  hasLlmKey,
+  prepareImage,
+  reduceRun,
+  streamCheck,
+  type CheckInput,
+  type ImageProblemCode,
+  type PreparedImage,
+  type RunState,
+  type Settings,
+} from "@ez-factcheck/ui";
 import { PROVIDER_PRESETS } from "@ez-factcheck/core";
-import { SourceCard } from "../components/SourceCard";
 import { Intro } from "../components/Intro";
 import { ResultActions } from "../components/ResultActions";
 

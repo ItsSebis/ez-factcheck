@@ -1,5 +1,4 @@
-import { credentialHeaders } from "./api";
-import type { Settings } from "./settings";
+import { credentialHeaders, type Settings } from "@ez-factcheck/ui";
 
 export type Assessment = {
   neutrality: string;

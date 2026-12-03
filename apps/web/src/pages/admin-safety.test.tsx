@@ -4,7 +4,7 @@ import { parseHTML } from "linkedom";
 import { describe, expect, it } from "vitest";
 import i18n from "../i18n/index";
 import type { Suggestion } from "../lib/admin";
-import { DEFAULT_SETTINGS } from "../lib/settings";
+import { DEFAULT_SETTINGS } from "@ez-factcheck/ui";
 import { Entry } from "./AdminPage";
 
 const XSS = `<img src=x onerror="alert(1)"><script>alert(2)</script>`;

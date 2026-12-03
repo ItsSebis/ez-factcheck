@@ -1,7 +1,7 @@
 import { fixtures } from "@ez-factcheck/core";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ResultView } from "../components/ResultView";
+import { ResultView } from "@ez-factcheck/ui";
 
 /** The invented sample results from M1: a layout preview that needs no key. */
 export function SamplesPage() {

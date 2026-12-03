@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The shared components carry Tailwind classes too. */
+@source "../../../packages/ui/src";
 
 /* The components carry dark: variants, so the page itself must follow the system theme too. */
 :root {

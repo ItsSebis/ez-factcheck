@@ -2,14 +2,21 @@ import type { Result } from "@ez-factcheck/core";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  canvasToPng,
+  download,
+  drawCard,
+  exportFileName,
+  toJson,
+  toMarkdown,
+  type T,
+} from "@ez-factcheck/ui";
+import {
   createShare,
   deleteShare,
   fetchShareConfig,
   type ShareConfig,
   type Shared,
-} from "../lib/api";
-import { canvasToPng, drawCard } from "../lib/card";
-import { download, exportFileName, toJson, toMarkdown, type T } from "../lib/export";
+} from "../lib/web-api";
 
 const btn =
   "rounded border border-neutral-400 px-3 py-1 text-sm hover:bg-neutral-100 dark:border-neutral-500 dark:hover:bg-neutral-800";

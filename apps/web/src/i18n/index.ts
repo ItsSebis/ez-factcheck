@@ -1,29 +1,11 @@
-import i18n from "i18next";
-import { initReactI18next } from "react-i18next";
+import { detectLanguage, i18n } from "@ez-factcheck/ui";
 import de from "../locales/de.json";
 import en from "../locales/en.json";
 
-export const SUPPORTED_LANGUAGES = ["de", "en"] as const;
-export type Language = (typeof SUPPORTED_LANGUAGES)[number];
+// The shared keys (result view, settings form, errors) come with the ui package; these are the
+// web app's own: navigation, the check page, share links, admin, legal.
+i18n.addResourceBundle("de", "translation", de, true, true);
+i18n.addResourceBundle("en", "translation", en, true, true);
 
-/** Default by browser language; anything that is not German falls back to English. */
-export function detectLanguage(navigatorLanguages: readonly string[]): Language {
-  for (const tag of navigatorLanguages) {
-    const base = tag.toLowerCase().split("-")[0];
-    if (base === "de") return "de";
-    if (base === "en") return "en";
-  }
-  return "en";
-}
-
-const languages = typeof navigator === "undefined" ? [] : navigator.languages;
-
-void i18n.use(initReactI18next).init({
-  resources: { de: { translation: de }, en: { translation: en } },
-  lng: detectLanguage(languages),
-  fallbackLng: "en",
-  keySeparator: false,
-  interpolation: { escapeValue: false },
-});
-
+export { detectLanguage };
 export default i18n;

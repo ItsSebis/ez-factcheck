@@ -2,9 +2,8 @@ import type { Result } from "@ez-factcheck/core";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ResultActions } from "../components/ResultActions";
-import { ResultView } from "../components/ResultView";
-import { SourceCard } from "../components/SourceCard";
-import { loadShare } from "../lib/api";
+import { ResultView, SourceCard } from "@ez-factcheck/ui";
+import { loadShare } from "../lib/web-api";
 
 type State =
   | { status: "loading" }

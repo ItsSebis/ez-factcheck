@@ -20,14 +20,20 @@ const ROLES: ModelRole[] = ["extract", "verify", "judge"];
 const input =
   "mt-1 w-full rounded border border-neutral-300 p-2 dark:border-neutral-600 dark:bg-neutral-900";
 
-export function SettingsPage({
+export function SettingsForm({
   settings,
   onChange,
   onForget,
+  baseUrl = "",
+  keysAlwaysRemembered = false,
 }: {
   settings: Settings;
   onChange: (s: Settings) => void;
   onForget: () => void;
+  /** Backend address for "Test key". Empty: this page's own origin. */
+  baseUrl?: string;
+  /** The extension keeps keys in its own storage on this device, so the "remember" choice is not offered. */
+  keysAlwaysRemembered?: boolean;
 }) {
   const { t } = useTranslation();
   const [test, setTest] = useState<TestState>({ status: "idle" });
@@ -40,7 +46,7 @@ export function SettingsPage({
 
   const runTest = async () => {
     setTest({ status: "testing" });
-    const res = await testKey(settings);
+    const res = await testKey(settings, baseUrl);
     setTest(
       res.ok
         ? { status: "result", value: res.value }
@@ -148,20 +154,22 @@ export function SettingsPage({
       </fieldset>
 
       <div className="mt-6 rounded-lg bg-neutral-100 p-3 dark:bg-neutral-800">
-        <label className="flex items-start gap-2">
-          <input
-            type="checkbox"
-            checked={settings.remember}
-            onChange={(e) => set({ remember: e.target.checked })}
-            className="mt-1"
-          />
-          <span>
-            <span className="font-medium">{t("settings.remember")}</span>
-            <span className="block text-sm text-neutral-600 dark:text-neutral-300">
-              {settings.remember ? t("settings.rememberOn") : t("settings.rememberOff")}
+        {!keysAlwaysRemembered && (
+          <label className="flex items-start gap-2">
+            <input
+              type="checkbox"
+              checked={settings.remember}
+              onChange={(e) => set({ remember: e.target.checked })}
+              className="mt-1"
+            />
+            <span>
+              <span className="font-medium">{t("settings.remember")}</span>
+              <span className="block text-sm text-neutral-600 dark:text-neutral-300">
+                {settings.remember ? t("settings.rememberOn") : t("settings.rememberOff")}
+              </span>
             </span>
-          </span>
-        </label>
+          </label>
+        )}
         <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
           {t("settings.privacy")}
         </p>

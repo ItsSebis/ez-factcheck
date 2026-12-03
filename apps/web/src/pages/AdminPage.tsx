@@ -9,8 +9,7 @@ import {
   type AdminFailure,
   type Suggestion,
 } from "../lib/admin";
-import { safeHref } from "../lib/safe-url";
-import type { Settings } from "../lib/settings";
+import { safeHref, type Settings } from "@ez-factcheck/ui";
 
 const btn =
   "rounded border border-neutral-400 px-3 py-1 text-sm hover:bg-neutral-100 dark:border-neutral-500 dark:hover:bg-neutral-800";

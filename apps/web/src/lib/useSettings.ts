@@ -1,5 +1,11 @@
 import { useCallback, useState } from "react";
-import { clearKeys, loadSettings, saveSettings, type Settings, type Stores } from "./settings";
+import {
+  clearKeys,
+  loadSettings,
+  saveSettings,
+  type Settings,
+  type Stores,
+} from "@ez-factcheck/ui";
 
 const stores = (): Stores => ({ local: window.localStorage, session: window.sessionStorage });
 

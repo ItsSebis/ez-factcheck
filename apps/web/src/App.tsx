@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SettingsForm } from "@ez-factcheck/ui";
 import { useSettings } from "./lib/useSettings";
 import { LegalPage } from "./pages/LegalPage";
 import { AdminPage } from "./pages/AdminPage";
 import { AboutPage } from "./pages/AboutPage";
 import { CheckPage } from "./pages/CheckPage";
 import { SamplesPage } from "./pages/SamplesPage";
-import { SettingsPage } from "./pages/SettingsPage";
 import { SharedPage } from "./pages/SharedPage";
 
 type Route = "check" | "settings" | "samples" | "about" | "shared" | "admin" | "legal";
@@ -99,7 +99,7 @@ export function App() {
 
         {route === "check" && <CheckPage settings={settings} />}
         {route === "settings" && (
-          <SettingsPage settings={settings} onChange={update} onForget={forgetKeys} />
+          <SettingsForm settings={settings} onChange={update} onForget={forgetKeys} />
         )}
         {route === "samples" && <SamplesPage />}
         {route === "legal" && <LegalPage />}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { fetchLegal, type Legal } from "../lib/api";
+import { fetchLegal, type Legal } from "../lib/web-api";
 
 /** A mailto link only for something that looks like a plain address; anything else is shown as text. */
 const PLAIN_EMAIL = /^[^\s@<>"'?&#:,;()[\]\\]+@[^\s@<>"'?&#:,;()[\]\\]+\.[^\s@<>"'?&#:,;()[\]\\]+$/;
