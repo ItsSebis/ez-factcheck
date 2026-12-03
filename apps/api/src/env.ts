@@ -26,6 +26,13 @@ const envSchema = z.object({
   /** Hours a checked claim's verdict is reused (0 = no cache). Stores verdicts and public sources only, never the text. */
   CLAIM_CACHE_TTL_HOURS: z.coerce.number().nonnegative().default(6),
   CLAIM_CACHE_MAX_ENTRIES: z.coerce.number().int().positive().default(500),
+  /** Longest a share link lives, in days. 0 turns share links off. */
+  SHARE_MAX_TTL_DAYS: z.coerce.number().int().nonnegative().default(30),
+  /** Lifetime offered by default, in days. */
+  SHARE_DEFAULT_TTL_DAYS: z.coerce.number().int().positive().default(7),
+  SHARE_MAX_ENTRIES: z.coerce.number().int().positive().default(2000),
+  /** SQLite file for share links (Node only). Empty: memory, lost on restart. */
+  SHARE_DB_PATH: z.string().default(""),
 });
 
 export type Env = z.infer<typeof envSchema>;

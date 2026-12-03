@@ -42,3 +42,5 @@ export { ingestUrl, type UrlProblem } from "./ingest/url.js";
 export { runCheckRequest, type CheckRequest, type RequestDeps } from "./ingest/request.js";
 export { segmentText, type SegmentResult } from "./pipeline/segment.js";
 export * from "./cache.js";
+export * from "./store.js";
+export * from "./share.js";

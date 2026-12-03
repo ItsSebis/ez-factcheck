@@ -18,6 +18,7 @@ export type LogEvent =
       usd?: number;
       ms: number;
     }
+  | { event: "share"; action: "create" | "delete" }
   | { event: "limited"; route: string; scope: "rate" | "client" | "global" }
   | { event: "error"; route: string; name: string };
 

@@ -1,7 +1,9 @@
 import type { Context, MiddlewareHandler } from "hono";
 import {
   MemoryClaimCache,
+  MemoryStore,
   type ClaimCache,
+  type Store,
   type SafeFetchLike,
   type SourcePolicy,
 } from "@ez-factcheck/core";
@@ -25,6 +27,8 @@ export type AppOptions = {
   logger?: Logger;
   /** Injected in tests; default: in-memory, sized from the environment. */
   cache?: ClaimCache | undefined;
+  /** Where share links live. Default: memory. */
+  store?: Store;
 };
 
 /** Everything the routes share. Built once per app. */
@@ -35,6 +39,8 @@ export type AppContext = {
   safeFetch: SafeFetchLike | undefined;
   logger: Logger;
   cache: ClaimCache | undefined;
+  store: Store;
+  shareLimiter: TokenBucketLimiter | undefined;
   checkLimiter: TokenBucketLimiter | undefined;
   testKeyLimiter: TokenBucketLimiter | undefined;
   concurrency: ConcurrencyLimiter;
@@ -67,6 +73,8 @@ export function buildContext(env: Env, opts: AppOptions): AppContext {
     safeFetch: opts.safeFetch,
     logger: opts.logger ?? silentLogger,
     cache,
+    store: opts.store ?? new MemoryStore({ maxEntries: env.SHARE_MAX_ENTRIES }),
+    shareLimiter: bucket(env.RATE_LIMIT_PER_MIN, env.RATE_LIMIT_BURST),
     checkLimiter: bucket(env.RATE_LIMIT_PER_MIN, env.RATE_LIMIT_BURST),
     // Key tests are cheap but still hit paid providers: twice the check allowance.
     testKeyLimiter: bucket(env.RATE_LIMIT_PER_MIN * 2, env.RATE_LIMIT_BURST * 2),

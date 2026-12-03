@@ -5,6 +5,7 @@ import { parseSourcePolicy } from "@ez-factcheck/core";
 import { createApp } from "./app.js";
 import { parseEnv } from "./env.js";
 import { createLogger } from "./request-log.js";
+import { createSqliteStore } from "./sqlite-store.js";
 import { createNodeSafeFetch } from "./safe-fetch-node.js";
 import { applyServerLimits, serverOptions } from "./server-limits.js";
 
@@ -16,6 +17,9 @@ const app = createApp(env, {
   policy,
   safeFetch: createNodeSafeFetch(),
   logger: createLogger(),
+  ...(env.SHARE_DB_PATH
+    ? { store: createSqliteStore(env.SHARE_DB_PATH, env.SHARE_MAX_ENTRIES) }
+    : {}),
   socketAddress: (c) => getConnInfo(c).remote.address,
 });
 

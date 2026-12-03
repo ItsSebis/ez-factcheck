@@ -3,6 +3,7 @@ import { APP_NAME, type Health } from "@ez-factcheck/core";
 import type { Env } from "./env.js";
 import { checkRoute } from "./check-route.js";
 import { buildContext, type AppOptions } from "./context.js";
+import { shareRoute } from "./share-route.js";
 import { testKeyRoute } from "./test-key-route.js";
 
 export type { AppOptions, FetchLike } from "./context.js";
@@ -35,11 +36,20 @@ export function createApp(env: Env, opts: AppOptions): Hono {
   });
 
   app.get("/api/config", (c) =>
-    c.json({ hostedMode: env.HOSTED_MODE, maxInputChars: env.MAX_INPUT_CHARS }),
+    c.json({
+      hostedMode: env.HOSTED_MODE,
+      maxInputChars: env.MAX_INPUT_CHARS,
+      share: {
+        enabled: env.SHARE_MAX_TTL_DAYS > 0,
+        maxTtlDays: env.SHARE_MAX_TTL_DAYS,
+        defaultTtlDays: Math.min(env.SHARE_DEFAULT_TTL_DAYS, env.SHARE_MAX_TTL_DAYS),
+      },
+    }),
   );
 
   app.route("/api", checkRoute(ctx));
   app.route("/api", testKeyRoute(ctx));
+  app.route("/api", shareRoute(ctx));
 
   app.notFound((c) => c.json({ error: { kind: "not_found", message: "Not found." } }, 404));
   // A bug must not leak anything: log the error class only, answer with a fixed message.
