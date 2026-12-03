@@ -2,7 +2,7 @@ import type { EvidenceItem } from "../decide.js";
 import { PROMPTS } from "../prompts/generated.js";
 import type { LLMProvider } from "../providers/types.js";
 import type { ListedHit } from "../search.js";
-import { preparePage, verifyPassage } from "../verbatim.js";
+import { EVIDENCE_MAX_GAP_CHARS, preparePage, verifyPassage } from "../verbatim.js";
 import { evidenceSchema } from "./schemas.js";
 import { tag, untrustedBlock } from "./untrusted.js";
 
@@ -15,7 +15,7 @@ export type VerifiedEvidence = EvidenceItem & {
 
 export type RejectedEvidence = {
   url: string;
-  reason: "not_verbatim" | "irrelevant" | "no_text" | "unlabelled" | "unrelated";
+  reason: "not_verbatim" | "spliced" | "irrelevant" | "no_text" | "unlabelled" | "unrelated";
 };
 
 const WORD = /\p{L}{3,}/gu;
@@ -97,8 +97,14 @@ export async function gatherEvidence(args: {
       rejected.push({ url: src.hit.url, reason: "irrelevant" });
       continue;
     }
-    if (!verifyPassage(out.passage, preparePage(src.excerpt)).ok) {
-      rejected.push({ url: src.hit.url, reason: "not_verbatim" });
+    const verbatim = verifyPassage(out.passage, preparePage(src.excerpt), {
+      maxGapChars: EVIDENCE_MAX_GAP_CHARS,
+    });
+    if (!verbatim.ok) {
+      rejected.push({
+        url: src.hit.url,
+        reason: verbatim.reason === "spliced" ? "spliced" : "not_verbatim",
+      });
       continue;
     }
     if (!isLabelledPassage(out.passage)) {

@@ -12,9 +12,9 @@ Each source has a `<title>` and sometimes a `date` taken from the page. Use them
 
 Decide whether the quoted passages, read exactly as written, support the proposed verdict:
 
-- `true`: the passages confirm the claim in full: same quantity, period, place and subject.
+- `true`: the passages confirm the claim in full: same quantity, period, place and subject. If the claim spans several years, places or items, the passages must cover all of them.
 - `false`: the passages state facts incompatible with the claim.
-- `misleading`: the passages show that the claim is literally or partly accurate, and they support the stated missing context.
+- `misleading`: the passages show that the claim is literally or partly accurate, and they themselves show context that changes its meaning (a different baseline or definition, selective framing). Passages that merely cover only part of the claim (one year of a range, one place of several) do not make a claim misleading: answer false.
 
 Answer `supports_verdict: false` if a passage is only a bare row or list of numbers that does not say what is measured, or if it may measure something different from the claim (another definition, rate or population). Also answer false if any key detail does not match (year, number, place, definition, who said what), if a passage is only loosely related, or if the verdict needs knowledge that is not in the passages. When in doubt, answer false. Never use outside knowledge to rescue a verdict.
 

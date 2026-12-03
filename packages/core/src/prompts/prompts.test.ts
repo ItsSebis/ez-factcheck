@@ -26,4 +26,11 @@ describe("prompts", () => {
     for (const label of ["High (score 95", "Mid (score 68", "Low (score 20"])
       expect(PROMPTS.neutrality).toContain(label);
   });
+  it("partial coverage is never `supports` or `misleading` (found by the 2020-2022 eval case)", () => {
+    // A source covering one year of a three-year claim once produced a `misleading` verdict.
+    expect(PROMPTS.evidence).toMatch(/must cover all of them/);
+    expect(PROMPTS.evidence).toMatch(/NOT for an excerpt that is merely incomplete/);
+    expect(PROMPTS.judge).toMatch(/must cover all of them/);
+    expect(PROMPTS.judge).toMatch(/only part of the claim/);
+  });
 });

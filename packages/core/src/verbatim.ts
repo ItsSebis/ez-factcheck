@@ -32,13 +32,32 @@ export function preparePage(pageText: string): PreparedPage {
 }
 
 export type VerbatimResult =
-  { ok: true; fragments: number } | { ok: false; reason: "empty" | "too_short" | "not_found" };
+  | { ok: true; fragments: number }
+  | { ok: false; reason: "empty" | "too_short" | "not_found" | "spliced" };
+
+export type VerifyOptions = {
+  /**
+   * Reject a quote whose fragments are not close together in the source. Two fragments count as
+   * spliced if more than this many characters lie between them, or if the source itself marks a
+   * gap there (a "..." between search-result chunks). Without it a model can join a header from
+   * one table to a row from another, and every fragment still "occurs on the page".
+   */
+  maxGapChars?: number;
+};
+
+/** Default for evidence quotes: an elision may skip a sentence, never a chunk or a table. */
+export const EVIDENCE_MAX_GAP_CHARS = 300;
 
 // An LLM may quote with an elision. Split on "..." / "…" / "[...]" and require every
 // fragment to appear in order. Each fragment must be long enough to be meaningful.
+const ELISION_ANYWHERE = /(?:\.{3}|…)/;
 const ELISION = /\s*(?:\[\s*(?:\.{3}|…)\s*\]|\(\s*(?:\.{3}|…)\s*\)|\.{3}|…)\s*/;
 
-export function verifyPassage(passage: string, page: string | PreparedPage): VerbatimResult {
+export function verifyPassage(
+  passage: string,
+  page: string | PreparedPage,
+  opts: VerifyOptions = {},
+): VerbatimResult {
   const haystack = typeof page === "string" ? normalizeForMatch(page) : page.normalized;
   const fragments = normalizeForMatch(passage)
     .split(ELISION)
@@ -48,11 +67,29 @@ export function verifyPassage(passage: string, page: string | PreparedPage): Ver
   if (fragments.some((f) => f.length < MIN_FRAGMENT_CHARS))
     return { ok: false, reason: "too_short" };
 
+  // With a gap limit, try every occurrence of a fragment (the right one may not be the first).
+  const maxGap = opts.maxGapChars;
+  const place = (i: number, from: number, prevEnd: number): boolean => {
+    const f = fragments[i];
+    if (f === undefined) return true;
+    for (let at = haystack.indexOf(f, from); at >= 0; at = haystack.indexOf(f, at + 1)) {
+      if (maxGap !== undefined && i > 0) {
+        const gap = haystack.slice(prevEnd, at);
+        if (gap.length > maxGap) return false; // later occurrences are even further away
+        if (ELISION_ANYWHERE.test(gap)) continue; // the source marks a break here
+      }
+      if (place(i + 1, at + f.length, at + f.length)) return true;
+    }
+    return false;
+  };
+  // Order check without the gap rule first, so "not found" and "spliced" can be told apart.
   let from = 0;
   for (const f of fragments) {
     const at = haystack.indexOf(f, from);
     if (at < 0) return { ok: false, reason: "not_found" };
     from = at + f.length;
   }
+  if (maxGap !== undefined && fragments.length > 1 && !place(0, 0, 0))
+    return { ok: false, reason: "spliced" };
   return { ok: true, fragments: fragments.length };
 }

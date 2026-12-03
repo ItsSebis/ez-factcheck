@@ -129,7 +129,15 @@ type RunOutput = RunRecord & {
   tokens: number;
   searches: number;
   searchCredits: number;
-  verdicts: { text: string; verdict: string; confidence: string; sources: number }[];
+  verdicts: {
+    text: string;
+    verdict: string;
+    confidence: string;
+    sources: number;
+    /** The templated explanation and the cited sources, to debug why a verdict was reached. */
+    explanation: string;
+    cited: { publisher: string; tier: number; stance: string; url: string; passage: string }[];
+  }[];
   neutrality: number | null;
   rejected: { host: string; reason: string }[];
   warnings: string[];
@@ -222,6 +230,14 @@ async function runOne(c: EvalCase, budgetUsd: number): Promise<RunOutput> {
       verdict: cl.verdict,
       confidence: cl.confidence,
       sources: cl.sources.length,
+      explanation: cl.explanation,
+      cited: cl.sources.map((x) => ({
+        publisher: x.publisher,
+        tier: x.tier,
+        stance: x.stance,
+        url: x.url,
+        passage: x.passage,
+      })),
     })),
   };
 }

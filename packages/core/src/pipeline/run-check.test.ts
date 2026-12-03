@@ -595,6 +595,40 @@ describe("degradation and errors", () => {
     });
     expect(JSON.stringify(diag)).not.toContain("Arbeitslosenquote");
   });
+  it("rejects a quote that joins two search-result chunks (header of one table, row of another)", async () => {
+    // Regression from the 2020-2022 eval case: the model glued the "Deutschland" header to the
+    // numbers of the "Westdeutschland" table across Tavily's "..." chunk separator.
+    const header = "Eckwerte des Arbeitsmarktes - Jahreszahlen - Deutschland 2018 bis 2022";
+    const row =
+      "Arbeitslosenquoten bezogen auf alle zivilen Erwerbspersonen insgesamt 4,8 4,7 5,6 5,4 5,0";
+    const chunked: SearchHit = {
+      ...destatis,
+      snippet: `${header} ... Eckwerte des Arbeitsmarktes - Jahreszahlen - Westdeutschland 2018 bis 2022 ${row}`,
+    };
+    const { deps } = setup({
+      handlers: {
+        evidence: () => ({
+          sources: [
+            {
+              id: "1",
+              stance: "contradicts",
+              passage: `${header} ... ${row}`,
+              missing_context: null,
+              published: null,
+              cites_origin: null,
+            },
+          ],
+        }),
+      },
+      search: { [QUERY]: [chunked] },
+    });
+    const events = await run(deps);
+    const result = resultOf(events);
+    expect(result.claims[0]!.verdict).toBe("unverifiable");
+    expect(events.find((e) => e.type === "claim_diagnostics")).toMatchObject({
+      rejected: [{ host: "destatis.de", reason: "spliced" }],
+    });
+  });
   it("searches with the claim text when the model gives a checkable claim no query", async () => {
     const noQuery = claimStatement(CLAIM_Q, null);
     const claimText = noQuery.claim ?? "";
