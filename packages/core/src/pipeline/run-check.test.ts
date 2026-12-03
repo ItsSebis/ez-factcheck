@@ -609,6 +609,20 @@ describe("degradation and errors", () => {
     expect(result.claims[0]!.verdict).toBe("true");
     expect((search as unknown as { queries: string[] }).queries).toEqual([claimText]);
   });
+  it("replaces a garbage model query (no real words) with the claim text", async () => {
+    const garbage = claimStatement(CLAIM_Q, ":[");
+    const claimText = garbage.claim ?? "";
+    const { deps, search } = setup({
+      handlers: {
+        segment: () => ({ language: "de", statements: [garbage] }),
+        opinions: () => ({ opinions: [] }),
+      },
+      search: { [claimText]: [destatis] },
+    });
+    const result = resultOf(await run(deps));
+    expect(result.claims[0]!.verdict).toBe("true");
+    expect((search as unknown as { queries: string[] }).queries).toEqual([claimText]);
+  });
   it("an invalid key stops the run with a typed error event", async () => {
     const { deps } = setup({
       handlers: {

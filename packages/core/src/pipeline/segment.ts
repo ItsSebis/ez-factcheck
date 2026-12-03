@@ -76,7 +76,10 @@ export async function segmentText(args: {
     if (s.type === "fact_claim") {
       const text = s.claim?.trim() || quote;
       // A checkable claim without a model-written query falls back to the claim text itself.
-      const searchQuery = s.search_query?.trim() || (s.checkable ? text.slice(0, 200) : null);
+      const modelQuery = s.search_query?.trim() ?? "";
+      // A usable query has real words; a live eval once got ":[" from the model.
+      const usableQuery = (modelQuery.match(/\p{L}{2,}/gu) ?? []).length >= 2 ? modelQuery : "";
+      const searchQuery = usableQuery || (s.checkable ? text.slice(0, 200) : null);
       claims.push({
         id: `c${claims.length + 1}`,
         quote,
