@@ -36,6 +36,7 @@ const { values: args } = parseArgs({
     "max-tokens": { type: "string", default: "4000000" },
     concurrency: { type: "string", default: "3" },
     "snippets-only": { type: "boolean", default: false },
+    "search-depth": { type: "string", default: "basic" },
     list: { type: "boolean", default: false },
     help: { type: "boolean", default: false },
   },
@@ -53,6 +54,7 @@ if (args.help) {
   --max-tokens N  total token cap, for providers that report no cost (default 4000000)
   --concurrency N cases in parallel (default 3)
   --snippets-only search snippets instead of full page text
+  --search-depth basic|advanced   Tavily depth (advanced costs 2 credits per search)
   --list          list the selected cases and exit (no keys, no cost)`);
   process.exit(0);
 }
@@ -76,6 +78,9 @@ if (args.models)
     models[role] = id;
   }
 
+const searchDepth = args["search-depth"];
+if (searchDepth !== "basic" && searchDepth !== "advanced")
+  throw new Error("--search-depth must be basic or advanced");
 const repeat = Math.round(num("repeat", args.repeat));
 const capUsd = num("cap", args.cap);
 const caseMaxUsd = num("case-max-usd", args["case-max-usd"]);
@@ -110,6 +115,7 @@ const llm = new OpenAICompatibleProvider({ ...preset.connection, apiKey: llmKey 
 const search = new TavilyProvider({
   apiKey: env.TAVILY_API_KEY,
   ...(args["snippets-only"] ? { includeRawContent: false } : {}),
+  searchDepth: searchDepth,
 });
 
 type RunOutput = RunRecord & {
