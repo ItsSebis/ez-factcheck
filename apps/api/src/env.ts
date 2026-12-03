@@ -10,6 +10,8 @@ const envSchema = z.object({
   HOSTED_MODE: bool,
   MAX_INPUT_CHARS: z.coerce.number().int().positive().default(8000),
   MAX_CLAIMS: z.coerce.number().int().positive().default(15),
+  MAX_TOKENS_PER_CHECK: z.coerce.number().int().positive().default(250_000),
+  MAX_SEARCHES_PER_CHECK: z.coerce.number().int().positive().default(25),
 });
 
 export type Env = z.infer<typeof envSchema>;
