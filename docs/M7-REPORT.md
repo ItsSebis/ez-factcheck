@@ -19,7 +19,7 @@ Acceptance (PLAN.md): install unpacked in Chrome, check a selected tweet and a f
 ## Proof
 
 - **Unit tests (20):** the manifest permissions are pinned (no `host_permissions`, no content scripts, the exact optional list) and only the test build has host access; server address rules; the storage adapter and a round trip of save and load; job parsing; the background handlers with a stand-in chrome API (menu created, panel opened for the right tab, selection handed over, other menu items and empty selections ignored); page extraction on a realistic article (nav, ad, footer, script and hidden text left out, the page not modified, fallback for non-articles, paragraph-boundary cut, empty page). Core 459, ui 31, web 7, API 98, `pnpm abuse` 20 of 20.
-- **Browser tests, real Chromium with the extension loaded (9, all passing):**
+- **Browser tests, real Chromium with the extension loaded (8, all passing):**
   - setup banner on first start; invalid server addresses refused with a message; settings saved; **close and reopen: server and keys are still there**; keys are in `storage.local`, `storage.sync` is empty, `storage.session` has no key;
   - **a full article page**: the panel extracts it, checks it, shows the title and address, and the original-text section contains the article but none of the navigation, ad or footer text;
   - a selection handed over like the right-click menu does, consumed afterwards;
