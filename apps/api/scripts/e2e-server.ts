@@ -1,0 +1,152 @@
+/**
+ * Server for the browser end-to-end test (apps/web/e2e): the real app on one port, serving the
+ * built web app too, with a scripted fake provider and fake search behind it. Nothing leaves the
+ * machine. The fake answers by the name of the structured-output schema the pipeline asks for.
+ *
+ *   PORT=8799 pnpm --filter @ez-factcheck/api e2e-server   (build the web app first)
+ */
+import { existsSync, readFileSync } from "node:fs";
+import { extname, join, normalize } from "node:path";
+import { serve } from "@hono/node-server";
+import { getConnInfo } from "@hono/node-server/conninfo";
+import { Hono } from "hono";
+import { parseSourcePolicy } from "@ez-factcheck/core";
+import { createApp } from "../src/app.js";
+import { parseEnv } from "../src/env.js";
+
+const policy = parseSourcePolicy(
+  readFileSync(new URL("../../../config/sources.yaml", import.meta.url), "utf8"),
+);
+const CLAIM = "Die Arbeitslosenquote lag 2023 bei 5,7 Prozent.";
+const OPINION = "Das ist eine Katastrophe für unser Land.";
+const PASSAGE = "Die Arbeitslosenquote lag im Jahresdurchschnitt 2023 bei 5,7 Prozent.";
+
+const answers: Record<string, unknown> = {
+  segment: {
+    language: "de",
+    statements: [
+      {
+        quote: CLAIM,
+        type: "fact_claim",
+        claim: "Die Arbeitslosenquote in Deutschland lag 2023 bei 5,7 Prozent.",
+        checkable: true,
+        ref_period: "2023",
+        search_query: "Arbeitslosenquote Deutschland 2023",
+        opinion_kind: null,
+        rationale: "Zahl",
+      },
+      {
+        quote: OPINION,
+        type: "opinion",
+        claim: null,
+        checkable: false,
+        ref_period: null,
+        search_query: null,
+        opinion_kind: "value_judgment",
+        rationale: "Wertung",
+      },
+    ],
+  },
+  evidence: {
+    sources: [
+      {
+        id: "1",
+        stance: "supports",
+        passage: PASSAGE,
+        missing_context: null,
+        published: null,
+        cites_origin: null,
+      },
+    ],
+  },
+  transcribe: {
+    readable: true,
+    text: `${CLAIM} ${OPINION}`,
+    platform: "X",
+    author: "Erika Beispiel",
+    handle: null,
+    date: "14:32 · 5. März 2024",
+    engagement: null,
+    context: null,
+    uncertain: false,
+  },
+  judge: { supports_verdict: true, reason: "Zahl und Jahr passen." },
+  opinions: {
+    opinions: [
+      {
+        id: "o1",
+        assumption: "Arbeitslosigkeit ist ein Maßstab für Erfolg.",
+        how_to_weigh: ["Vergleichswerte"],
+        how_to_criticise: ["Definition"],
+        questions: ["Verglichen womit?"],
+      },
+    ],
+  },
+  neutrality: { phrases: ["Katastrophe"], score: 60 },
+  query: { query: "Erwerbslosenquote 2023 Statistik" },
+};
+
+const json = (body: unknown) =>
+  new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
+
+const fakeFetch = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+  const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+  if (url.includes("tavily"))
+    return json({
+      results: [
+        {
+          url: "https://www.destatis.de/DE/arbeit.html",
+          title: "Arbeitsmarkt",
+          content: `${PASSAGE} Quelle: Bundesagentur für Arbeit.`,
+          published_date: "2026-01-10",
+        },
+      ],
+      usage: { credits: 1 },
+    });
+  const body = JSON.parse(String(init?.body ?? "{}")) as {
+    response_format?: { json_schema?: { name?: string } };
+  };
+  const name = body.response_format?.json_schema?.name ?? "";
+  return json({
+    choices: [
+      {
+        message: { content: JSON.stringify(answers[name] ?? { ok: true }) },
+        finish_reason: "stop",
+      },
+    ],
+    usage: { prompt_tokens: 100, completion_tokens: 50, cost: 0.0002 },
+  });
+};
+
+const api = createApp(parseEnv({ RATE_LIMIT_PER_MIN: "0" }), {
+  policy,
+  fetch: fakeFetch,
+  socketAddress: (c) => getConnInfo(c).remote.address,
+});
+const root = new Hono();
+root.route("/", api);
+const dist = new URL("../../web/dist", import.meta.url).pathname;
+const TYPES: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".svg": "image/svg+xml",
+  ".json": "application/json",
+};
+root.get("/*", (c) => {
+  const rel = normalize(decodeURIComponent(new URL(c.req.url).pathname)).replace(
+    /^(\.\.[/\\])+/,
+    "",
+  );
+  let file = join(dist, rel);
+  if (!file.startsWith(dist) || !existsSync(file) || rel.endsWith("/"))
+    file = join(dist, "index.html");
+  return new Response(readFileSync(file), {
+    headers: { "content-type": TYPES[extname(file)] ?? "application/octet-stream" },
+  });
+});
+
+const port = Number(process.env["PORT"] ?? 8799);
+serve({ fetch: root.fetch, port, hostname: "127.0.0.1" }, (i) =>
+  console.log(`e2e server on http://127.0.0.1:${i.port}`),
+);

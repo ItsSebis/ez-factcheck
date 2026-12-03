@@ -1,0 +1,149 @@
+import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+
+const TEXT =
+  "Die Arbeitslosenquote lag 2023 bei 5,7 Prozent. Das ist eine Katastrophe für unser Land.";
+
+test("settings, check, export, share, open the link elsewhere, delete it", async ({
+  page,
+  browser,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+
+  // No key yet: the tool says so instead of failing later.
+  await expect(page.getByRole("heading", { name: "Add your key to start" })).toBeVisible();
+  await page.getByRole("link", { name: "Open settings" }).click();
+  await page.getByLabel("Provider API key").fill("sk-or-v1-e2e0123456789abcdef0123456789");
+  await page.getByLabel(/Search API key/).fill("tvly-e2e0123456789abcdefghijklmn");
+
+  // Check a text.
+  await page.getByRole("link", { name: "Check a text" }).click();
+  await page.getByLabel("Text to check").fill(TEXT);
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  // The page switches to the language of the checked text: German from here on.
+  await expect(page.getByRole("heading", { name: /Tatsachenaussagen/ })).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "Bestätigt durch destatis.de" }).first(),
+  ).toContainText("Wahr");
+  await expect(page.getByRole("heading", { name: /^Meinungen/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /was es nicht kann/ })).toBeVisible();
+
+  // Markdown, JSON and the image card.
+  await page.getByRole("button", { name: "Als Markdown kopieren" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Kopiert." })).toBeVisible();
+  const md = await page.evaluate(() => navigator.clipboard.readText());
+  expect(md).toContain("# EZ-Factcheck");
+  expect(md).toContain("destatis.de");
+
+  const [json] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "JSON herunterladen" }).click(),
+  ]);
+  expect(json.suggestedFilename()).toMatch(/^ez-factcheck-\d{4}-\d{2}-\d{2}\.json$/);
+  const parsed = JSON.parse(await readFile((await json.path()) ?? "", "utf8")) as {
+    claims: unknown[];
+  };
+  expect(parsed.claims).toHaveLength(1);
+
+  const [png] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Bildkarte herunterladen" }).click(),
+  ]);
+  const bytes = await readFile((await png.path()) ?? "");
+  expect([...bytes.subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47]);
+  expect(bytes.length).toBeGreaterThan(5_000);
+
+  // Share link: the privacy note comes first.
+  await expect(page.getByText(/einschließlich des geprüften Textes/)).toBeVisible();
+  await page.getByRole("button", { name: "Teilen-Link erstellen" }).click();
+  const link = await page.getByLabel("Dein Teilen-Link").inputValue();
+  expect(link).toMatch(/#\/r\/[A-Za-z0-9_-]{22}$/);
+
+  // A visitor with no keys and no cookies opens the link.
+  const visitor = await browser.newContext({ locale: "en-US" });
+  const other = await visitor.newPage();
+  await other.goto(link);
+  await expect(other.getByText(/Ein geteiltes Ergebnis vom/)).toBeVisible();
+  await expect(other.getByRole("heading", { name: /Tatsachenaussagen/ })).toBeVisible();
+  await expect(other.getByText("Die Arbeitslosenquote lag 2023").first()).toBeVisible();
+  expect(
+    await other.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage })),
+  ).not.toContain("sk-or");
+
+  // Print view: only the result, no navigation, forms or buttons, and link targets are written out.
+  await other.emulateMedia({ media: "print" });
+  await expect(other.getByRole("navigation")).toBeHidden();
+  await expect(other.getByRole("button", { name: "Drucken" })).toBeHidden();
+  await expect(other.getByRole("heading", { name: /Tatsachenaussagen/ })).toBeVisible();
+  const printedLink = await other
+    .getByRole("link", { name: "Arbeitsmarkt" })
+    .evaluate((el) => getComputedStyle(el, "::after").content);
+  expect(printedLink).toContain("https://www.destatis.de/");
+  // Chrome shows collapsed sections in print through CSS...
+  await expect(other.getByText("Verglichen womit?")).toBeVisible();
+  const pdf = await other.pdf();
+  expect(pdf.subarray(0, 4).toString()).toBe("%PDF");
+  await other.emulateMedia({ media: "screen" });
+  // ...and other browsers get them opened by the print events, then closed again.
+  const question = other.getByText("Verglichen womit?");
+  await expect(question).toBeHidden();
+  await other.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+  await expect(question).toBeVisible();
+  await other.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+  await expect(question).toBeHidden();
+
+  // Delete it; the visitor now gets a clear message.
+  await page.getByRole("button", { name: "Link jetzt löschen" }).click();
+  await expect(page.getByText("Der Link wurde gelöscht.")).toBeVisible();
+  await other.reload();
+  await expect(other.getByRole("heading", { name: "This link does not work" })).toBeVisible();
+  await visitor.close();
+});
+
+test("About page states the limits, in both languages", async ({ page }) => {
+  await page.goto("/#/limits");
+  await expect(page.getByRole("heading", { name: "Limits" })).toBeVisible();
+  await expect(page.getByText(/not a truth oracle/).first()).toBeVisible();
+  await page.getByRole("button", { name: "de", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Grenzen" })).toBeVisible();
+});
+
+test("a screenshot is picked, read and checked", async ({ page }) => {
+  await page.goto("/#/settings");
+  await page.getByLabel("Provider API key").fill("sk-or-v1-e2e0123456789abcdef0123456789");
+  await page.getByLabel(/Search API key/).fill("tvly-e2e0123456789abcdefghijklmn");
+  await page.getByRole("link", { name: "Check a text" }).click();
+  await page.getByRole("tab", { name: "Screenshot" }).click();
+
+  // A file that is not an image is refused in the browser, before anything is sent.
+  const sent: string[] = [];
+  page.on("request", (r) => r.url().includes("/api/check") && sent.push(r.url()));
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "notes.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("not an image"),
+  });
+  await expect(page.getByRole("alert")).toContainText("file type");
+  expect(sent).toEqual([]);
+
+  // A real screenshot: preview, upload, source card, result.
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles("../../evals/samples/screenshots/01-de-post-arbeitslosigkeit.png");
+  await expect(page.getByAltText("The screenshot to check")).toBeVisible();
+  const request = page.waitForRequest((r) => r.url().includes("/api/check"));
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  const body = (await request).postDataJSON() as {
+    image: { dataBase64: string; mimeType: string };
+  };
+  expect(body.image.mimeType).toMatch(/^image\//);
+  expect(body.image.dataBase64.length).toBeGreaterThan(1000);
+  await expect(page.getByRole("heading", { name: /Tatsachenaussagen/ })).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page.getByText("Erika Beispiel").first()).toBeVisible();
+});

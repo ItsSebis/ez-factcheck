@@ -21,6 +21,9 @@ pnpm install
 npm run dev     # API on :8788, web on :5173
 npm test
 npm run build
+pnpm abuse       # attack the real server with fake providers
+# browser tests (Playwright, fake providers; first time: pnpm --filter @ez-factcheck/web exec playwright install chromium)
+pnpm --filter @ez-factcheck/web e2e
 ```
 
 ## Layout
@@ -34,7 +37,7 @@ npm run build
 
 ## Environment variables
 
-All optional, see [.env.example](.env.example). Hosted mode (operator keys) is **off** by default.
+All optional, see [.env.example](.env.example). Share links (`SHARE_*`) are on by default for 7 days, up to 30; set `SHARE_MAX_TTL_DAYS=0` to turn them off. Hosted mode (operator keys) is **off** by default.
 
 ## Deployment targets
 

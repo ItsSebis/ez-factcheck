@@ -23,7 +23,7 @@ export function HighlightedText({
       <h2 id="text-h" className="text-lg font-semibold">
         {t("section.text")}
       </h2>
-      <p className="mt-2 text-xs text-neutral-500">{t("text.hint")}</p>
+      <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{t("text.hint")}</p>
       <p className="mt-3 rounded-xl border border-neutral-200 p-4 leading-8 dark:border-neutral-700">
         {segments.map((seg, i) => {
           const { item } = seg;

@@ -14,3 +14,10 @@ coverage/
 
 # Eval run output (contains claim texts from the golden set; local only)
 evals/results/
+
+# Playwright output and local share databases
+test-results/
+playwright-report/
+*.db
+*.db-wal
+*.db-shm

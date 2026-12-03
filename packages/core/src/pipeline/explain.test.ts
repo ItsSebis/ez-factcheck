@@ -90,3 +90,19 @@ describe("summary and limitations", () => {
     expect(l).toHaveLength(11);
   });
 });
+
+describe("summarize: singular and plural", () => {
+  const c = { claims: 1, true: 1, false: 0, misleading: 0, unchecked: 0, opinions: 1 };
+  it("uses the singular for one", () => {
+    expect(summarize(c, "de")).toContain("1 prüfbare Aussage (");
+    expect(summarize(c, "de")).toContain("1 Meinung oder Prognose.");
+    expect(summarize(c, "en")).toContain("1 factual claim (");
+    expect(summarize(c, "en")).toContain("1 opinion or prediction.");
+  });
+  it("uses the plural otherwise", () => {
+    const m = { ...c, claims: 2, opinions: 0 };
+    expect(summarize(m, "de")).toContain("2 prüfbare Aussagen (");
+    expect(summarize(m, "de")).toContain("0 Meinungen oder Prognosen.");
+    expect(summarize(m, "en")).toContain("2 factual claims (");
+  });
+});

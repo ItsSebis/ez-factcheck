@@ -1,1 +1,52 @@
 @import "tailwindcss";
+
+/* The components carry dark: variants, so the page itself must follow the system theme too. */
+:root {
+  color-scheme: light dark;
+}
+body {
+  background: #fff;
+  color: #171717;
+}
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #171717;
+    color: #f5f5f5;
+  }
+}
+
+/* Print view: the result only, in black on white, with link targets spelled out. */
+@media print {
+  .no-print,
+  nav,
+  header button,
+  header [role="group"],
+  form,
+  [role="tabpanel"],
+  [role="tablist"] {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    word-break: break-all;
+  }
+  details::details-content {
+    content-visibility: visible;
+  }
+  li,
+  details,
+  h2,
+  h3 {
+    break-inside: avoid;
+  }
+}

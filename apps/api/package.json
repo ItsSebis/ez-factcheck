@@ -8,7 +8,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "abuse": "tsx scripts/abuse-test.ts"
+    "abuse": "tsx scripts/abuse-test.ts",
+    "e2e-server": "tsx scripts/e2e-server.ts"
   },
   "dependencies": {
     "@ez-factcheck/core": "workspace:*",

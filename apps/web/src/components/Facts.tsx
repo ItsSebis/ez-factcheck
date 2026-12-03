@@ -56,7 +56,9 @@ export function Facts({
           >
             <div className="flex flex-wrap items-center gap-2">
               <VerdictBadge verdict={c.verdict} />
-              <span className="text-xs text-neutral-500">{t(`confidence.${c.confidence}`)}</span>
+              <span className="text-xs text-neutral-600 dark:text-neutral-400">
+                {t(`confidence.${c.confidence}`)}
+              </span>
               <button
                 type="button"
                 onClick={() => onJump(`hl-${c.id}`)}
@@ -75,7 +77,9 @@ export function Facts({
                       <span className="rounded bg-neutral-200 px-1.5 text-xs font-semibold dark:bg-neutral-700">
                         {t("source.tier", { tier: s.tier })}
                       </span>
-                      <span className="text-xs text-neutral-500">{t(`stance.${s.stance}`)}</span>
+                      <span className="text-xs text-neutral-600 dark:text-neutral-400">
+                        {t(`stance.${s.stance}`)}
+                      </span>
                       {safeHref(s.url) ? (
                         <a
                           href={safeHref(s.url)}
@@ -89,7 +93,7 @@ export function Facts({
                         <span>{s.title}</span>
                       )}
                     </div>
-                    <p className="mt-1 text-xs text-neutral-500">
+                    <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
                       {s.publisher}
                       {s.date ? `, ${s.date}` : ""}
                     </p>

@@ -8,6 +8,8 @@ import { reduceRun, type RunState } from "../lib/progress";
 import { hasLlmKey, type Settings } from "../lib/settings";
 import { PROVIDER_PRESETS } from "@ez-factcheck/core";
 import { SourceCard } from "../components/SourceCard";
+import { Intro } from "../components/Intro";
+import { ResultActions } from "../components/ResultActions";
 
 type Mode = "text" | "url" | "image";
 
@@ -93,23 +95,26 @@ export function CheckPage({ settings }: { settings: Settings }) {
 
   if (!keyed)
     return (
-      <section
-        aria-labelledby="nokey-h"
-        className="mt-8 rounded-xl border border-dashed border-neutral-400 p-6 text-center"
-      >
-        <h2 id="nokey-h" className="text-lg font-semibold">
-          {t("empty.title")}
-        </h2>
-        <p className="mx-auto mt-2 max-w-prose text-neutral-600 dark:text-neutral-300">
-          {t("empty.body")}
-        </p>
-        <a
-          href="#/settings"
-          className="mt-4 inline-block rounded bg-blue-600 px-4 py-2 font-medium text-white"
+      <>
+        <section
+          aria-labelledby="nokey-h"
+          className="mt-8 rounded-xl border border-dashed border-neutral-400 p-6 text-center"
         >
-          {t("empty.cta")}
-        </a>
-      </section>
+          <h2 id="nokey-h" className="text-lg font-semibold">
+            {t("empty.title")}
+          </h2>
+          <p className="mx-auto mt-2 max-w-prose text-neutral-600 dark:text-neutral-300">
+            {t("empty.body")}
+          </p>
+          <a
+            href="#/settings"
+            className="mt-4 inline-block rounded bg-blue-600 px-4 py-2 font-medium text-white"
+          >
+            {t("empty.cta")}
+          </a>
+        </section>
+        <Intro />
+      </>
     );
 
   const running = run.status === "running";
@@ -144,117 +149,121 @@ export function CheckPage({ settings }: { settings: Settings }) {
         ))}
       </div>
       {!vision && <p className="mt-1 text-sm text-neutral-600">{t("warn.no_vision")}</p>}
-      <form
+      <div
         id="input-panel"
         role="tabpanel"
         aria-labelledby={`tab-${mode}`}
         className="rounded-b border border-neutral-300 p-3 dark:border-neutral-600"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!running && input) start();
-        }}
       >
-        {mode === "text" && (
-          <>
-            <label htmlFor="input-text" className="block font-medium">
-              {t("check.label")}
-            </label>
-            <textarea
-              id="input-text"
-              value={text}
-              maxLength={MAX_CHARS}
-              onChange={(e) => setText(e.target.value)}
-              rows={8}
-              className="mt-1 w-full rounded border border-neutral-300 p-2 dark:border-neutral-600 dark:bg-neutral-900"
-            />
-            <div className="mt-1 text-sm text-neutral-500">
-              {t("check.count", { count: text.length, max: MAX_CHARS })}
-            </div>
-          </>
-        )}
-        {mode === "url" && (
-          <>
-            <label htmlFor="input-url" className="block font-medium">
-              {t("check.urlLabel")}
-            </label>
-            <input
-              id="input-url"
-              type="url"
-              inputMode="url"
-              placeholder="https://"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              className="mt-1 w-full rounded border border-neutral-300 p-2 dark:border-neutral-600 dark:bg-neutral-900"
-            />
-            <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
-              {t("check.urlHelp")}
-            </p>
-          </>
-        )}
-        {mode === "image" && (
-          <div
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              void loadFile(e.dataTransfer.files[0]);
-            }}
-            className="rounded border border-dashed border-neutral-400 p-4 text-center"
-          >
-            {image ? (
-              <>
-                <img
-                  src={image.previewUrl}
-                  alt={t("check.imageAlt")}
-                  className="mx-auto max-h-64 rounded"
-                />
-                <button
-                  type="button"
-                  onClick={() => setImage(null)}
-                  className="mt-2 rounded border px-3 py-1 text-sm"
-                >
-                  {t("check.imageRemove")}
-                </button>
-              </>
-            ) : (
-              <>
-                <p>{t("check.imageHint")}</p>
-                <label className="mt-2 inline-block cursor-pointer rounded border px-3 py-1">
-                  {t("check.imagePick")}
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp,image/gif"
-                    className="sr-only"
-                    onChange={(e) => void loadFile(e.target.files?.[0])}
-                  />
-                </label>
-              </>
-            )}
-            {imageProblem && (
-              <p role="alert" className="mt-2 text-red-800 dark:text-red-200">
-                {t(`image.${imageProblem}`)}
-              </p>
-            )}
-            <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
-              {t("check.imagePrivacy")}
-            </p>
-          </div>
-        )}
-        <div className="mt-2 flex justify-end gap-2">
-          {running && (
-            <button type="button" onClick={cancel} className="rounded border px-3 py-1">
-              {t("check.cancel")}
-            </button>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!running && input) start();
+          }}
+        >
+          {mode === "text" && (
+            <>
+              <label htmlFor="input-text" className="block font-medium">
+                {t("check.label")}
+              </label>
+              <textarea
+                id="input-text"
+                value={text}
+                maxLength={MAX_CHARS}
+                onChange={(e) => setText(e.target.value)}
+                rows={8}
+                className="mt-1 w-full rounded border border-neutral-300 p-2 dark:border-neutral-600 dark:bg-neutral-900"
+              />
+              <div className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+                {t("check.count", { count: text.length, max: MAX_CHARS })}
+              </div>
+            </>
           )}
-          <button
-            type="submit"
-            disabled={running || !input}
-            className="rounded bg-blue-600 px-4 py-1 font-medium text-white disabled:opacity-50"
-          >
-            {t("check.run")}
-          </button>
-        </div>
-      </form>
+          {mode === "url" && (
+            <>
+              <label htmlFor="input-url" className="block font-medium">
+                {t("check.urlLabel")}
+              </label>
+              <input
+                id="input-url"
+                type="url"
+                inputMode="url"
+                placeholder="https://"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                className="mt-1 w-full rounded border border-neutral-300 p-2 dark:border-neutral-600 dark:bg-neutral-900"
+              />
+              <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
+                {t("check.urlHelp")}
+              </p>
+            </>
+          )}
+          {mode === "image" && (
+            <div
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                void loadFile(e.dataTransfer.files[0]);
+              }}
+              className="rounded border border-dashed border-neutral-400 p-4 text-center"
+            >
+              {image ? (
+                <>
+                  <img
+                    src={image.previewUrl}
+                    alt={t("check.imageAlt")}
+                    className="mx-auto max-h-64 rounded"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setImage(null)}
+                    className="mt-2 rounded border px-3 py-1 text-sm"
+                  >
+                    {t("check.imageRemove")}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p>{t("check.imageHint")}</p>
+                  <label className="mt-2 inline-block cursor-pointer rounded border px-3 py-1">
+                    {t("check.imagePick")}
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      className="sr-only"
+                      onChange={(e) => void loadFile(e.target.files?.[0])}
+                    />
+                  </label>
+                </>
+              )}
+              {imageProblem && (
+                <p role="alert" className="mt-2 text-red-800 dark:text-red-200">
+                  {t(`image.${imageProblem}`)}
+                </p>
+              )}
+              <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
+                {t("check.imagePrivacy")}
+              </p>
+            </div>
+          )}
+          <div className="mt-2 flex justify-end gap-2">
+            {running && (
+              <button type="button" onClick={cancel} className="rounded border px-3 py-1">
+                {t("check.cancel")}
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={running || !input}
+              className="rounded bg-blue-600 px-4 py-1 font-medium text-white disabled:opacity-50"
+            >
+              {t("check.run")}
+            </button>
+          </div>
+        </form>
+      </div>
 
+      {run.status === "idle" && <Intro />}
       <div aria-live="polite" className="mt-4">
         {run.status === "running" && (
           <p role="status">
@@ -295,6 +304,7 @@ export function CheckPage({ settings }: { settings: Settings }) {
           )}
           {run.result.meta.source && <SourceCard source={run.result.meta.source} />}
           <ResultView key={run.result.meta.createdAt} result={run.result} />
+          <ResultActions result={run.result} />
           <p className="mt-4 text-sm text-neutral-600 dark:text-neutral-300">
             <CostLine run={run} />
           </p>

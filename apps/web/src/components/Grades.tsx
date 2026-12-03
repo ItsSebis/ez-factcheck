@@ -23,7 +23,7 @@ function GradeCard({
         ) : (
           <>
             <span className="text-3xl font-bold">{grade.score}</span>
-            <span className="text-neutral-500">{letter ? "/ 100" : "%"}</span>
+            <span className="text-neutral-600 dark:text-neutral-400">{letter ? "/ 100" : "%"}</span>
             {l && (
               <span className="ml-auto rounded bg-neutral-100 px-2 py-0.5 text-lg font-bold dark:bg-neutral-800">
                 {l}
@@ -33,11 +33,11 @@ function GradeCard({
         )}
       </p>
       {grade.basedOn !== undefined && (
-        <p className="mt-1 text-xs text-neutral-500">
+        <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
           {t("grade.basedOn", { count: grade.basedOn })}
         </p>
       )}
-      {note && <p className="mt-1 text-xs text-neutral-500">{note}</p>}
+      {note && <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">{note}</p>}
       <details className="mt-2 text-sm">
         <summary className="cursor-pointer text-blue-700 dark:text-blue-300">
           {t("grade.why")}

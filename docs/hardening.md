@@ -32,6 +32,10 @@ Refused requests get `429` with `Retry-After` (`too_many_requests`), or `503` (`
 
 A `true` or `false` verdict and its public sources are kept for `CLAIM_CACHE_TTL_HOURS` (6) and reused for the same claim. The key is a SHA-256 hash of the normalised claim plus language, period, source-list version and model ids. The value holds the verdict, confidence, templated explanation and public sources: never the claim text or any text of the user. `misleading` (it carries a free-text note about the claim) and `unverifiable` (often a retrieval miss) are not cached. A check without a search key never reads the cache. In memory only.
 
+## Share links
+
+`POST /api/share` stores the result JSON (which includes the text that was checked), its expiry and the SHA-256 of a delete token. No keys, no request headers, no client address. The id is 128 random bits and is never listed, so the link is the access control; `GET` answers with `X-Robots-Tag: noindex`. A result must pass the same schema as a fresh one (so `javascript:` links are refused), is limited to 256 KB, and is validated again when read. Lifetime is capped by `SHARE_MAX_TTL_DAYS` (30; 0 turns links off). Creation is rate-limited like checks. The log records only that a link was created or deleted. Note that a reverse proxy's access log will contain share ids from `GET /api/share/<id>`: treat that log like the links themselves. Memory by default; `SHARE_DB_PATH` keeps links in a SQLite file.
+
 ## Logging
 
 Log events (`request-log.ts`) have a fixed shape: route pattern, status, duration, input type, outcome, error kind, counts of claims, searches and tokens, cost. The type has no field for text, URLs, keys, headers or addresses, and the tests check real log output against secrets. Unhandled errors log the error class only and answer with a fixed message. Configure your reverse proxy so its access log does not record request headers (they carry keys) or bodies.

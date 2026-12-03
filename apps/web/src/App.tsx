@@ -1,25 +1,51 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "./lib/useSettings";
+import { AboutPage } from "./pages/AboutPage";
 import { CheckPage } from "./pages/CheckPage";
 import { SamplesPage } from "./pages/SamplesPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { SharedPage } from "./pages/SharedPage";
 
-type Route = "check" | "settings" | "samples";
+type Route = "check" | "settings" | "samples" | "about" | "shared";
+
+const SHARE_ID = /^#\/r\/([A-Za-z0-9_-]{22})$/;
 
 function routeFromHash(hash: string): Route {
   if (hash.startsWith("#/settings")) return "settings";
   if (hash.startsWith("#/samples")) return "samples";
+  if (hash.startsWith("#/about") || hash.startsWith("#/limits")) return "about";
+  if (SHARE_ID.test(hash)) return "shared";
   return "check";
 }
 
 export function App() {
   const { t, i18n } = useTranslation();
-  const [route, setRoute] = useState<Route>(() => routeFromHash(window.location.hash));
+  const [hash, setHash] = useState(() => window.location.hash);
+  const route = routeFromHash(hash);
   const { settings, update, forgetKeys } = useSettings();
 
+  // Paper cannot click: open every collapsed section while printing, close the same ones afterwards.
   useEffect(() => {
-    const onHash = () => setRoute(routeFromHash(window.location.hash));
+    let opened: HTMLDetailsElement[] = [];
+    const before = () => {
+      opened = [...document.querySelectorAll("details:not([open])")] as HTMLDetailsElement[];
+      for (const d of opened) d.open = true;
+    };
+    const after = () => {
+      for (const d of opened) d.open = false;
+      opened = [];
+    };
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => {
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+    };
+  }, []);
+
+  useEffect(() => {
+    const onHash = () => setHash(window.location.hash);
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -28,6 +54,7 @@ export function App() {
     ["check", "#/"],
     ["settings", "#/settings"],
     ["samples", "#/samples"],
+    ["about", "#/about"],
   ];
 
   return (
@@ -70,6 +97,8 @@ export function App() {
         <SettingsPage settings={settings} onChange={update} onForget={forgetKeys} />
       )}
       {route === "samples" && <SamplesPage />}
+      {route === "about" && <AboutPage focusLimits={hash.startsWith("#/limits")} />}
+      {route === "shared" && <SharedPage id={SHARE_ID.exec(hash)?.[1] ?? ""} />}
     </main>
   );
 }

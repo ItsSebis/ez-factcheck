@@ -109,14 +109,16 @@ export type Counts = {
 export function summarize(c: Counts, lang: Language): string {
   if (c.claims === 0 && c.opinions === 0)
     return lang === "de" ? "Es wurden keine Aussagen gefunden." : "No statements were found.";
+  const one = c.claims === 1;
+  const oneOp = c.opinions === 1;
   if (lang === "de")
     return (
-      `Der Text enthält ${c.claims} prüfbare Aussagen (${c.true} wahr, ${c.false} falsch, ` +
-      `${c.misleading} irreführend, ${c.unchecked} nicht prüfbar oder vage) und ${c.opinions} Meinungen oder Prognosen.`
+      `Der Text enthält ${c.claims} prüfbare ${one ? "Aussage" : "Aussagen"} (${c.true} wahr, ${c.false} falsch, ` +
+      `${c.misleading} irreführend, ${c.unchecked} nicht prüfbar oder vage) und ${c.opinions} ${oneOp ? "Meinung oder Prognose" : "Meinungen oder Prognosen"}.`
     );
   return (
-    `The text contains ${c.claims} factual claims (${c.true} true, ${c.false} false, ` +
-    `${c.misleading} misleading, ${c.unchecked} unverifiable or vague) and ${c.opinions} opinions or predictions.`
+    `The text contains ${c.claims} factual ${one ? "claim" : "claims"} (${c.true} true, ${c.false} false, ` +
+    `${c.misleading} misleading, ${c.unchecked} unverifiable or vague) and ${c.opinions} ${oneOp ? "opinion or prediction" : "opinions or predictions"}.`
   );
 }
 

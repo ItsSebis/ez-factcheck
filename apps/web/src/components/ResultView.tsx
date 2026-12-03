@@ -47,7 +47,14 @@ export function ResultView({ result }: { result: Result }) {
             <li key={l}>{l}</li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-neutral-500">{t("limits.notOracle")}</p>
+        <p className="mt-3 text-xs text-neutral-600 dark:text-neutral-300">
+          {t("limits.notOracle")}
+        </p>
+        <p className="no-print mt-1 text-sm">
+          <a className="text-blue-800 underline dark:text-blue-300" href="#/limits">
+            {t("limits.link")}
+          </a>
+        </p>
       </section>
     </article>
   );
