@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { APP_NAME, type Health, type SourcePolicy } from "@ez-factcheck/core";
 import type { Env } from "./env.js";
 import { checkRoute, type FetchLike } from "./check-route.js";
+import { testKeyRoute } from "./test-key-route.js";
 
 export type AppOptions = {
   /** The parsed source list. Loaded by the entry point (Node: from disk; Workers: bundled). */
@@ -24,6 +25,7 @@ export function createApp(env: Env, opts: AppOptions): Hono {
   );
 
   app.route("/api", checkRoute(env, opts));
+  app.route("/api", testKeyRoute(opts));
 
   return app;
 }

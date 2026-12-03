@@ -1,0 +1,106 @@
+import type { Context } from "hono";
+import {
+  OpenAICompatibleProvider,
+  PROVIDER_PRESETS,
+  ProviderError,
+  TavilyProvider,
+  type ModelsByRole,
+} from "@ez-factcheck/core";
+import { z } from "zod";
+import type { FetchLike } from "./check-route.js";
+
+/**
+ * Per-request BYOK credentials. They come from request headers only, are used for this one
+ * request and are never stored or logged:
+ *   X-LLM-Provider: openrouter | gemini
+ *   X-LLM-Key: the user's key
+ *   X-Search-Key: optional Tavily key (without it claims end "unverifiable")
+ *   X-LLM-Model-Extract / -Verify / -Judge: optional model overrides
+ */
+const providerSchema = z.enum(["openrouter", "gemini"]);
+/** Model ids look like "vendor/name:tag"; anything else is rejected before it reaches a URL or log. */
+const modelSchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,99}$/);
+
+export type Credentials = {
+  providerName: z.infer<typeof providerSchema>;
+  llmKey: string;
+  searchKey: string;
+  models: ModelsByRole;
+  /** Every secret of this request, for redaction. */
+  secrets: string[];
+};
+
+export type CredentialsResult =
+  | { ok: true; value: Credentials }
+  | { ok: false; status: 400 | 401; kind: "bad_request" | "invalid_key"; message: string };
+
+export function readCredentials(c: Context): CredentialsResult {
+  const llmKey = c.req.header("x-llm-key")?.trim() ?? "";
+  const searchKey = c.req.header("x-search-key")?.trim() ?? "";
+  const provider = providerSchema.safeParse(c.req.header("x-llm-provider")?.trim());
+  if (!provider.success)
+    return {
+      ok: false,
+      status: 400,
+      kind: "bad_request",
+      message: "Header X-LLM-Provider must be openrouter or gemini.",
+    };
+  if (!llmKey)
+    return { ok: false, status: 401, kind: "invalid_key", message: "Header X-LLM-Key is missing." };
+
+  const models: ModelsByRole = { ...PROVIDER_PRESETS[provider.data].models };
+  for (const role of ["extract", "verify", "judge"] as const) {
+    const raw = c.req.header(`x-llm-model-${role}`)?.trim();
+    if (!raw) continue;
+    const parsed = modelSchema.safeParse(raw);
+    if (!parsed.success)
+      return {
+        ok: false,
+        status: 400,
+        kind: "bad_request",
+        message: `Header X-LLM-Model-${role[0]?.toUpperCase()}${role.slice(1)} is not a valid model id.`,
+      };
+    models[role] = parsed.data;
+  }
+  return {
+    ok: true,
+    value: {
+      providerName: provider.data,
+      llmKey,
+      searchKey,
+      models,
+      secrets: [llmKey, searchKey].filter(Boolean),
+    },
+  };
+}
+
+export type BuiltProviders =
+  | {
+      ok: true;
+      llm: OpenAICompatibleProvider;
+      search: TavilyProvider | undefined;
+    }
+  | { ok: false; message: string };
+
+export function buildProviders(cred: Credentials, fetchFn: FetchLike | undefined): BuiltProviders {
+  try {
+    const preset = PROVIDER_PRESETS[cred.providerName];
+    const fetchOpt = fetchFn ? { fetch: fetchFn } : {};
+    return {
+      ok: true,
+      llm: new OpenAICompatibleProvider({
+        ...preset.connection,
+        apiKey: cred.llmKey,
+        ...fetchOpt,
+      }),
+      search: cred.searchKey
+        ? new TavilyProvider({ apiKey: cred.searchKey, ...fetchOpt })
+        : undefined,
+    };
+  } catch (e) {
+    return {
+      ok: false,
+      message: e instanceof ProviderError ? e.message : "Could not set up the providers.",
+    };
+  }
+}
