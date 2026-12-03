@@ -1,3 +1,4 @@
+import { safeHref } from "../lib/safe-url";
 import { VERDICTS, type Claim, type Verdict } from "@ez-factcheck/core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -75,14 +76,18 @@ export function Facts({
                         {t("source.tier", { tier: s.tier })}
                       </span>
                       <span className="text-xs text-neutral-500">{t(`stance.${s.stance}`)}</span>
-                      <a
-                        href={s.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-blue-700 underline dark:text-blue-300"
-                      >
-                        {s.title}
-                      </a>
+                      {safeHref(s.url) ? (
+                        <a
+                          href={safeHref(s.url)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-700 underline dark:text-blue-300"
+                        >
+                          {s.title}
+                        </a>
+                      ) : (
+                        <span>{s.title}</span>
+                      )}
                     </div>
                     <p className="mt-1 text-xs text-neutral-500">
                       {s.publisher}

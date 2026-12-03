@@ -143,5 +143,10 @@
   "ingest.image_invalid": "Das Bild ist beschädigt und kann nicht gelesen werden.",
   "ingest.image_unreadable": "In diesem Bild wurde kein lesbarer Text gefunden. Versuchen Sie einen schärferen oder größeren Screenshot oder fügen Sie den Text ein.",
   "ingest.unknown": "Die Seite oder das Bild konnte nicht gelesen werden.",
-  "ingest.pasteInstead": "Stattdessen Text einfügen"
+  "ingest.pasteInstead": "Stattdessen Text einfügen",
+  "error.too_many_requests": "Zu viele Prüfungen in kurzer Zeit. Warten Sie einen Moment und versuchen Sie es erneut.",
+  "error.busy": "Der Server ist gerade ausgelastet. Versuchen Sie es in einer Minute erneut.",
+  "error.not_found": "Der Server kennt diese Anfrage nicht.",
+  "error.internal": "Auf dem Server ist etwas schiefgelaufen. Versuchen Sie es später erneut.",
+  "error.timeout_check": "Die Prüfung hat zu lange gedauert und wurde abgebrochen."
 }

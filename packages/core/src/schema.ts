@@ -14,7 +14,8 @@ const spanSchema = z
 export const sourceSchema = z.object({
   title: z.string(),
   publisher: z.string(),
-  url: z.url(),
+  /** http(s) only: a stored or shared result is data, and `javascript:` must never become a link. */
+  url: z.url({ protocol: /^https?$/ }),
   date: z.string().optional(),
   tier: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   stance: z.enum(["supports", "contradicts", "mixed"]),

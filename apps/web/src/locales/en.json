@@ -143,5 +143,10 @@
   "ingest.image_invalid": "The image is damaged and cannot be read.",
   "ingest.image_unreadable": "No readable text was found in this image. Try a sharper or larger screenshot, or paste the text.",
   "ingest.unknown": "The page or image could not be read.",
-  "ingest.pasteInstead": "Paste the text instead"
+  "ingest.pasteInstead": "Paste the text instead",
+  "error.too_many_requests": "Too many checks in a short time. Wait a moment, then try again.",
+  "error.busy": "The server is busy right now. Try again in a minute.",
+  "error.not_found": "The server does not know this request.",
+  "error.internal": "Something went wrong on the server. Try again later.",
+  "error.timeout_check": "The check took too long and was stopped."
 }
