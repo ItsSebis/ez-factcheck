@@ -15,7 +15,14 @@ export type VerifiedEvidence = EvidenceItem & {
 
 export type RejectedEvidence = {
   url: string;
-  reason: "not_verbatim" | "spliced" | "irrelevant" | "no_text" | "unlabelled" | "unrelated";
+  reason:
+    | "not_verbatim"
+    | "spliced"
+    | "irrelevant"
+    | "no_text"
+    | "unlabelled"
+    | "unrelated"
+    | "other_period";
 };
 
 const WORD = /\p{L}{3,}/gu;
@@ -36,6 +43,23 @@ export function isLabelledPassage(passage: string): boolean {
  * their first 6 letters so "Arbeitslosenquote" matches "Arbeitslosenquoten"). A quote about
  * something else cannot contradict or confirm the claim, whatever stance the model reports.
  */
+const YEAR = /\b(?:1[5-9]\d\d|20\d\d)\b/g;
+
+/**
+ * A passage about a different year cannot confirm or refute a claim about this one (a live eval
+ * once read "2021: 5,7 Prozent" as contradicting a claim about 2023). If the claim names years and
+ * the passage names years, the passage must name one of the claim's years, or one inside the
+ * claim's range ("2020 bis 2022" also covers 2021). A passage without any year is not judged here.
+ */
+export function coversClaimPeriod(passage: string, claimText: string): boolean {
+  const claimYears = (claimText.match(YEAR) ?? []).map(Number);
+  const passageYears = (passage.match(YEAR) ?? []).map(Number);
+  if (claimYears.length === 0 || passageYears.length === 0) return true;
+  const lo = Math.min(...claimYears);
+  const hi = Math.max(...claimYears);
+  return passageYears.some((y) => (y >= lo && y <= hi) || claimYears.includes(y));
+}
+
 export function sharesTermWithClaim(passage: string, claimText: string): boolean {
   const stems = (claimText.match(/\p{L}+/gu) ?? [])
     .filter((w) => w.length >= MIN_TERM_LENGTH)
@@ -113,6 +137,10 @@ export async function gatherEvidence(args: {
     }
     if (!sharesTermWithClaim(out.passage, args.claimText)) {
       rejected.push({ url: src.hit.url, reason: "unrelated" });
+      continue;
+    }
+    if (!coversClaimPeriod(out.passage, args.claimText)) {
+      rejected.push({ url: src.hit.url, reason: "other_period" });
       continue;
     }
     const origin = out.cites_origin?.trim();

@@ -33,4 +33,8 @@ describe("prompts", () => {
     expect(PROMPTS.judge).toMatch(/must cover all of them/);
     expect(PROMPTS.judge).toMatch(/only part of the claim/);
   });
+  it("a figure for a different year is `irrelevant`, not `contradicts`", () => {
+    expect(PROMPTS.evidence).toMatch(/DIFFERENT year, period or place/);
+    expect(PROMPTS.evidence).not.toMatch(/different number, year, place or definition is not/);
+  });
 });

@@ -22,6 +22,6 @@ You get one claim and numbered sources. For EVERY source, in the same order and 
 
 Tables: if a figure comes from a table, the quote must include the row label and column header that say what the number measures. A bare row of numbers is `irrelevant`. Several different rates or measures can exist for the same topic (for example unemployment by different definitions): if the excerpt does not make clear that it measures the same thing as the claim, use `mixed` and name the difference, or `irrelevant`.
 
-Be strict. A different number, year, place or definition is not `supports`: use `contradicts` or `mixed`. A source that only repeats the claim without evidence is `irrelevant`. Prefer `irrelevant` when unsure.
+Be strict. For the SAME period, place and quantity, a different number is `contradicts`. A different definition or baseline for the same period is `mixed`. A figure for a DIFFERENT year, period or place says nothing about the claim: it neither confirms nor refutes it, so use `irrelevant` (for example "5,7 Prozent im Jahr 2021" is `irrelevant` for a claim about 2023). A source that only repeats the claim without evidence is `irrelevant`. Prefer `irrelevant` when unsure.
 
 Return only the JSON object that matches the schema.

@@ -629,6 +629,32 @@ describe("degradation and errors", () => {
       rejected: [{ host: "destatis.de", reason: "spliced" }],
     });
   });
+  it("ignores a figure for another year instead of treating it as a contradiction", async () => {
+    // Regression from a live eval: "im Jahr 2021 bei 5,7 Prozent" was read as contradicting a 2023 claim.
+    const passage = "Insgesamt lag die Arbeitslosenquote im Jahr 2021 bei 5,7 Prozent.";
+    const { deps } = setup({
+      handlers: {
+        evidence: () => ({
+          sources: [
+            {
+              id: "1",
+              stance: "contradicts",
+              passage,
+              missing_context: null,
+              published: null,
+              cites_origin: null,
+            },
+          ],
+        }),
+      },
+      search: { [QUERY]: [{ ...destatis, snippet: passage }] },
+    });
+    const events = await run(deps);
+    expect(resultOf(events).claims[0]!.verdict).toBe("unverifiable");
+    expect(events.find((e) => e.type === "claim_diagnostics")).toMatchObject({
+      rejected: [{ host: "destatis.de", reason: "other_period" }],
+    });
+  });
   it("searches with the claim text when the model gives a checkable claim no query", async () => {
     const noQuery = claimStatement(CLAIM_Q, null);
     const claimText = noQuery.claim ?? "";

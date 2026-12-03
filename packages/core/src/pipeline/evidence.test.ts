@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLabelledPassage, sharesTermWithClaim } from "./evidence.js";
+import { coversClaimPeriod, isLabelledPassage, sharesTermWithClaim } from "./evidence.js";
 
 describe("isLabelledPassage", () => {
   it("rejects bare table rows and number lists", () => {
@@ -38,5 +38,33 @@ describe("sharesTermWithClaim", () => {
   });
   it("short words alone do not count as a match", () => {
     expect(sharesTermWithClaim("Das ist der Fall im Jahr", "Das ist der Fall im Jahr")).toBe(false);
+  });
+});
+
+describe("coversClaimPeriod", () => {
+  const claim = "Die Arbeitslosenquote im Jahresdurchschnitt 2023 lag bei 5,7 Prozent.";
+  it("rejects a passage about another year (the eval regression)", () => {
+    expect(
+      coversClaimPeriod("Insgesamt lag die Arbeitslosenquote im Jahr 2021 bei 5,7 Prozent.", claim),
+    ).toBe(false);
+  });
+  it("accepts a passage that names the claim's year, even next to other years", () => {
+    expect(
+      coversClaimPeriod("Im Jahr 2023 lag die Quote bei 5,7 Prozent, 2022 bei 5,3.", claim),
+    ).toBe(true);
+  });
+  it("a range claim accepts any year inside the range", () => {
+    const range = "Von 2020 bis 2022 lag die Quote jedes Jahr über 5 Prozent.";
+    expect(coversClaimPeriod("Im Jahr 2021 betrug die Quote 5,7 Prozent.", range)).toBe(true);
+    expect(coversClaimPeriod("Im Jahr 2019 betrug die Quote 5,0 Prozent.", range)).toBe(false);
+  });
+  it("does not judge when the claim or the passage names no year", () => {
+    expect(coversClaimPeriod("Die Quote lag bei 5,7 Prozent im Jahresdurchschnitt.", claim)).toBe(
+      true,
+    );
+    expect(coversClaimPeriod("Im Jahr 2021 bei 5,7 Prozent.", "Die Quote ist hoch.")).toBe(true);
+  });
+  it("ignores numbers that are not years", () => {
+    expect(coversClaimPeriod("Es gab 2.608.672 Arbeitslose im Jahr 2023.", claim)).toBe(true);
   });
 });
