@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { APP_NAME, type Health, type SourcePolicy } from "@ez-factcheck/core";
+import { APP_NAME, type Health, type SafeFetchLike, type SourcePolicy } from "@ez-factcheck/core";
 import type { Env } from "./env.js";
 import { checkRoute, type FetchLike } from "./check-route.js";
 import { testKeyRoute } from "./test-key-route.js";
@@ -9,6 +9,8 @@ export type AppOptions = {
   policy: SourcePolicy;
   /** Injected in tests so no live provider is ever called. */
   fetch?: FetchLike;
+  /** SSRF-safe connector for fetching pages (URL input). Node: createNodeSafeFetch(). */
+  safeFetch?: SafeFetchLike;
 };
 
 /** Runtime-agnostic app: uses only web-standard APIs so it runs on Workers and Node. */
