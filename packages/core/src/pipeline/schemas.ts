@@ -13,7 +13,7 @@ export const segmentSchema = z.object({
       type: z.enum(["fact_claim", "opinion", "prediction", "other"]),
       claim: z.string().nullable(),
       checkable: z.boolean(),
-      about_present: z.boolean(),
+      ref_period: z.string().nullable(),
       search_query: z.string().nullable(),
       opinion_kind: z.enum(["value_judgment", "recommendation", "interpretation"]).nullable(),
       rationale: z.string(),

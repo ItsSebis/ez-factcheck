@@ -44,6 +44,10 @@ export function scoreCase(c: EvalCase, result: Result): CaseScore {
       continue;
     }
     used.add(found.id);
+    if (exp.refPeriod !== undefined && (found.refPeriod ?? null) !== exp.refPeriod)
+      issues.push(
+        `[${exp.match.join(", ")}] refPeriod ${found.refPeriod ?? "none"}, expected ${exp.refPeriod ?? "none"}`,
+      );
     const acceptable = new Set(exp.acceptable ?? exp.verdict);
     for (const v of exp.verdict) acceptable.add(v);
     const got = found.verdict;

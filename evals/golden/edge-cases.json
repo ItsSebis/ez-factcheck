@@ -170,5 +170,54 @@
       "claims": [],
       "noDecisiveClaims": true
     }
+  },
+  {
+    "id": "de-ref-present",
+    "tags": ["true", "de", "refperiod"],
+    "language": "de",
+    "text": "Der gesetzliche Mindestlohn beträgt derzeit mehr als 12 Euro pro Stunde.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["mindestlohn"],
+          "verdict": ["true"],
+          "acceptable": ["true", "unverifiable"],
+          "refPeriod": "present"
+        }
+      ]
+    }
+  },
+  {
+    "id": "de-ref-range",
+    "tags": ["true", "de", "refperiod"],
+    "language": "de",
+    "text": "Von 2020 bis 2022 lag die Arbeitslosenquote in Deutschland in jedem Jahr über 5 Prozent.",
+    "notes": "Annual averages 2020 to 2022 were 5.9, 5.7 and 5.3 percent.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["2020", "2022"],
+          "verdict": ["true"],
+          "acceptable": ["true", "unverifiable"],
+          "refPeriod": "2020-2022"
+        }
+      ]
+    }
+  },
+  {
+    "id": "de-ref-timeless",
+    "tags": ["de", "refperiod"],
+    "language": "de",
+    "text": "Berlin liegt in Deutschland.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["berlin"],
+          "verdict": ["true"],
+          "acceptable": ["true", "unverifiable"],
+          "refPeriod": null
+        }
+      ]
+    }
   }
 ]

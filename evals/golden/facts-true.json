@@ -39,7 +39,8 @@
         {
           "match": ["5,7"],
           "verdict": ["true"],
-          "acceptable": ["true", "unverifiable"]
+          "acceptable": ["true", "unverifiable"],
+          "refPeriod": "2023"
         }
       ]
     },

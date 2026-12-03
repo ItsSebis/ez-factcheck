@@ -13,8 +13,8 @@ export type ClaimDraft = {
   text: string;
   span: Span;
   checkable: boolean;
-  /** The claim asserts a current state, so old sources may be out of date. */
-  aboutPresent: boolean;
+  /** The period the claim is about as the model wrote it ("present", "2023", ...); null if timeless. */
+  refPeriod: string | null;
   searchQuery: string | null;
 };
 
@@ -87,7 +87,7 @@ export async function segmentText(args: {
         span,
         // A checkable claim without any search query cannot be searched.
         checkable: s.checkable && searchQuery !== null,
-        aboutPresent: s.about_present,
+        refPeriod: s.ref_period?.trim().slice(0, 40) || null,
         searchQuery,
       });
     } else {

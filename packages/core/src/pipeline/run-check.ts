@@ -29,6 +29,7 @@ import {
   type LimitationFacts,
 } from "./explain.js";
 import { judgeVerdict } from "./judge.js";
+import { formatRefPeriod, parseRefPeriod } from "./ref-period.js";
 import { segmentText, type ClaimDraft } from "./segment.js";
 
 export type CheckDeps = {
@@ -166,7 +167,14 @@ async function checkClaim(
   ctx: { deps: CheckDeps; llm: LLMProvider; cfg: CheckConfig; lang: Language },
 ): Promise<ClaimOutcome> {
   const { deps, llm, cfg, lang } = ctx;
-  const base = { id: draft.id, text: draft.text, span: draft.span };
+  const refPeriod = parseRefPeriod(draft.refPeriod, (deps.now ?? (() => new Date()))());
+  const refLabel = formatRefPeriod(refPeriod);
+  const base = {
+    id: draft.id,
+    text: draft.text,
+    span: draft.span,
+    ...(refLabel ? { refPeriod: refLabel } : {}),
+  };
   const unlisted: UnlistedHit[] = [];
   let warning: ClaimOutcome["warning"];
   let diagnostics: ClaimOutcome["diagnostics"];
@@ -277,7 +285,7 @@ async function checkClaim(
 
     const decision: Decision<VerifiedEvidence> = decide(
       { checkable: true, evidence: gathered.evidence },
-      { now: (deps.now ?? (() => new Date()))(), recency: draft.aboutPresent },
+      { now: (deps.now ?? (() => new Date()))(), recency: refPeriod.kind === "present" },
     );
 
     if (

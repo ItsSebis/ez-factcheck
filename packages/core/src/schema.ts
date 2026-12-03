@@ -27,6 +27,11 @@ export const claimSchema = z.object({
   id: z.string(),
   /** Atomized, decontextualized claim. */
   text: z.string(),
+  /**
+   * The period the claim is about: "present", a year ("2023") or a range ("2020-2022").
+   * Absent for timeless claims. Only claims about the present are checked for outdated sources.
+   */
+  refPeriod: z.string().optional(),
   /** Offsets into `Result.text`. */
   span: spanSchema,
   verdict: verdictSchema,

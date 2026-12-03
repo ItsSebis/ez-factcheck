@@ -84,6 +84,16 @@ describe("scoreCase", () => {
     expect(scoreCase(c, result([], 1, 40)).pass).toBe(true);
     expect(scoreCase({ ...c, language: "en" }, result([], 1, 40)).issues[0]).toMatch(/language/);
   });
+  it("checks refPeriod when the case expects one", () => {
+    const c = (rp: string | null): EvalCase => ({
+      ...base,
+      expect: { claims: [{ ...base.expect.claims[0]!, refPeriod: rp }] },
+    });
+    expect(scoreCase(c("2023"), result([{ refPeriod: "2023" }])).pass).toBe(true);
+    expect(scoreCase(c(null), result([{}])).pass).toBe(true);
+    expect(scoreCase(c("present"), result([{ refPeriod: "2023" }])).issues[0]).toMatch(/refPeriod/);
+    expect(scoreCase(c(null), result([{ refPeriod: "present" }])).pass).toBe(false);
+  });
   it("matches on the quoted span as well as the claim text", () => {
     const c = {
       ...base,

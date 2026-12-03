@@ -31,7 +31,7 @@ const claimStatement = (quote = CLAIM_Q, query: string | null = QUERY) => ({
   type: "fact_claim" as const,
   claim: "Die Arbeitslosenquote in Deutschland lag 2023 bei 5,7 Prozent.",
   checkable: true,
-  about_present: true,
+  ref_period: "2023",
   search_query: query,
   opinion_kind: null,
   rationale: "Zahl",
@@ -41,7 +41,7 @@ const opinionStatement = {
   type: "opinion" as const,
   claim: null,
   checkable: false,
-  about_present: false,
+  ref_period: null,
   search_query: null,
   opinion_kind: "value_judgment" as const,
   rationale: "Wertung",
@@ -608,6 +608,49 @@ describe("degradation and errors", () => {
     const result = resultOf(await run(deps));
     expect(result.claims[0]!.verdict).toBe("true");
     expect((search as unknown as { queries: string[] }).queries).toEqual([claimText]);
+  });
+  describe("ref_period", () => {
+    const oldPage: SearchHit = { ...destatis, publishedDate: "2020-01-10" };
+    const withPeriod = (ref: string | null) =>
+      setup({
+        handlers: {
+          segment: () => ({
+            language: "de",
+            statements: [{ ...claimStatement(), ref_period: ref }, opinionStatement],
+          }),
+        },
+        search: { [QUERY]: [oldPage] },
+      });
+
+    it("flags old sources as outdated for a claim about the present", async () => {
+      const result = resultOf(await run(withPeriod("present").deps));
+      expect(result.claims[0]!.refPeriod).toBe("present");
+      expect(result.claims[0]!.explanation).toMatch(
+        /älter als zwei Jahre|more than two years old/i,
+      );
+    });
+    it("does not flag old sources for a claim about a past year", async () => {
+      const result = resultOf(await run(withPeriod("2023").deps));
+      expect(result.claims[0]!.refPeriod).toBe("2023");
+      expect(result.claims[0]!.explanation).not.toMatch(
+        /älter als zwei Jahre|more than two years old/i,
+      );
+    });
+    it("a timeless claim has no refPeriod and no recency check", async () => {
+      const result = resultOf(await run(withPeriod(null).deps));
+      expect(result.claims[0]!.refPeriod).toBeUndefined();
+      expect(result.claims[0]!.explanation).not.toMatch(
+        /älter als zwei Jahre|more than two years old/i,
+      );
+    });
+    it("a year range and unparseable text are handled", async () => {
+      expect(resultOf(await run(withPeriod("2020 bis 2022").deps)).claims[0]!.refPeriod).toBe(
+        "2020-2022",
+      );
+      expect(resultOf(await run(withPeriod("irgendwann").deps)).claims[0]!.refPeriod).toBe(
+        undefined,
+      );
+    });
   });
   it("replaces a garbage model query (no real words) with the claim text", async () => {
     const garbage = claimStatement(CLAIM_Q, ":[");
