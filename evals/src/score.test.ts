@@ -93,6 +93,13 @@ describe("scoreCase", () => {
     expect(scoreCase(c(null), result([{}])).pass).toBe(true);
     expect(scoreCase(c("present"), result([{ refPeriod: "2023" }])).issues[0]).toMatch(/refPeriod/);
     expect(scoreCase(c(null), result([{ refPeriod: "present" }])).pass).toBe(false);
+    const either = {
+      ...base,
+      expect: { claims: [{ ...base.expect.claims[0]!, refPeriod: [null, "present"] }] },
+    };
+    expect(scoreCase(either, result([{ refPeriod: "present" }])).pass).toBe(true);
+    expect(scoreCase(either, result([{}])).pass).toBe(true);
+    expect(scoreCase(either, result([{ refPeriod: "2023" }])).pass).toBe(false);
   });
   it("matches on the quoted span as well as the claim text", () => {
     const c = {

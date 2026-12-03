@@ -13,7 +13,7 @@
         }
       ]
     },
-    "notes": "Annual average rose from 5.0% (2019) to 5.7% (2023), but moved both ways in between. 'false' would be wrong."
+    "notes": "Annual average rose from 5.0% (2019) to 5.7% (2023), but moved both ways in between. 'false' would be wrong. Verified 2026-12-03: 5.0 (2019) vs 5.7 (2023) confirmed; 2020 was 5.9, higher than 2023."
   },
   {
     "id": "de-vague-prediction",
@@ -185,14 +185,15 @@
           "refPeriod": "present"
         }
       ]
-    }
+    },
+    "notes": "Verified 2026-12-03: 13.90 euro since 1 Jan 2026, so more than 12 euro is true today. This case goes stale if the claim is changed to a threshold above the current rate."
   },
   {
     "id": "de-ref-range",
     "tags": ["true", "de", "refperiod"],
     "language": "de",
     "text": "Von 2020 bis 2022 lag die Arbeitslosenquote in Deutschland in jedem Jahr über 5 Prozent.",
-    "notes": "Annual averages 2020 to 2022 were 5.9, 5.7 and 5.3 percent.",
+    "notes": "Annual averages 2020 to 2022 were 5.9, 5.7 and 5.3 percent. Verified 2026-12-03: 2020 5.9, 2021 5.7, 2022 5.3 percent: above 5 percent in every year on the headline series (and on the dependent-civilians series).",
     "expect": {
       "claims": [
         {
@@ -215,9 +216,10 @@
           "match": ["berlin"],
           "verdict": ["true"],
           "acceptable": ["true", "unverifiable"],
-          "refPeriod": null
+          "refPeriod": [null, "present"]
         }
       ]
-    }
+    },
+    "notes": "A present-tense timeless fact: either no period or \"present\" is acceptable (live runs: gpt-5-nano said \"present\")."
   }
 ]

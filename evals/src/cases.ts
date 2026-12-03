@@ -11,8 +11,8 @@ const claimExpectation = z.object({
   acceptable: z.array(verdictSchema).optional(),
   /** No matching claim is fine (the model may file the sentence as opinion or skip it). */
   optional: z.boolean().optional(),
-  /** Expected `refPeriod` of the matched claim: "present", "2023", "2020-2022", or null for none. */
-  refPeriod: z.string().nullable().optional(),
+  /** Expected `refPeriod` of the matched claim: "present", "2023", "2020-2022", or null for none; an array lists acceptable values. */
+  refPeriod: z.union([z.string(), z.null(), z.array(z.string().nullable())]).optional(),
 });
 
 const range = z.object({ min: z.number().optional(), max: z.number().optional() });

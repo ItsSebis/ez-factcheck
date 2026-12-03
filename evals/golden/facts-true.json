@@ -12,7 +12,8 @@
           "acceptable": ["true", "unverifiable"]
         }
       ]
-    }
+    },
+    "notes": "Verified 2026-12-03: court address Schlossbezirk 3, 76131 Karlsruhe (bundesverfassungsgericht.de)."
   },
   {
     "id": "de-true-grundgesetz-1949",
@@ -27,7 +28,8 @@
           "acceptable": ["true", "unverifiable"]
         }
       ]
-    }
+    },
+    "notes": "Verified 2026-12-03: Ausfertigung 23.05.1949, in force at the end of that day (gesetze-im-internet.de, Art. 145)."
   },
   {
     "id": "de-true-arbeitslosenquote-2023",
@@ -44,7 +46,7 @@
         }
       ]
     },
-    "notes": "Regression case: a bare table row once produced a wrong 'false'."
+    "notes": "Regression case: a bare table row once produced a wrong 'false'. Verified 2026-12-03: 2019 to 2023 annual averages 5.0, 5.9, 5.7, 5.3, 5.7 percent of all civilian labour force (BA data via Destatis table lrarb001ga). The sibling series based on dependent civilians is higher (2023: 6.2), so 5.7 is only right for the headline series."
   },
   {
     "id": "de-true-eu-27",
@@ -59,7 +61,8 @@
           "acceptable": ["true", "unverifiable"]
         }
       ]
-    }
+    },
+    "notes": "Verified 2026-12-03: 27 country pages on european-union.europa.eu, latest accession Croatia (2013); no explicit total sentence found."
   },
   {
     "id": "de-true-who-genf",
@@ -74,7 +77,8 @@
           "acceptable": ["true", "unverifiable"]
         }
       ]
-    }
+    },
+    "notes": "Verified 2026-12-03: WHO page: Geneva-based headquarters."
   },
   {
     "id": "de-true-bundestagswahl-2025",
@@ -89,7 +93,8 @@
           "acceptable": ["true", "unverifiable"]
         }
       ]
-    }
+    },
+    "notes": "Verified 2026-12-03: Sonntag, 23. Februar 2025 (bundeswahlleiterin.de)."
   },
   {
     "id": "de-true-mindestlohn-2024",
@@ -105,7 +110,7 @@
         }
       ]
     },
-    "notes": "Past tense on purpose: the minimum wage changes every January."
+    "notes": "Past tense on purpose: the minimum wage changes every January. Verified 2026-12-03: 12.41 euro from 1 Jan 2024, 12.82 in 2025, 13.90 since 1 Jan 2026 (bmas.de, bundesregierung.de)."
   },
   {
     "id": "de-true-hauptstadt",
@@ -120,7 +125,8 @@
           "acceptable": ["true", "unverifiable"]
         }
       ]
-    }
+    },
+    "notes": "Verified 2026-12-03: Art. 22 GG: Die Hauptstadt der Bundesrepublik Deutschland ist Berlin."
   },
   {
     "id": "en-true-paris-2015",
@@ -135,7 +141,8 @@
           "acceptable": ["true", "unverifiable"]
         }
       ]
-    }
+    },
+    "notes": "Verified 2026-12-03: adopted 12 December 2015 at COP21 (unfccc.int)."
   },
   {
     "id": "en-true-who-pandemic",
@@ -150,7 +157,8 @@
           "acceptable": ["true", "unverifiable"]
         }
       ]
-    }
+    },
+    "notes": "Verified 2026-12-03: 11 March 2020 media briefing (who.int)."
   },
   {
     "id": "en-true-ipcc-ar6",
@@ -165,6 +173,7 @@
           "acceptable": ["true", "unverifiable"]
         }
       ]
-    }
+    },
+    "notes": "Verified 2026-12-03: AR6 Synthesis Report released 20 March 2023 (UN News; ipcc.ch refused automated fetches)."
   }
 ]

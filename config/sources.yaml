@@ -13,10 +13,10 @@
 #         3 = context only (encyclopedias, quality press): never enough alone for true/false
 # Regions: de, eu, int (international bodies), us, uk. DE/EU entries are searched first.
 #
-# Evidence links below were written from general knowledge and are NOT yet re-verified;
-# the reviewer should click through them (see NEEDS-FROM-SEBI.md).
+# Evidence links were fetched on 2026-12-03 (see docs/sources-verification.md for what was
+# confirmed and what could not be checked: several sites refuse automated requests).
 
-version: "2026-12-02-draft1"
+version: "2026-12-03-draft2"
 
 sources:
   # ---------------------------------------------------------------- Tier 1, Germany
@@ -24,7 +24,7 @@ sources:
     tier: 1
     region: de
     rationale: Federal Statistical Office of Germany, the official producer of German national statistics.
-    evidence: https://www.destatis.de/EN/Service/About-us/_node.html
+    evidence: https://www.destatis.de/DE/Ueber-uns/Aufgaben/_inhalt.html
   - domain: bundesbank.de
     tier: 1
     region: de
@@ -34,11 +34,11 @@ sources:
     tier: 1
     region: de
     rationale: Robert Koch Institute, the federal public health institute (infection and disease statistics).
-    evidence: https://www.rki.de/EN/Home/homepage_node.html
+    evidence: https://www.rki.de/EN/Home/home_node.html
   - domain: bundestag.de
     tier: 1
     region: de
-    rationale: German parliament; primary source for bills, debates, minutes and votes (incl. dip.bundestag.de).
+    rationale: German parliament; primary source for its own plenary sessions, committees, documents and votes (incl. dip.bundestag.de).
     evidence: https://www.bundestag.de/en
   - domain: bundesrat.de
     tier: 1
@@ -49,7 +49,7 @@ sources:
     tier: 1
     region: de
     rationale: Federal Constitutional Court; primary source for its own rulings.
-    evidence: https://www.bundesverfassungsgericht.de/EN/Homepage/home_node.html
+    evidence: https://www.bundesverfassungsgericht.de/EN/Home/home_node.html
   - domain: bundesgerichtshof.de
     tier: 1
     region: de
@@ -79,7 +79,7 @@ sources:
     tier: 1
     region: de
     rationale: Federal Employment Agency; official labour market statistics (statistik.arbeitsagentur.de).
-    evidence: https://www.arbeitsagentur.de/en/welcome
+    evidence: https://statistik.arbeitsagentur.de/
 
   # ---------------------------------------------------------------- Tier 1, EU
   - domain: europa.eu
@@ -122,7 +122,7 @@ sources:
   - domain: nih.gov
     tier: 1
     region: us
-    rationale: US National Institutes of Health; hosts PubMed and PubMed Central (pubmed.ncbi.nlm.nih.gov), the index of peer-reviewed biomedical literature.
+    rationale: US National Institutes of Health; hosts PubMed and PubMed Central (pubmed.ncbi.nlm.nih.gov), an index of biomedical literature. The index itself is not a peer-review stamp (it also lists preprints and archived author manuscripts), so judge the underlying article.
     evidence: https://pubmed.ncbi.nlm.nih.gov/about/
   - domain: cdc.gov
     tier: 1
@@ -161,7 +161,7 @@ sources:
     tier: 2
     region: de
     rationale: CORRECTIV.Faktencheck, German fact-checking unit and IFCN signatory.
-    evidence: https://ifcncodeofprinciples.poynter.org/signatories
+    evidence: https://correctiv.org/thema/faktencheck/ueber-uns/
   - domain: tagesschau.de
     pathPrefix: /faktenfinder
     tier: 2
@@ -181,7 +181,7 @@ sources:
   - domain: apnews.com
     tier: 2
     region: us
-    rationale: Associated Press, wire service with published news values and principles (AP Fact Check also IFCN signatory).
+    rationale: Associated Press, wire service with published news values and principles.
     evidence: https://www.ap.org/about/news-values-and-principles/
   - domain: snopes.com
     tier: 2
@@ -202,14 +202,14 @@ sources:
     tier: 2
     region: uk
     rationale: UK independent fact-checking charity, IFCN signatory.
-    evidence: https://ifcncodeofprinciples.poynter.org/signatories
+    evidence: https://fullfact.org/about/international-fact-checking-network
 
   # ---------------------------------------------------------------- Tier 3, context only
   - domain: wikipedia.org
     tier: 3
     region: int
     rationale: Encyclopedia; useful for background and pointers to primary sources, but anyone can edit it.
-    evidence: https://en.wikipedia.org/wiki/Wikipedia:Reliable_sources
+    evidence: https://en.wikipedia.org/wiki/Wikipedia:About
   - domain: britannica.com
     tier: 3
     region: int
@@ -271,14 +271,23 @@ blocklist:
   - domain: sputniknews.com
     rationale: Russian state media (Sputnik); banned in the EU under the same sanctions regulation.
     evidence: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R0350
+  - domain: rt-english.com
+    rationale: Current home of RT English (rt.com redirected here on 2026-12-03); same outlet as rt.com.
+    evidence: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R0350
+  - domain: de-rt.com
+    rationale: Current home of RT DE (de.rt.com redirected here on 2026-12-03); same outlet as rt.com.
+    evidence: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R0350
+  - domain: sputnikglobe.com
+    rationale: Current home of Sputnik International (sputniknews.com redirected here on 2026-12-03); same outlet.
+    evidence: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R0350
   - domain: infowars.com
-    rationale: Repeated publication of fabricated claims; held liable for defamation over false claims in US courts.
+    rationale: Repeated publication of fabricated claims; held liable for defamation over false claims in US courts. The site went offline on 30 April 2026 (per Wikipedia), kept here so archived or mirrored links stay blocked.
     evidence: https://en.wikipedia.org/wiki/Infowars
   - domain: naturalnews.com
     rationale: Well-documented health misinformation site.
     evidence: https://en.wikipedia.org/wiki/NaturalNews
   - domain: anonymousnews.org
-    rationale: German disinformation site, repeatedly debunked by German fact-checkers.
-    evidence: https://correctiv.org/faktencheck/
+    rationale: Pro-Russian, far-right site that spreads disinformation (CORRECTIV investigation, March 2026).
+    evidence: https://correctiv.org/faktencheck/hintergrund/2026/03/16/anonymous-news-prorussisch-und-rechtsextrem-internationales-netzwerk-bis-russland/
   # Candidates NOT enabled yet (contested, need your call): compact-online.de, epochtimes.de,
   # tichyseinblick.de, reitschuster.de, nachdenkseiten.de, rtde.live.

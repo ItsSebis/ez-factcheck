@@ -44,10 +44,13 @@ export function scoreCase(c: EvalCase, result: Result): CaseScore {
       continue;
     }
     used.add(found.id);
-    if (exp.refPeriod !== undefined && (found.refPeriod ?? null) !== exp.refPeriod)
-      issues.push(
-        `[${exp.match.join(", ")}] refPeriod ${found.refPeriod ?? "none"}, expected ${exp.refPeriod ?? "none"}`,
-      );
+    if (exp.refPeriod !== undefined) {
+      const okPeriods = Array.isArray(exp.refPeriod) ? exp.refPeriod : [exp.refPeriod];
+      if (!okPeriods.includes(found.refPeriod ?? null))
+        issues.push(
+          `[${exp.match.join(", ")}] refPeriod ${found.refPeriod ?? "none"}, expected ${okPeriods.map((x) => x ?? "none").join(" or ")}`,
+        );
+    }
     const acceptable = new Set(exp.acceptable ?? exp.verdict);
     for (const v of exp.verdict) acceptable.add(v);
     const got = found.verdict;
