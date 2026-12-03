@@ -86,5 +86,5 @@ export async function reformulateQuery(args: {
     schemaName: "query",
     maxTokens: 3000,
   });
-  return data.query.trim();
+  return data.query.trim().slice(0, 300);
 }
