@@ -2,7 +2,7 @@
 
 Acceptance (PLAN.md): 5 sample URLs and 5 sample screenshots work; the SSRF test suite passes.
 
-**Status: met.** The SSRF suite passes, and all 5 URLs and all 5 screenshots are read correctly. The first live run found that full checks on long pages failed; that is fixed (see "Long pages: found and fixed"). One open point remains: the golden set's ideal count dropped from 27 to 23 in the last run (see "Golden set after the fix").
+**Status: met.** The SSRF suite passes, and all 5 URLs and all 5 screenshots are read correctly. The first live run found that full checks on long pages failed; that is fixed (see "Long pages: found and fixed"). The `--repeat 3` golden run showed the ideal rate unchanged (75%), but also the first confidently wrong verdict of any eval; it was traced to a recency gap and fixed (see "Golden set after the fix").
 
 ## What was built
 
@@ -44,7 +44,12 @@ Result, on the final code (OpenRouter, gpt-5-nano and haiku-5.5): both long page
 
 ### Golden set after the fix
 
-Final code, OpenRouter: 35 of 35 passed, **23 ideal** (the M2 run had 27), **0 of 17 decisive verdicts confidently wrong** (M2: 0 of 20), $0.085, 318 s for the whole set. The drop in ideal count is `true` or `false` becoming `unverifiable` on a few cases. Short texts take the same uncapped path as in M2, so I expect noise in search and judging rather than this change, and an intermediate run (all-capped, before the 700-character rule) showed the same kind of swings in both directions (for example `de-true-bverfg-sitz` and `de-false-grundgesetz-1990` went up while `de-true-grundgesetz-1949` went down). I have not run the set repeatedly to separate noise from a real shift, so this is not proven. The safety number did not move: no confidently wrong verdict. A repeat run (`--repeat 3`, about $0.25) would settle it.
+A single run on the final code gave 35 of 35 passed, 23 ideal (M2: 27), 0 of 17 decisive verdicts wrong. To tell noise from a real shift I ran the set three times (`--repeat 3`, 105 runs, $0.28, 19 minutes):
+
+- **104 of 105 passed, 79 ideal (75%).** M2's single run was 27 of 35 (77%), so the ideal rate did not move; the 23 was a low draw. Cases flip between `true`/`false` and `unverifiable` from run to run (for example `de-true-arbeitslosenquote-2023`: `true`, `unverifiable`, `unverifiable`) because search and judging are not deterministic. Seven cases never reached ideal in any of 3 runs (for example `en-false-paris-2005`, `de-false-grundgesetz-1990`, `de-neutral-news`): all of those ended `unverifiable`, which is acceptable but not ideal, i.e. retrieval, not a wrong verdict.
+- **1 confidently wrong verdict out of 59 decisive ones.** This is the first in any eval. Case `de-ref-present`, "Der gesetzliche Mindestlohn beträgt derzeit mehr als 12 Euro pro Stunde" (true today: 13.90 euro since 1 January 2026), got `false` in one run, citing a Bundesregierung page that says "soll ab 2024 von derzeit 12 Euro auf 12,41 Euro steigen". The page is from 2023. Cause: the recency rule had two gaps. In `decide.ts` an outdated source only lowers confidence and never changes the verdict, and an undated source (Tavily rarely dates government pages) was not checked at all. The period guard `coversClaimPeriod` passes when the claim names no year, and "derzeit" names none.
+- **Fix:** `isStaleForPresent` in `pipeline/evidence.ts`: for a claim about the present, evidence is rejected (reason `stale`) when the newest year in the passage is two or more years back, or when the page date is older than 730 days. The failure mode is `unverifiable`, never a wrong verdict. It costs some recall (a passage that only says "seit 1949" is also treated as old). Unit tests cover the exact passage above; the old `run-check` test that expected old sources to be kept and flagged now expects `unverifiable` with a `stale` rejection. Live, 5 repeats of `de-ref-present` after the fix: 3 `true`, 2 `unverifiable`, 0 `false` (before: 1 of 3 `false`). That is a small sample: the unit test is the real evidence.
+- **Not re-run:** the full 105-run set after this fix. The `refperiod` cases (15 runs) show 0 of 8 decisive wrong and 8 ideal. I expect the ideal rate to dip slightly for present-tense claims; a full repeat would measure it.
 
 ### Other findings, small
 
@@ -62,4 +67,4 @@ Final code, OpenRouter: 35 of 35 passed, **23 ideal** (the M2 run had 27), **0 o
 
 ## Next
 
-Decide whether to run the golden set again with `--repeat 3` to settle the 27 to 23 question (about $0.25), then M4 (hardening) per PLAN.md. Still open from this milestone: drive the web UI in a browser once (paste, drop, downscale), and check the connector's behaviour on Workers when M6b comes.
+M4 (hardening) per PLAN.md. Before that, consider a full `--repeat 3` golden run on the stale-evidence fix (about $0.28), and a look at whether `decide.ts` should also downgrade (not only flag) a dated, outdated source for present claims: the new guard covers that case at the evidence stage, but the decision table itself still only lowers confidence. Still open from this milestone: drive the web UI in a browser once (paste, drop, downscale), and check the connector's behaviour on Workers when M6b comes.
