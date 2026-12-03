@@ -233,7 +233,7 @@ export class OpenAICompatibleProvider implements LLMProvider {
       url: this.endpoint,
       headers: { authorization: `Bearer ${this.cfg.apiKey}`, ...this.cfg.headers },
       body,
-      timeoutMs: this.cfg.timeoutMs ?? 90_000,
+      timeoutMs: this.cfg.timeoutMs ?? 180_000,
       secrets: [this.cfg.apiKey],
     });
     if (!res.ok) throw this.httpError(res);
