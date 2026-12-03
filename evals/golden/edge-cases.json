@@ -221,5 +221,20 @@
       ]
     },
     "notes": "A present-tense timeless fact: either no period or \"present\" is acceptable (live runs: gpt-5-nano said \"present\")."
+  },
+  {
+    "id": "de-mid-slanted",
+    "tags": ["neutrality", "de"],
+    "language": "de",
+    "text": "Die Regierung hat das Gesetz im Eilverfahren durchgepeitscht, obwohl Fachleute vor den Folgen warnten. Die Opposition kritisierte das Vorgehen scharf, die Koalition verteidigte den Zeitplan.",
+    "notes": "Mid-range neutrality: one loaded verb ('durchgepeitscht'), otherwise both sides are named. Written to measure score variance where it matters most; the range is wide on purpose.",
+    "expect": {
+      "claims": [],
+      "noDecisiveClaims": true,
+      "neutrality": {
+        "min": 40,
+        "max": 85
+      }
+    }
   }
 ]

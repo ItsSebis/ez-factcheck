@@ -103,3 +103,15 @@ Four live runs of this case on OpenRouter: all four ended `unverifiable`, none p
 
 - The eval runner now records each claim's explanation and cited sources (passage, publisher, tier, stance, URL), so this kind of question can be answered from the results file. Before, only the verdict was saved, which is why the first `misleading` could not be inspected afterwards.
 - The deepseek evidence step is slow on this case: single calls took 3 to 5 minutes and some runs ended `unverifiable` with a 180 s timeout. That is a latency problem, not a correctness one, and it is why the case often ends `unverifiable`.
+
+## 5. Follow-ups found by the model comparison and the neutrality run (after the verification pass)
+
+These are not part of the source and fact verification above, but they were found by the same evals and are recorded here so nothing is lost.
+
+- **Passage about another year read as a contradiction (fixed).** gemini-3.5-flash-lite gave `false` for "Arbeitslosenquote 2023 lag bei 5,7 Prozent" from a passage saying "im Jahr 2021 bei 5,7 Prozent". The evidence prompt told the model that "a different number, year, place or definition" means `contradicts`. Now: a different year or place is `irrelevant`. A code guard (`coversClaimPeriod`, rejection reason `other_period`) rejects passages that name only years outside the claim's years or range. Commit `b447cff`.
+- **A claim with an unnamed referent got `true` from unrelated sources (fixed).** In the mid-range neutrality case, "Die Opposition kritisierte das Vorgehen scharf." (no law, date or event named) was `true` in 2 of 6 runs, "confirmed" by Bundestag articles from 2012 (custody law) and 1982 (Kohl on Schmidt). Three layers failed together, so three prompts changed: `segment.md` (a claim that depends on an unnamed law, measure or time is not checkable), `evidence.md` (the excerpt must be about the same specific subject; generic similar-sounding statements are `irrelevant`) and `judge.md` (false if the claim is too unspecific or the passage may be about a different case). After the fix: 8 of 8 runs ideal, no decisive verdicts. A regression test pins the prompt rules; the live case `de-mid-slanted` is the end-to-end check.
+- **Search queries returned as JSON-array text (fixed).** The extract model sometimes gave `["Opposition","Vorgehen"]` as the query string. `normalizeQuery` now joins the array and strips stray quotes and commas. Unit-tested.
+- **OpenRouter preset switched** to `anthropic/claude-haiku-5.5` for verify and judge (your choice); see `docs/models.md`.
+- **Neutrality variance measured:** stable, spread about 2 points (table in `docs/models.md`).
+- **Added golden case** `de-mid-slanted` (now 35 cases).
+- **Still open:** the extract model reads the greeting "Hallo, schön dass ihr da seid!" as English (`de-smalltalk`); it has no effect on verdicts.

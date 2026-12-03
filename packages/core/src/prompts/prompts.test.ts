@@ -37,4 +37,11 @@ describe("prompts", () => {
     expect(PROMPTS.evidence).toMatch(/DIFFERENT year, period or place/);
     expect(PROMPTS.evidence).not.toMatch(/different number, year, place or definition is not/);
   });
+  it("claims about an unnamed referent are not checkable, and generic passages are not support", () => {
+    // Regression from the neutrality eval: "Die Opposition kritisierte das Vorgehen scharf" got a
+    // `true` verdict from unrelated Bundestag articles of 1982 and 2012.
+    expect(PROMPTS.segment).toMatch(/depends on something the text does not name/);
+    expect(PROMPTS.evidence).toMatch(/same specific subject the claim names/);
+    expect(PROMPTS.judge).toMatch(/too unspecific to tell which case/);
+  });
 });

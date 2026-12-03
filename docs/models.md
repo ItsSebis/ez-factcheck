@@ -53,5 +53,21 @@ Ideal counts move by about three between runs of the same model (haiku 24 then 2
 - **OpenRouter verify and judge: `anthropic/claude-haiku-5.5`** (your choice, 2026-12-03). Over two runs it gave 0 confidently wrong verdicts out of 38, a worst case of 101 s against 413 s for pro, and costs about a sixth. `deepseek-v4-pro` stays available by passing `--models verify=deepseek/deepseek-v4-pro,judge=deepseek/deepseek-v4-pro` or by setting it in the settings page later. Extract stays `openai/gpt-5-nano`.
 - **Gemini preset:** unchanged (flash-lite for all roles, free tier).
 - **Known small issue, not model related:** the extract model detected the language of the greeting "Hallo, schön dass ihr da seid!" as English in most runs (the `de-smalltalk` case). It has no effect on verdicts; it is worth a look at the segment prompt.
-- **Still not measured:** neutrality variance (`--repeat 3 --tag neutrality`), and strong Gemini models (not usable on the free key).
-- Spent so far on the $5 eval budget: about $1.6 (OpenRouter), plus the Tavily credits.
+- **Still not measured:** strong Gemini models (not usable on the free key).
+- Spent so far on the $5 eval budget: about $1.8 (OpenRouter), plus the Tavily credits.
+
+## Neutrality variance (claude-haiku-5.5 as judge, 2026-12-03)
+
+The neutrality grade is the one LLM-judged score, so its run-to-run spread was measured: the same text, 5 to 8 runs each.
+
+| Case                                                 | Scores                         | Spread (stdev) |
+| ---------------------------------------------------- | ------------------------------ | -------------- |
+| `de-neutral-news` (neutral wording)                  | 100, 100, 100, 100, 100        | 0.0            |
+| `de-mid-slanted` (one loaded verb, both sides named) | 68, 72, 68, 72, 72, 72, 72, 72 | 1.7            |
+| `de-loaded-language` (heavy loaded wording)          | 12, 15, 12, 15, 18             | 2.2            |
+
+All three stay within their expected bands (80+, 40 to 85, under 60) with a spread of about two points, far below the 68 / 65 / 20 swing seen earlier in development with the old rubric, model and an unanchored sentence. The sample is three cases; more mid-range texts would give a better picture.
+
+## Full eval on the final code (claude-haiku-5.5)
+
+35 cases: 35 passed, 27 ideal, 0 confidently wrong out of 20 decisive verdicts, median 24 s, worst case 59 s, $0.08.

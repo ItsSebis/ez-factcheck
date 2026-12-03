@@ -5,6 +5,25 @@ import { locateQuote, type Span } from "./locate.js";
 import { segmentSchema } from "./schemas.js";
 import { tag, untrustedBlock } from "./untrusted.js";
 
+/** Models sometimes return the keywords as JSON-array text (`["a","b"]`) or with stray quotes. */
+export function normalizeQuery(raw: string | null | undefined): string {
+  const text = (raw ?? "").trim();
+  if (text.startsWith("[")) {
+    try {
+      const parsed: unknown = JSON.parse(text);
+      if (Array.isArray(parsed) && parsed.every((x) => typeof x === "string"))
+        return parsed.join(" ").trim();
+    } catch {
+      // not valid JSON: fall through to the generic cleanup
+    }
+  }
+  return text
+    .replace(/[[\]"“”„]/g, " ")
+    .replace(/\s*,\s*/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export type ClaimDraft = {
   id: string;
   /** The text as written (the located quote). */
@@ -76,7 +95,7 @@ export async function segmentText(args: {
     if (s.type === "fact_claim") {
       const text = s.claim?.trim() || quote;
       // A checkable claim without a model-written query falls back to the claim text itself.
-      const modelQuery = s.search_query?.trim() ?? "";
+      const modelQuery = normalizeQuery(s.search_query);
       // A usable query has real words; a live eval once got ":[" from the model.
       const usableQuery = (modelQuery.match(/\p{L}{2,}/gu) ?? []).length >= 2 ? modelQuery : "";
       const searchQuery = usableQuery || (s.checkable ? text.slice(0, 200) : null);
