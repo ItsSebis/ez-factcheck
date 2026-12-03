@@ -16,7 +16,7 @@ export type RunState =
       stats: { searches: number; searchCredits: number };
       warnings: number;
     }
-  | { status: "error"; kind: string; message: string };
+  | { status: "error"; kind: string; message: string; problem?: string };
 
 /** Fold one pipeline event into the UI state. Pure, so it is easy to test. */
 export function reduceRun(state: RunState, ev: CheckEvent): RunState {
@@ -47,7 +47,12 @@ export function reduceRun(state: RunState, ev: CheckEvent): RunState {
         warnings: state.status === "running" ? state.warnings : 0,
       };
     case "error":
-      return { status: "error", kind: ev.error.kind, message: ev.error.message };
+      return {
+        status: "error",
+        kind: ev.error.kind,
+        message: ev.error.message,
+        ...(ev.error.problem ? { problem: ev.error.problem } : {}),
+      };
     default:
       return state;
   }

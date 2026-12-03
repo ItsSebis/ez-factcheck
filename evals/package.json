@@ -6,6 +6,7 @@
   "scripts": {
     "eval": "tsx src/run.ts",
     "typecheck": "tsc -p tsconfig.json",
+    "ingest-samples": "tsx src/ingest-samples.ts",
     "test": "vitest run"
   },
   "dependencies": {

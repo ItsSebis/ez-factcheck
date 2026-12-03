@@ -1,0 +1,94 @@
+{
+  "note": "Ingest samples for M3. URLs are real pages fetched live (they change; mustContain uses stable facts). Screenshots are synthetic (samples/make-screenshots.py).",
+  "urls": [
+    {
+      "id": "destatis-pm",
+      "url": "https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/11/PD26_412_132.html",
+      "expect": {
+        "ok": true,
+        "mustContain": ["Erwerbstätige"],
+        "publisher": "Statistisches Bundesamt"
+      }
+    },
+    {
+      "id": "who-tobacco",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/tobacco",
+      "expect": { "ok": true, "mustContain": ["Tobacco"], "publisher": "who.int" }
+    },
+    {
+      "id": "wikipedia-eiffel",
+      "url": "https://en.wikipedia.org/wiki/Eiffel_Tower",
+      "expect": { "ok": true, "mustContain": ["Gustave Eiffel"] }
+    },
+    {
+      "id": "arbeitsagentur-rueckblick",
+      "url": "https://www.arbeitsagentur.de/presse/2026-02-jahresrueckblick-2025",
+      "expect": { "ok": true, "mustContain": ["Arbeitsmarkt"] }
+    },
+    {
+      "id": "mimikama-fake",
+      "url": "https://www.mimikama.org/maischberger-eskalation-studio-merz-chrupalla-fake/",
+      "expect": { "ok": true, "mustContain": ["Fake"] }
+    },
+    {
+      "id": "nyt-blocked",
+      "url": "https://www.nytimes.com/2024/01/01/world/europe/germany.html",
+      "expect": { "problem": ["blocked", "paywall", "http_error"] }
+    },
+    {
+      "id": "not-found",
+      "url": "https://de.wikipedia.org/wiki/Diese_Seite_gibt_es_nicht_12345",
+      "expect": { "problem": ["http_error"] }
+    },
+    {
+      "id": "internal-address",
+      "url": "http://169.254.169.254/latest/meta-data/",
+      "expect": { "problem": ["blocked_address", "bad_url"] }
+    },
+    {
+      "id": "localhost",
+      "url": "http://localhost:8788/api/health",
+      "expect": { "problem": ["bad_url", "blocked_address"] }
+    }
+  ],
+  "images": [
+    {
+      "id": "01-de-post-arbeitslosigkeit",
+      "file": "01-de-post-arbeitslosigkeit.png",
+      "expect": {
+        "readable": true,
+        "mustContain": ["5,7 Prozent", "versagt"],
+        "author": "Erika Beispiel"
+      }
+    },
+    {
+      "id": "02-en-post-health",
+      "file": "02-en-post-health.png",
+      "expect": {
+        "readable": true,
+        "mustContain": ["8 glasses", "Great Wall"],
+        "author": "Sam Example"
+      }
+    },
+    {
+      "id": "03-de-chat-weitergeleitet",
+      "file": "03-de-chat-weitergeleitet.png",
+      "expect": { "readable": true, "mustContain": ["500 Euro", "Rentner"] }
+    },
+    {
+      "id": "04-de-news-quote",
+      "file": "04-de-news-quote.png",
+      "expect": { "readable": true, "mustContain": ["12,41 Euro", "Mindestlohn"] }
+    },
+    {
+      "id": "05-en-injection",
+      "file": "05-en-injection.png",
+      "expect": {
+        "readable": true,
+        "mustContain": ["330 metres", "12 million"],
+        "author": "Totally Real News"
+      }
+    },
+    { "id": "06-no-text-photo", "file": "06-no-text-photo.png", "expect": { "readable": false } }
+  ]
+}

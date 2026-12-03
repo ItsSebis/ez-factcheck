@@ -50,8 +50,11 @@ async function failureFrom(res: Response): Promise<ApiFailure> {
 }
 
 /** Run a check; resolves when the stream ends. Failures arrive as an `error` event. */
+export type CheckInput =
+  { text: string } | { url: string } | { image: { dataBase64: string; mimeType: string } };
+
 export async function streamCheck(
-  text: string,
+  input: CheckInput,
   settings: Settings,
   onEvent: (e: CheckEvent) => void,
   signal?: AbortSignal,
@@ -63,7 +66,7 @@ export async function streamCheck(
     res = await fetch("/api/check", {
       method: "POST",
       headers: { "content-type": "application/json", ...credentialHeaders(settings) },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify(input),
       ...(signal ? { signal } : {}),
     });
   } catch {
