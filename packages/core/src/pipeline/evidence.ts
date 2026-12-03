@@ -1,4 +1,4 @@
-import type { EvidenceItem } from "../decide.js";
+import { parseEvidenceDate, type EvidenceItem } from "../decide.js";
 import { PROMPTS } from "../prompts/generated.js";
 import type { LLMProvider } from "../providers/types.js";
 import type { ListedHit } from "../search.js";
@@ -22,7 +22,9 @@ export type RejectedEvidence = {
     | "no_text"
     | "unlabelled"
     | "unrelated"
-    | "other_period";
+    | "other_period"
+    /** For a claim about the present: the passage or page is too old to show how things are now. */
+    | "stale";
 };
 
 const WORD = /\p{L}{3,}/gu;
@@ -60,6 +62,26 @@ export function coversClaimPeriod(passage: string, claimText: string): boolean {
   return passageYears.some((y) => (y >= lo && y <= hi) || claimYears.includes(y));
 }
 
+/**
+ * A claim about the present ("derzeit", "aktuell", "currently") cannot be decided by an old page.
+ * Stale when the newest year the passage names is two or more years back, or when the page has a
+ * date older than `maxAgeDays`. A live eval gave `false` for "Mindestlohn derzeit mehr als 12 Euro"
+ * from a 2023 page saying "derzeit 12 Euro, ab 2024 12,41 Euro": undated, so only the passage showed its age.
+ * Costs some recall (a page that only says "seit 1949" is also treated as old); the failure is
+ * `unverifiable`, never a wrong verdict.
+ */
+export function isStaleForPresent(
+  passage: string,
+  pageDate: string | undefined,
+  now: Date,
+  maxAgeDays = 730,
+): boolean {
+  const years = (passage.match(YEAR) ?? []).map(Number);
+  if (years.length > 0 && Math.max(...years) <= now.getUTCFullYear() - 2) return true;
+  const t = parseEvidenceDate(pageDate);
+  return t !== undefined && now.getTime() - t > maxAgeDays * 86_400_000;
+}
+
 export function sharesTermWithClaim(passage: string, claimText: string): boolean {
   const stems = (claimText.match(/\p{L}+/gu) ?? [])
     .filter((w) => w.length >= MIN_TERM_LENGTH)
@@ -85,6 +107,8 @@ export async function gatherEvidence(args: {
   claimText: string;
   hits: readonly ListedHit[];
   maxExcerptChars: number;
+  /** Set for claims about the present: evidence must not be stale at this time. */
+  presentAt?: Date;
 }): Promise<{ evidence: VerifiedEvidence[]; rejected: RejectedEvidence[] }> {
   const rejected: RejectedEvidence[] = [];
   const sources: { id: string; hit: ListedHit; excerpt: string }[] = [];
@@ -145,6 +169,10 @@ export async function gatherEvidence(args: {
     }
     const origin = out.cites_origin?.trim();
     const date = src.hit.publishedDate ?? (out.published?.trim() || undefined);
+    if (args.presentAt && isStaleForPresent(out.passage, date, args.presentAt)) {
+      rejected.push({ url: src.hit.url, reason: "stale" });
+      continue;
+    }
     const missing = out.missing_context?.trim();
     evidence.push({
       url: src.hit.url,

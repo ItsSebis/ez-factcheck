@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { coversClaimPeriod, isLabelledPassage, sharesTermWithClaim } from "./evidence.js";
+import {
+  coversClaimPeriod,
+  isLabelledPassage,
+  isStaleForPresent,
+  sharesTermWithClaim,
+} from "./evidence.js";
 
 describe("isLabelledPassage", () => {
   it("rejects bare table rows and number lists", () => {
@@ -66,5 +71,42 @@ describe("coversClaimPeriod", () => {
   });
   it("ignores numbers that are not years", () => {
     expect(coversClaimPeriod("Es gab 2.608.672 Arbeitslose im Jahr 2023.", claim)).toBe(true);
+  });
+});
+
+describe("isStaleForPresent", () => {
+  const now = new Date("2026-12-03T00:00:00Z");
+  it("rejects the eval regression: a 2023 page about 2024 plans for a claim about now", () => {
+    expect(
+      isStaleForPresent(
+        "Der gesetzliche Mindestlohn soll ab 2024 von derzeit 12 Euro auf 12,41 Euro pro Stunde steigen.",
+        undefined,
+        now,
+      ),
+    ).toBe(true);
+  });
+  it("accepts passages that name last year or this year, or a future year", () => {
+    expect(
+      isStaleForPresent("Der Mindestlohn beträgt seit 1. Januar 2026 13,90 Euro.", undefined, now),
+    ).toBe(false);
+    expect(
+      isStaleForPresent(
+        "Im Jahresdurchschnitt 2025 lag die Quote bei 6,3 Prozent.",
+        undefined,
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      isStaleForPresent(
+        "Der Satz steigt 2027 auf 14,60 Euro, derzeit 13,90 Euro seit 2026.",
+        undefined,
+        now,
+      ),
+    ).toBe(false);
+  });
+  it("judges by the page date when the passage names no year", () => {
+    expect(isStaleForPresent("Der Mindestlohn ist gestiegen.", "2023-05-01", now)).toBe(true);
+    expect(isStaleForPresent("Der Mindestlohn ist gestiegen.", "2026-01-10", now)).toBe(false);
+    expect(isStaleForPresent("Der Mindestlohn ist gestiegen.", undefined, now)).toBe(false);
   });
 });

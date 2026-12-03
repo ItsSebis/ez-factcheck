@@ -247,6 +247,9 @@ async function checkClaim(
             claimText: draft.text,
             hits,
             maxExcerptChars: cfg.maxExcerptChars,
+            ...(refPeriod.kind === "present"
+              ? { presentAt: (deps.now ?? (() => new Date()))() }
+              : {}),
           })
         : { evidence: [] as VerifiedEvidence[], rejected: [] as RejectedEvidence[] };
     };

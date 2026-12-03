@@ -682,11 +682,14 @@ describe("degradation and errors", () => {
         search: { [QUERY]: [oldPage] },
       });
 
-    it("flags old sources as outdated for a claim about the present", async () => {
-      const result = resultOf(await run(withPeriod("present").deps));
+    it("an old source cannot decide a claim about the present: it ends unverifiable, not true or false", async () => {
+      const events = await run(withPeriod("present").deps);
+      const result = resultOf(events);
       expect(result.claims[0]!.refPeriod).toBe("present");
-      expect(result.claims[0]!.explanation).toMatch(
-        /älter als zwei Jahre|more than two years old/i,
+      expect(result.claims[0]!.verdict).toBe("unverifiable");
+      const diag = events.find((e) => e.type === "claim_diagnostics");
+      expect(diag?.type === "claim_diagnostics" && diag.rejected.map((r) => r.reason)).toContain(
+        "stale",
       );
     });
     it("does not flag old sources for a claim about a past year", async () => {
