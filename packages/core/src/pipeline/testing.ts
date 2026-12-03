@@ -10,11 +10,12 @@ export type StubCall = { schemaName: string; system: string; input: string };
 export function stubLLM(
   handlers: Record<string, (call: StubCall) => unknown>,
   tokensPerCall = 100,
+  supportsVision = false,
 ): LLMProvider & { calls: StubCall[] } {
   const calls: StubCall[] = [];
   return {
     id: "stub",
-    supportsVision: false,
+    supportsVision,
     calls,
     async generateStructured<T>(args: GenerateArgs<T>) {
       const call: StubCall = {

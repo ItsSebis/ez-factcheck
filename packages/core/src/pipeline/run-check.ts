@@ -14,6 +14,7 @@ import {
   type Language,
   type Opinion,
   type Result,
+  type SourceInfo,
   type Verdict,
 } from "../schema.js";
 import { searchForClaim, type ListedHit, type UnlistedHit } from "../search.js";
@@ -24,6 +25,7 @@ import { gatherEvidence, type RejectedEvidence, type VerifiedEvidence } from "./
 import {
   explainClaim,
   limitations,
+  sourceLimitations,
   summarize,
   type ClaimNote,
   type LimitationFacts,
@@ -62,7 +64,14 @@ export const DEFAULT_CHECK_CONFIG: CheckConfig = {
 };
 
 export type CheckStage =
-  "reading" | "segmenting" | "checking" | "opinions" | "neutrality" | "scoring";
+  | "fetching"
+  | "transcribing"
+  | "reading"
+  | "segmenting"
+  | "checking"
+  | "opinions"
+  | "neutrality"
+  | "scoring";
 
 export type CheckEvent =
   | { type: "stage"; stage: CheckStage }
@@ -93,8 +102,10 @@ export type CheckEvent =
   | {
       type: "error";
       error: {
-        kind: ProviderErrorKind | "input_too_long" | "empty_input" | "internal";
+        kind: ProviderErrorKind | "input_too_long" | "empty_input" | "ingest_failed" | "internal";
         message: string;
+        /** For `ingest_failed`: why the page or image could not be read (UrlProblem or ImageProblem). */
+        problem?: string;
       };
     };
 
@@ -347,7 +358,7 @@ async function checkClaim(
  * drive it. It never throws: failures arrive as a final `error` event.
  */
 export async function* runCheck(
-  input: { text: string },
+  input: { text: string; source?: SourceInfo },
   deps: CheckDeps,
   config: Partial<CheckConfig> = {},
 ): AsyncGenerator<CheckEvent> {
@@ -369,7 +380,7 @@ export async function* runCheck(
   }
 
   try {
-    yield* pipeline(text, deps, cfg);
+    yield* pipeline(text, deps, cfg, input.source);
   } catch (e) {
     if (e instanceof ProviderError)
       yield { type: "error", error: { kind: e.kind, message: e.message } };
@@ -387,6 +398,7 @@ async function* pipeline(
   text: string,
   deps: CheckDeps,
   cfg: CheckConfig,
+  source: SourceInfo | undefined,
 ): AsyncGenerator<CheckEvent> {
   const llm = withBudget(deps.llm, deps.budget);
   const now = deps.now ?? (() => new Date());
@@ -518,12 +530,13 @@ async function* pipeline(
       },
       lang,
     ),
-    limitations: limitations(facts, lang),
+    limitations: [...sourceLimitations(source?.notes ?? [], lang), ...limitations(facts, lang)],
     meta: {
       createdAt: now().toISOString(),
       providerId: deps.llm.id,
       modelVersions: { ...deps.models },
       sourcePolicyVersion: deps.policy.version,
+      ...(source ? { source } : {}),
       cost: {
         inputTokens: deps.budget.inputTokens,
         outputTokens: deps.budget.outputTokens,

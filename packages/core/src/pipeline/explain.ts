@@ -1,5 +1,5 @@
 import type { Decision, ExplanationKey } from "../decide.js";
-import type { Language } from "../schema.js";
+import type { Language, SourceNote } from "../schema.js";
 
 /**
  * Explanations, summaries and limitations come from templates, not from the LLM: the wording
@@ -118,6 +118,31 @@ export function summarize(c: Counts, lang: Language): string {
     `The text contains ${c.claims} factual claims (${c.true} true, ${c.false} false, ` +
     `${c.misleading} misleading, ${c.unchecked} unverifiable or vague) and ${c.opinions} opinions or predictions.`
   );
+}
+
+/** Limitation lines for how the text was obtained (URL cut short, paywall teaser, blurry screenshot). */
+export function sourceLimitations(notes: readonly SourceNote[], lang: Language): string[] {
+  const de = lang === "de";
+  const out: string[] = [];
+  if (notes.includes("truncated"))
+    out.push(
+      de
+        ? "Die Seite oder das Bild war länger als das Limit: Nur der Anfang wurde geprüft."
+        : "The page or image was longer than the limit: only the beginning was checked.",
+    );
+  if (notes.includes("paywall_partial"))
+    out.push(
+      de
+        ? "Die Seite liegt teilweise hinter einer Bezahlschranke: Es wurde wohl nur ein Anriss gelesen."
+        : "The page is partly behind a paywall: probably only a teaser was read.",
+    );
+  if (notes.includes("image_uncertain"))
+    out.push(
+      de
+        ? "Teile des Screenshots waren schwer lesbar: Die Abschrift kann Fehler enthalten."
+        : "Parts of the screenshot were hard to read: the transcript may contain mistakes.",
+    );
+  return out;
 }
 
 export type LimitationFacts = {

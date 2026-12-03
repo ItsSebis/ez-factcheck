@@ -59,3 +59,16 @@ export const neutralitySchema = z.object({
 });
 
 export const querySchema = z.object({ query: z.string() });
+
+export const transcribeSchema = z.object({
+  readable: z.boolean(),
+  text: z.string(),
+  platform: z.string().nullable(),
+  author: z.string().nullable(),
+  handle: z.string().nullable(),
+  date: z.string().nullable(),
+  engagement: z.string().nullable(),
+  context: z.string().nullable(),
+  uncertain: z.boolean(),
+});
+export type TranscribeOutput = z.infer<typeof transcribeSchema>;

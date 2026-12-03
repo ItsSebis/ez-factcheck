@@ -61,6 +61,25 @@ export const gradeSchema = z.object({
 });
 export type Grade = z.infer<typeof gradeSchema>;
 
+/** Where the checked text came from (PLAN.md M3). Optional so older results and fixtures stay valid. */
+export const sourceNoteSchema = z.enum(["truncated", "paywall_partial", "image_uncertain"]);
+export type SourceNote = z.infer<typeof sourceNoteSchema>;
+export const sourceInfoSchema = z.object({
+  kind: z.enum(["text", "url", "image"]),
+  url: z.string().optional(),
+  title: z.string().optional(),
+  publisher: z.string().optional(),
+  author: z.string().optional(),
+  /** ISO date for pages; as shown in the screenshot for images. */
+  date: z.string().optional(),
+  platform: z.string().optional(),
+  handle: z.string().optional(),
+  engagement: z.string().optional(),
+  context: z.string().optional(),
+  notes: z.array(sourceNoteSchema).default([]),
+});
+export type SourceInfo = z.infer<typeof sourceInfoSchema>;
+
 export const resultSchema = z
   .object({
     language: languageSchema,
@@ -80,6 +99,7 @@ export const resultSchema = z
       providerId: z.string(),
       modelVersions: z.record(z.string(), z.string()),
       sourcePolicyVersion: z.string(),
+      source: sourceInfoSchema.optional(),
       cost: z
         .object({
           inputTokens: z.number().int().nonnegative(),

@@ -5,9 +5,10 @@ import neutrality from "../../../../prompts/neutrality.md?raw";
 import opinions from "../../../../prompts/opinions.md?raw";
 import query from "../../../../prompts/query.md?raw";
 import segment from "../../../../prompts/segment.md?raw";
+import transcribe from "../../../../prompts/transcribe.md?raw";
 import { PROMPTS } from "./generated.js";
 
-const files = { evidence, judge, neutrality, opinions, query, segment };
+const files = { evidence, judge, neutrality, opinions, query, segment, transcribe };
 
 describe("prompts", () => {
   it("generated.ts is in sync with prompts/*.md (run `pnpm prompts:build` after editing)", () => {

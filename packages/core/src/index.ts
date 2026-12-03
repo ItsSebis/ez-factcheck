@@ -16,3 +16,21 @@ export { explainClaim, summarize, limitations } from "./pipeline/explain.js";
 export { detectLanguage, type DetectedLanguage } from "./language.js";
 export { locateQuote } from "./pipeline/locate.js";
 export { escapeUntrusted, untrustedBlock } from "./pipeline/untrusted.js";
+export { isBlockedIp, validateUrl, MAX_URL_LENGTH, type UrlCheck } from "./ingest/ssrf.js";
+export {
+  safeFetch,
+  SafeFetchError,
+  type FetchLike as SafeFetchLike,
+  type SafeFetchOptions,
+} from "./ingest/safe-fetch.js";
+export { extractPage, type PageExtract, type PageProblem } from "./ingest/extract-html.js";
+export {
+  ingestImage,
+  validateImage,
+  sniffImageType,
+  IMAGE_TYPES,
+  MAX_IMAGE_BYTES,
+  type ImageProblem,
+} from "./ingest/image.js";
+export { ingestUrl, type UrlProblem } from "./ingest/url.js";
+export { runCheckRequest, type CheckRequest, type RequestDeps } from "./ingest/request.js";
