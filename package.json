@@ -17,6 +17,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "eval": "pnpm --filter @ez-factcheck/evals eval",
     "prompts:build": "node scripts/build-prompts.mjs"
   },
   "devDependencies": {

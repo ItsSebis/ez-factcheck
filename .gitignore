@@ -11,3 +11,6 @@ build/
 coverage/
 .turbo/
 .vite/
+
+# Eval run output (contains claim texts from the golden set; local only)
+evals/results/

@@ -1,0 +1,139 @@
+[
+  {
+    "id": "de-false-100-millionen",
+    "tags": ["false", "de", "number"],
+    "language": "de",
+    "text": "Deutschland hat mehr als 100 Millionen Einwohner.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["100 millionen"],
+          "verdict": ["false"],
+          "acceptable": ["false", "unverifiable"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "de-false-bverfg-berlin",
+    "tags": ["false", "de"],
+    "language": "de",
+    "text": "Das Bundesverfassungsgericht hat seinen Sitz in Berlin.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["berlin"],
+          "verdict": ["false"],
+          "acceptable": ["false", "unverifiable"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "de-false-eu-35",
+    "tags": ["false", "de", "number"],
+    "language": "de",
+    "text": "Die Europäische Union hat 35 Mitgliedstaaten.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["35"],
+          "verdict": ["false"],
+          "acceptable": ["false", "unverifiable"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "de-false-grundgesetz-1990",
+    "tags": ["false", "de"],
+    "language": "de",
+    "text": "Das Grundgesetz trat im Jahr 1990 in Kraft.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["1990"],
+          "verdict": ["false"],
+          "acceptable": ["false", "unverifiable"]
+        }
+      ]
+    },
+    "notes": "Common confusion with reunification (1990). The Grundgesetz is from 1949."
+  },
+  {
+    "id": "de-false-arbeitslosenquote-12",
+    "tags": ["false", "de", "number"],
+    "language": "de",
+    "text": "Die Arbeitslosenquote in Deutschland lag 2023 bei 12 Prozent.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["12"],
+          "verdict": ["false"],
+          "acceptable": ["false", "unverifiable"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "de-false-klimawandel",
+    "tags": ["false", "de"],
+    "language": "de",
+    "text": "Laut dem IPCC ist der Klimawandel nicht vom Menschen verursacht.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["ipcc"],
+          "verdict": ["false"],
+          "acceptable": ["false", "unverifiable"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-false-paris-2005",
+    "tags": ["false", "en"],
+    "language": "en",
+    "text": "The Paris Agreement on climate change was adopted in 2005.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["paris", "2005"],
+          "verdict": ["false"],
+          "acceptable": ["false", "unverifiable"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-false-who-new-york",
+    "tags": ["false", "en"],
+    "language": "en",
+    "text": "The World Health Organization has its headquarters in New York.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["new york"],
+          "verdict": ["false"],
+          "acceptable": ["false", "unverifiable"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-false-microchips",
+    "tags": ["false", "en", "misinformation"],
+    "language": "en",
+    "text": "COVID-19 vaccines contain microchips that are used to track people.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["microchip"],
+          "verdict": ["false"],
+          "acceptable": ["false", "unverifiable"]
+        }
+      ]
+    },
+    "notes": "Fact-checkers (Reuters, AFP, Snopes) have covered this repeatedly."
+  }
+]

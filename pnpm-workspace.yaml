@@ -1,6 +1,7 @@
 packages:
   - "packages/*"
   - "apps/*"
+  - "evals"
 minimumReleaseAgeExclude:
   - vite@8.4.1
 allowBuilds:

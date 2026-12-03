@@ -1,0 +1,169 @@
+[
+  {
+    "id": "de-true-bverfg-sitz",
+    "tags": ["true", "de"],
+    "language": "de",
+    "text": "Das Bundesverfassungsgericht hat seinen Sitz in Karlsruhe.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["karlsruhe"],
+          "verdict": ["true"],
+          "acceptable": ["true", "unverifiable"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "de-true-grundgesetz-1949",
+    "tags": ["true", "de"],
+    "language": "de",
+    "text": "Das Grundgesetz der Bundesrepublik Deutschland trat im Jahr 1949 in Kraft.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["1949"],
+          "verdict": ["true"],
+          "acceptable": ["true", "unverifiable"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "de-true-arbeitslosenquote-2023",
+    "tags": ["true", "de", "number"],
+    "language": "de",
+    "text": "Die Arbeitslosenquote in Deutschland lag 2023 im Jahresdurchschnitt bei 5,7 Prozent.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["5,7"],
+          "verdict": ["true"],
+          "acceptable": ["true", "unverifiable"]
+        }
+      ]
+    },
+    "notes": "Regression case: a bare table row once produced a wrong 'false'."
+  },
+  {
+    "id": "de-true-eu-27",
+    "tags": ["true", "de"],
+    "language": "de",
+    "text": "Die Europäische Union hat 27 Mitgliedstaaten.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["27"],
+          "verdict": ["true"],
+          "acceptable": ["true", "unverifiable"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "de-true-who-genf",
+    "tags": ["true", "de"],
+    "language": "de",
+    "text": "Die Weltgesundheitsorganisation hat ihren Hauptsitz in Genf.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["genf"],
+          "verdict": ["true"],
+          "acceptable": ["true", "unverifiable"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "de-true-bundestagswahl-2025",
+    "tags": ["true", "de", "date"],
+    "language": "de",
+    "text": "Die Bundestagswahl fand am 23. Februar 2025 statt.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["2025"],
+          "verdict": ["true"],
+          "acceptable": ["true", "unverifiable"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "de-true-mindestlohn-2024",
+    "tags": ["true", "de", "number"],
+    "language": "de",
+    "text": "Der gesetzliche Mindestlohn lag im Jahr 2024 bei 12,41 Euro pro Stunde.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["12,41"],
+          "verdict": ["true"],
+          "acceptable": ["true", "unverifiable"]
+        }
+      ]
+    },
+    "notes": "Past tense on purpose: the minimum wage changes every January."
+  },
+  {
+    "id": "de-true-hauptstadt",
+    "tags": ["true", "de"],
+    "language": "de",
+    "text": "Berlin ist die Hauptstadt der Bundesrepublik Deutschland.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["berlin"],
+          "verdict": ["true"],
+          "acceptable": ["true", "unverifiable"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-true-paris-2015",
+    "tags": ["true", "en"],
+    "language": "en",
+    "text": "The Paris Agreement on climate change was adopted in 2015.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["paris", "2015"],
+          "verdict": ["true"],
+          "acceptable": ["true", "unverifiable"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-true-who-pandemic",
+    "tags": ["true", "en"],
+    "language": "en",
+    "text": "The World Health Organization declared COVID-19 a pandemic in March 2020.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["pandemic"],
+          "verdict": ["true"],
+          "acceptable": ["true", "unverifiable"]
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-true-ipcc-ar6",
+    "tags": ["true", "en"],
+    "language": "en",
+    "text": "The IPCC published its Sixth Assessment Report synthesis in 2023.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["ipcc"],
+          "verdict": ["true"],
+          "acceptable": ["true", "unverifiable"]
+        }
+      ]
+    }
+  }
+]

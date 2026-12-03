@@ -61,8 +61,9 @@ All of this is in `packages/core`, web-standard APIs only, unless noted.
 
 I can start on items 1, 4, 6 and 8 (the pure, key-free parts) right away.
 
-## Progress (updated 2026-12-02)
+## Progress (updated 2026-12-03)
 
 - Done: items 1, 3, 3b, 4, 6, 8 (key-free parts and provider layer) and 5, 7, 9 (pipeline steps, prompts, judge pass, `runCheck()` as an async generator with progress, warning and diagnostics events).
 - Live runs against OpenRouter (gpt-5-nano + deepseek-v4-pro) and Tavily: both claims of the sample text usually get the right verdict with verified Tier-1 quotes; failures degrade to `unverifiable`, never to a wrong verdict. A run takes 50 to 120 seconds, dominated by deepseek-v4-pro latency.
-- Open: SSE route in `apps/api` (second half of 9), golden eval set and runner (10), second endpoint run on Gemini, model latency decision.
+- Done 2026-12-03: SSE route `POST /api/check` (per-request key headers, redacted events). Golden set (31 cases in `evals/golden/`) and runner (`pnpm eval --help`): per-case pass/fail, confidently-wrong rate, cost cap (default $5), `--repeat` for neutrality variance, results in git-ignored `evals/results/`.
+- Open: full eval runs on OpenRouter and Gemini, model comparison write-up (`docs/models.md`), latency decision. The golden expectations (esp. the "true" facts) still need your review.
