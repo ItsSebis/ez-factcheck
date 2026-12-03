@@ -58,6 +58,11 @@ function fakeNet(opts: { blogTitle?: string } = {}) {
           quote: "gehört zu 100 Prozent der Stiftung Beispiel",
           url: "https://news.example/a",
         },
+        {
+          about: "track_record",
+          quote: "Korrekturen werden unter jedem Artikel veröffentlicht",
+          url: "https://news.example/a",
+        },
       ],
       proposed_tier: "2",
       proposed_region: "de",
@@ -269,7 +274,7 @@ describe("assess, accept, reject, block", () => {
     };
     expect(body.cached).toBe(false);
     expect(body.suggestion.assessment).toMatchObject({ proposedTier: "2" });
-    expect(body.suggestion.assessment.evidence).toHaveLength(1);
+    expect(body.suggestion.assessment.evidence).toHaveLength(2);
     expect(body.suggestion.assessment.pagesRead).toBeGreaterThan(0);
     const again = (await (await post(app, "news.example/assess", undefined, creds)).json()) as {
       cached: boolean;

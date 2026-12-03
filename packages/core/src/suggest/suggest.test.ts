@@ -202,7 +202,19 @@ describe("assessDomain", () => {
   });
 
   it("keeps verified quotes and the proposal that rests on them", async () => {
-    const llm = stubLLM({ assess: () => answer() });
+    const llm = stubLLM({
+      assess: () =>
+        answer({
+          evidence: [
+            ...answer().evidence,
+            {
+              about: "track_record",
+              quote: "Korrekturen werden unter jedem Artikel veröffentlicht",
+              url: "https://news.example/impressum",
+            },
+          ],
+        }),
+    });
     const a = await assessDomain({
       llm,
       model: "m",
@@ -210,10 +222,50 @@ describe("assessDomain", () => {
       exampleUrl: "https://news.example/a",
       fetch: fetchFn({ "/a": ABOUT, "/impressum": ABOUT }),
     });
-    expect(a.evidence).toHaveLength(1);
+    expect(a.evidence).toHaveLength(2);
     expect(a.proposedTier).toBe("2");
     expect(a.droppedQuotes).toBe(0);
     expect(a.pagesRead).toBe(2);
+  });
+  it("a tier needs quotes about two points, one of them ownership or editorial rules", async () => {
+    const one = answer(); // a single verified quote, about transparency
+    const llm1 = stubLLM({ assess: () => one });
+    const a1 = await assessDomain({
+      llm: llm1,
+      model: "m",
+      host: "news.example",
+      exampleUrl: "https://news.example/a",
+      fetch: fetchFn({ "/impressum": ABOUT }),
+    });
+    expect(a1.evidence).toHaveLength(1);
+    expect(a1.proposedTier).toBe("unclear");
+    // Two verified quotes, but both only "neutrality": menu text does not carry a tier.
+    const llm2 = stubLLM({
+      assess: () =>
+        answer({
+          evidence: [
+            {
+              about: "neutrality",
+              quote: "gehört zu 100 Prozent der Stiftung Beispiel",
+              url: "https://news.example/impressum",
+            },
+            {
+              about: "neutrality",
+              quote: "Korrekturen werden unter jedem Artikel veröffentlicht",
+              url: "https://news.example/impressum",
+            },
+          ],
+        }),
+    });
+    const a2 = await assessDomain({
+      llm: llm2,
+      model: "m",
+      host: "news.example",
+      exampleUrl: "https://news.example/a",
+      fetch: fetchFn({ "/impressum": ABOUT }),
+    });
+    expect(a2.evidence).toHaveLength(2);
+    expect(a2.proposedTier).toBe("unclear");
   });
   it("drops invented quotes and, with none left, the tier proposal", async () => {
     const llm = stubLLM({

@@ -17,6 +17,8 @@ Rate the site on four points. For each, write one short factual sentence in Engl
 
 `evidence`: up to 6 short quotes, copied exactly (word for word, at least 20 characters) from the extracts, each with `about` (one of `neutrality`, `track_record`, `transparency`, `nature`) and the `url` of the page it came from. Quotes that are not on the pages will be discarded. Claims without a quote carry little weight.
 
+A site that represents an interest (a party, union, company, lobby group, campaign or advocacy organisation) is not neutral, whatever its pages say about itself: say so under `neutrality`, and never propose tier 1 or 2 for it unless it is also an official body publishing its own data. Navigation menus and headlines are not evidence of neutrality or track record: quote text that states who owns the site, who is responsible, or what its corrections or editorial rules are.
+
 `proposed_tier`: `"1"` primary source, `"2"` established fact-checker or wire service, `"3"` context only (encyclopedia, quality press), or `"unclear"`. Use `"unclear"` unless the extracts support a tier with quotes. Never propose a tier because the site says it is reliable. `proposed_region`: `de`, `eu`, `int`, `us`, `uk` or `unclear`.
 
 `summary`: two sentences for the maintainer: what the site is and the main reason for or against listing it.

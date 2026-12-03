@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
@@ -146,4 +147,52 @@ test("a screenshot is picked, read and checked", async ({ page }) => {
     timeout: 30_000,
   });
   await expect(page.getByText("Erika Beispiel").first()).toBeVisible();
+});
+
+test("a source nobody listed is suggested, assessed and turned into a draft entry; never cited", async ({
+  page,
+}) => {
+  await page.goto("/#/settings");
+  await page.getByLabel("Provider API key").fill("sk-or-v1-e2e0123456789abcdef0123456789");
+  await page.getByLabel(/Search API key/).fill("tvly-e2e0123456789abcdefghijklmn");
+  await page.getByRole("link", { name: "Check a text" }).click();
+  await page.getByLabel("Text to check").fill("Das Verfahren KEINE-QUELLE wurde 2019 eingeführt.");
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(page.getByRole("heading", { name: /Tatsachenaussagen/ })).toBeVisible({
+    timeout: 30_000,
+  });
+  // The claim is not checkable with listed sources: no verdict, no source cited.
+  await expect(page.getByRole("button", { name: /^Wahr|^Falsch/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Beispiel-Nachrichten" })).toHaveCount(0);
+
+  // Admin: wrong token first.
+  await page.goto("/#/admin");
+  await page.getByRole("button", { name: "en", exact: true }).click(); // the check switched to German
+  await page.getByLabel("Admin token").fill("wrong-token-wrong-token");
+  await page.getByRole("button", { name: "Load suggestions" }).click();
+  await expect(page.getByRole("alert")).toContainText("The token is wrong");
+
+  await page.getByLabel("Admin token").fill("e2e-admin-token-0123456789");
+  await page.getByRole("button", { name: "Load suggestions" }).click();
+  await expect(page.getByRole("heading", { name: "news.example" })).toBeVisible();
+  await expect(page.getByText("seen in 1 check")).toBeVisible();
+
+  await page.getByRole("button", { name: "Assess with my key" }).click();
+  await expect(page.getByText("Assessment: a hint for you")).toBeVisible();
+  await expect(page.getByText("gehört zu 100 Prozent der Stiftung Beispiel")).toBeVisible();
+
+  await page.getByRole("button", { name: "Accept …" }).click();
+  await page
+    .getByLabel(/^Rationale/)
+    .fill("Established news outlet with a published corrections policy.");
+  await page.getByRole("button", { name: "Create source entry" }).click();
+  const yaml = await page.getByLabel(/Draft entry for the sources list/).inputValue();
+  expect(yaml).toContain("domain: news.example");
+  expect(yaml).toContain("tier: 2");
+  await expect(page.getByText("accepted (draft made)")).toBeVisible();
+
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "best-practice"])
+    .analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
 });

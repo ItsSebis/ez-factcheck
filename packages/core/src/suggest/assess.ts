@@ -40,6 +40,11 @@ export function pageText(html: string, max = PAGE_CHARS): string {
   }
 }
 
+function hasGrounds(evidence: Assessment["evidence"]): boolean {
+  const about = new Set(evidence.map((e) => e.about));
+  return about.size >= 2 && (about.has("transparency") || about.has("track_record"));
+}
+
 export type AssessInput = {
   llm: LLMProvider;
   model: string;
@@ -103,6 +108,8 @@ export async function assessDomain(args: AssessInput): Promise<Assessment> {
     schema: assessSchema,
     schemaName: "assess",
     maxTokens: 4000,
+    // Long input: without a cap, gpt-5-nano reasons for minutes (see M3 report, long pages).
+    reasoningEffort: "low",
   });
 
   const prepared = new Map(pages.map((p) => [p.url, preparePage(p.text)]));
@@ -121,7 +128,9 @@ export async function assessDomain(args: AssessInput): Promise<Assessment> {
     transparency: data.transparency.slice(0, 400),
     nature: data.nature,
     evidence,
-    proposedTier: evidence.length > 0 ? data.proposed_tier : "unclear",
+    // A tier needs verified quotes about at least two different points, one of them about who is
+    // behind the site or its editorial rules. Menu text under "neutrality" does not carry a tier.
+    proposedTier: hasGrounds(evidence) ? data.proposed_tier : "unclear",
     proposedRegion: data.proposed_region,
     summary: data.summary.slice(0, 600),
     droppedQuotes: dropped,

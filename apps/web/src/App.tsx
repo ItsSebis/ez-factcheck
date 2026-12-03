@@ -1,19 +1,21 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "./lib/useSettings";
+import { AdminPage } from "./pages/AdminPage";
 import { AboutPage } from "./pages/AboutPage";
 import { CheckPage } from "./pages/CheckPage";
 import { SamplesPage } from "./pages/SamplesPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { SharedPage } from "./pages/SharedPage";
 
-type Route = "check" | "settings" | "samples" | "about" | "shared";
+type Route = "check" | "settings" | "samples" | "about" | "shared" | "admin";
 
 const SHARE_ID = /^#\/r\/([A-Za-z0-9_-]{22})$/;
 
 function routeFromHash(hash: string): Route {
   if (hash.startsWith("#/settings")) return "settings";
   if (hash.startsWith("#/samples")) return "samples";
+  if (hash.startsWith("#/admin")) return "admin";
   if (hash.startsWith("#/about") || hash.startsWith("#/limits")) return "about";
   if (SHARE_ID.test(hash)) return "shared";
   return "check";
@@ -97,6 +99,7 @@ export function App() {
         <SettingsPage settings={settings} onChange={update} onForget={forgetKeys} />
       )}
       {route === "samples" && <SamplesPage />}
+      {route === "admin" && <AdminPage settings={settings} />}
       {route === "about" && <AboutPage focusLimits={hash.startsWith("#/limits")} />}
       {route === "shared" && <SharedPage id={SHARE_ID.exec(hash)?.[1] ?? ""} />}
     </main>

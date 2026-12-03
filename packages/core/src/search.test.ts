@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import sourcesYaml from "../../../config/sources.yaml?raw";
 import { RunBudget } from "./providers/budget.js";
 import type { SearchHit, SearchProvider } from "./providers/types.js";
-import { filterHits, searchForClaim } from "./search.js";
+import { discoverUnlisted, filterHits, searchForClaim } from "./search.js";
 import { parseSourcePolicy } from "./sources.js";
 
 const policy = parseSourcePolicy(sourcesYaml);
@@ -165,5 +165,46 @@ describe("searchForClaim", () => {
     expect(s.calls).toHaveLength(1);
     expect(b.searchesUsed).toBe(1);
     expect(b.searchCredits).toBe(1);
+  });
+});
+
+describe("discoverUnlisted", () => {
+  const hit = (n: number) => ({
+    url: `https://site${n}.example/a`,
+    title: `S${n}`,
+    snippet: "private snippet",
+  });
+  const provider = (hits: ReturnType<typeof hit>[]) => ({
+    id: "p",
+    calls: [] as unknown[],
+    async search(_q: string, o: unknown) {
+      this.calls.push(o);
+      return { hits, credits: 1 };
+    },
+  });
+  it("asks without a domain filter, keeps the first five domains, returns no snippet", async () => {
+    const p = provider(Array.from({ length: 8 }, (_, i) => hit(i)));
+    const r = await discoverUnlisted({
+      provider: p,
+      policy,
+      budget: new RunBudget({ maxTokens: 10, maxSearches: 3 }),
+      query: "q",
+    });
+    expect(p.calls[0]).toMatchObject({ allowedDomains: [], discovery: true });
+    expect(r.unlisted.map((u) => u.host)).toEqual(
+      Array.from({ length: 5 }, (_, i) => `site${i}.example`),
+    );
+    expect(JSON.stringify(r)).not.toContain("private snippet");
+  });
+  it("does nothing without budget", async () => {
+    const p = provider([hit(1)]);
+    const r = await discoverUnlisted({
+      provider: p,
+      policy,
+      budget: new RunBudget({ maxTokens: 10, maxSearches: 0 }),
+      query: "q",
+    });
+    expect(r).toEqual({ unlisted: [], searches: 0 });
+    expect(p.calls).toHaveLength(0);
   });
 });

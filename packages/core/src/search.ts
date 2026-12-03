@@ -134,6 +134,8 @@ export async function discoverUnlisted(args: {
   budget: RunBudget;
   query: string;
   max?: number;
+  /** Domains kept, in search rank order. Real searches return mostly SEO sites: keep the queue small. */
+  maxDomains?: number;
 }): Promise<{ unlisted: UnlistedHit[]; searches: number }> {
   if (!args.budget.tryReserveSearch()) return { unlisted: [], searches: 0 };
   const res = await args.provider.search(args.query, {
@@ -142,5 +144,8 @@ export async function discoverUnlisted(args: {
     discovery: true,
   });
   args.budget.recordSearchCredits(res.credits);
-  return { unlisted: filterHits(args.policy, res.hits).unlisted, searches: 1 };
+  return {
+    unlisted: filterHits(args.policy, res.hits).unlisted.slice(0, args.maxDomains ?? 5),
+    searches: 1,
+  };
 }

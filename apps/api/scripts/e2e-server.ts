@@ -86,12 +86,64 @@ const answers: Record<string, unknown> = {
   query: { query: "Erwerbslosenquote 2023 Statistik" },
 };
 
+/** A text containing this marker gets a claim that no listed source covers (for the source-suggestion flow). */
+const NO_SOURCE = "KEINE-QUELLE";
+const noSourceSegment = {
+  language: "de",
+  statements: [
+    {
+      quote: `Das Verfahren ${NO_SOURCE} wurde 2019 eingeführt.`,
+      type: "fact_claim",
+      claim: "Das Verfahren wurde 2019 eingeführt.",
+      checkable: true,
+      ref_period: "2019",
+      search_query: `${NO_SOURCE} Verfahren`,
+      opinion_kind: null,
+      rationale: "Datum",
+    },
+  ],
+};
+const ABOUT_PAGE =
+  "Über uns. Die Beispiel-Nachrichten GmbH gehört zu 100 Prozent der Stiftung Beispiel. Korrekturen werden unter jedem Artikel veröffentlicht und geprüft.";
+answers["assess"] = {
+  neutrality: "News and commentary are labelled.",
+  track_record: "Corrections are published under each article.",
+  transparency: "Owned by a foundation.",
+  nature: "secondary",
+  evidence: [
+    {
+      about: "transparency",
+      quote: "gehört zu 100 Prozent der Stiftung Beispiel",
+      url: "https://news.example/a",
+    },
+    {
+      about: "track_record",
+      quote: "Korrekturen werden unter jedem Artikel veröffentlicht",
+      url: "https://news.example/a",
+    },
+  ],
+  proposed_tier: "2",
+  proposed_region: "de",
+  summary: "A news outlet owned by a foundation.",
+};
+
 const json = (body: unknown) =>
   new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
 
 const fakeFetch = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-  if (url.includes("tavily"))
+  if (url.includes("tavily")) {
+    const sent = JSON.parse(String(init?.body ?? "{}")) as {
+      query?: string;
+      include_domains?: unknown;
+    };
+    if ((sent.query ?? "").includes(NO_SOURCE))
+      return json({
+        results: sent.include_domains
+          ? []
+          : [{ url: "https://news.example/a?utm=x", title: "Beispiel-Nachrichten", content: "x" }],
+        usage: { credits: 1 },
+      });
     return json({
       results: [
         {
@@ -103,24 +155,33 @@ const fakeFetch = async (input: string | URL | Request, init?: RequestInit): Pro
       ],
       usage: { credits: 1 },
     });
+  }
   const body = JSON.parse(String(init?.body ?? "{}")) as {
+    messages?: unknown;
     response_format?: { json_schema?: { name?: string } };
   };
   const name = body.response_format?.json_schema?.name ?? "";
+  const marked = JSON.stringify(body).includes(NO_SOURCE);
+  const answer =
+    name === "segment" && marked
+      ? noSourceSegment
+      : name === "query" && marked
+        ? { query: `${NO_SOURCE} Alternative` }
+        : (answers[name] ?? { ok: true });
   return json({
-    choices: [
-      {
-        message: { content: JSON.stringify(answers[name] ?? { ok: true }) },
-        finish_reason: "stop",
-      },
-    ],
+    choices: [{ message: { content: JSON.stringify(answer) }, finish_reason: "stop" }],
     usage: { prompt_tokens: 100, completion_tokens: 50, cost: 0.0002 },
   });
 };
 
-const api = createApp(parseEnv({ RATE_LIMIT_PER_MIN: "0" }), {
+const ADMIN_TOKEN = "e2e-admin-token-0123456789";
+const api = createApp(parseEnv({ RATE_LIMIT_PER_MIN: "0", SUGGEST_SOURCES: "true", ADMIN_TOKEN }), {
   policy,
   fetch: fakeFetch,
+  safeFetch: async () =>
+    new Response(`<html><body><p>${ABOUT_PAGE}</p></body></html>`, {
+      headers: { "content-type": "text/html" },
+    }),
   socketAddress: (c) => getConnInfo(c).remote.address,
 });
 const root = new Hono();
