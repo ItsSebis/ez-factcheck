@@ -2,6 +2,7 @@ import type { Context, MiddlewareHandler } from "hono";
 import {
   MemoryClaimCache,
   MemoryStore,
+  SuggestionQueue,
   type ClaimCache,
   type Store,
   type SafeFetchLike,
@@ -29,6 +30,8 @@ export type AppOptions = {
   cache?: ClaimCache | undefined;
   /** Where share links live. Default: memory. */
   store?: Store;
+  /** Where the source-suggestion queue lives. Default: memory. Kept apart from share links. */
+  suggestStore?: Store;
 };
 
 /** Everything the routes share. Built once per app. */
@@ -40,6 +43,8 @@ export type AppContext = {
   logger: Logger;
   cache: ClaimCache | undefined;
   store: Store;
+  suggestions: SuggestionQueue | undefined;
+  adminLimiter: TokenBucketLimiter;
   shareLimiter: TokenBucketLimiter | undefined;
   checkLimiter: TokenBucketLimiter | undefined;
   testKeyLimiter: TokenBucketLimiter | undefined;
@@ -74,6 +79,13 @@ export function buildContext(env: Env, opts: AppOptions): AppContext {
     logger: opts.logger ?? silentLogger,
     cache,
     store: opts.store ?? new MemoryStore({ maxEntries: env.SHARE_MAX_ENTRIES }),
+    suggestions: env.SUGGEST_SOURCES
+      ? new SuggestionQueue(opts.suggestStore ?? new MemoryStore({ maxEntries: 10 }), {
+          maxEntries: env.SUGGEST_MAX_ENTRIES,
+        })
+      : undefined,
+    // Admin attempts, right or wrong: a token cannot be guessed by hammering the route.
+    adminLimiter: new TokenBucketLimiter({ capacity: 10, refillPerSec: 5 / 60 }),
     shareLimiter: bucket(env.RATE_LIMIT_PER_MIN, env.RATE_LIMIT_BURST),
     checkLimiter: bucket(env.RATE_LIMIT_PER_MIN, env.RATE_LIMIT_BURST),
     // Key tests are cheap but still hit paid providers: twice the check allowance.

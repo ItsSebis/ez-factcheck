@@ -44,3 +44,5 @@ export { segmentText, type SegmentResult } from "./pipeline/segment.js";
 export * from "./cache.js";
 export * from "./store.js";
 export * from "./share.js";
+export * from "./suggest/index.js";
+export { discoverUnlisted, filterHits, type UnlistedHit } from "./search.js";

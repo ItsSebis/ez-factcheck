@@ -67,17 +67,19 @@ export class TavilyProvider implements SearchProvider {
   }
 
   async search(query: string, opts: SearchOptions): Promise<SearchResponse> {
-    if (opts.allowedDomains.length === 0)
+    if (opts.allowedDomains.length === 0 && !opts.discovery)
       throw new Error("TavilyProvider.search requires a non-empty allowedDomains list");
     const depth = this.cfg.searchDepth ?? "basic";
-    const raw = this.cfg.includeRawContent ?? true;
+    const raw = (this.cfg.includeRawContent ?? true) && !opts.discovery;
 
     const body: Record<string, unknown> = {
       query,
       search_depth: depth,
       max_results: Math.min(Math.max(1, Math.floor(opts.max)), MAX_RESULTS),
       // Callers pass domains in priority order, so truncating keeps the most important ones.
-      include_domains: opts.allowedDomains.slice(0, MAX_INCLUDE_DOMAINS),
+      ...(opts.discovery
+        ? {}
+        : { include_domains: opts.allowedDomains.slice(0, MAX_INCLUDE_DOMAINS) }),
       include_published_date: true,
       include_usage: true,
       include_raw_content: raw ? "text" : false,

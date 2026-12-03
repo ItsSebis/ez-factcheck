@@ -101,6 +101,7 @@ export function checkRoute(ctx: AppContext): Hono {
       policy: ctx.policy,
       ...(ctx.safeFetch ? { fetch: ctx.safeFetch } : {}),
       ...(ctx.cache ? { cache: ctx.cache } : {}),
+      ...(ctx.suggestions ? { discoverSources: true } : {}),
       models,
       budget: new RunBudget({
         maxTokens: env.MAX_TOKENS_PER_CHECK,
@@ -150,6 +151,10 @@ export function checkRoute(ctx: AppContext): Hono {
           if (next.done || aborted) break;
           const ev = next.value;
           if (ev.type === "claims_found") claims = ev.claims;
+          if (ev.type === "unlisted_sources" && ctx.suggestions) {
+            // Domain, page address and title of public search hits: no text of the check.
+            void ctx.suggestions.record(ctx.policy, ev.sources).catch(() => undefined);
+          }
           if (ev.type === "result") outcome = "result";
           if (ev.type === "error") {
             outcome = "error";

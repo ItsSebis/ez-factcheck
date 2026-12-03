@@ -31,6 +31,21 @@ const envSchema = z.object({
   /** Lifetime offered by default, in days. */
   SHARE_DEFAULT_TTL_DAYS: z.coerce.number().int().positive().default(7),
   SHARE_MAX_ENTRIES: z.coerce.number().int().positive().default(2000),
+  /**
+   * Source suggestions (M5b), off by default. When on, a check whose claims found no allow-listed page
+   * does one extra open-web search to collect unlisted domains for review. They are never cited.
+   */
+  SUGGEST_SOURCES: bool,
+  SUGGEST_MAX_ENTRIES: z.coerce.number().int().positive().default(200),
+  /** A domain is assessed at most once per this many days. */
+  SUGGEST_ASSESS_TTL_DAYS: z.coerce.number().int().positive().default(30),
+  /** SQLite file for the suggestion queue (Node only). Empty: memory. */
+  SUGGEST_DB_PATH: z.string().default(""),
+  /** Bearer token for /api/admin. Empty: the admin routes do not exist (404). At least 16 characters. */
+  ADMIN_TOKEN: z
+    .string()
+    .default("")
+    .refine((t) => t === "" || t.length >= 16, "ADMIN_TOKEN must be at least 16 characters"),
   /** SQLite file for share links (Node only). Empty: memory, lost on restart. */
   SHARE_DB_PATH: z.string().default(""),
 });

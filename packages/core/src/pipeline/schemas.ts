@@ -72,3 +72,21 @@ export const transcribeSchema = z.object({
   uncertain: z.boolean(),
 });
 export type TranscribeOutput = z.infer<typeof transcribeSchema>;
+
+export const assessSchema = z.object({
+  neutrality: z.string(),
+  track_record: z.string(),
+  transparency: z.string(),
+  nature: z.enum(["primary", "secondary", "mixed", "unclear"]),
+  evidence: z.array(
+    z.object({
+      about: z.enum(["neutrality", "track_record", "transparency", "nature"]),
+      quote: z.string(),
+      url: z.string(),
+    }),
+  ),
+  proposed_tier: z.enum(["1", "2", "3", "unclear"]),
+  proposed_region: z.enum(["de", "eu", "int", "us", "uk", "unclear"]),
+  summary: z.string(),
+});
+export type AssessOutput = z.infer<typeof assessSchema>;

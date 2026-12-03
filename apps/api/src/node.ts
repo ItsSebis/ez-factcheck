@@ -17,6 +17,7 @@ const app = createApp(env, {
   policy,
   safeFetch: createNodeSafeFetch(),
   logger: createLogger(),
+  ...(env.SUGGEST_DB_PATH ? { suggestStore: createSqliteStore(env.SUGGEST_DB_PATH, 10) } : {}),
   ...(env.SHARE_DB_PATH
     ? { store: createSqliteStore(env.SHARE_DB_PATH, env.SHARE_MAX_ENTRIES) }
     : {}),

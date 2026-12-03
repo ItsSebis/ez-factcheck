@@ -122,3 +122,25 @@ export async function searchForClaim(args: {
   }
   return out;
 }
+
+/**
+ * Source discovery (PLAN.md M5b): one open-web search whose hits are sorted by the policy. Listed
+ * and blocked hits are ignored; the rest is returned as domain, url and title only. Nothing from
+ * here can be cited: the result type has no passage, snippet or content.
+ */
+export async function discoverUnlisted(args: {
+  provider: SearchProvider;
+  policy: SourcePolicy;
+  budget: RunBudget;
+  query: string;
+  max?: number;
+}): Promise<{ unlisted: UnlistedHit[]; searches: number }> {
+  if (!args.budget.tryReserveSearch()) return { unlisted: [], searches: 0 };
+  const res = await args.provider.search(args.query, {
+    allowedDomains: [],
+    max: args.max ?? 10,
+    discovery: true,
+  });
+  args.budget.recordSearchCredits(res.credits);
+  return { unlisted: filterHits(args.policy, res.hits).unlisted, searches: 1 };
+}

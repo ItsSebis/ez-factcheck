@@ -3,6 +3,7 @@ import { APP_NAME, type Health } from "@ez-factcheck/core";
 import type { Env } from "./env.js";
 import { checkRoute } from "./check-route.js";
 import { buildContext, type AppOptions } from "./context.js";
+import { adminRoute } from "./admin-route.js";
 import { shareRoute } from "./share-route.js";
 import { testKeyRoute } from "./test-key-route.js";
 
@@ -50,6 +51,7 @@ export function createApp(env: Env, opts: AppOptions): Hono {
   app.route("/api", checkRoute(ctx));
   app.route("/api", testKeyRoute(ctx));
   app.route("/api", shareRoute(ctx));
+  app.route("/api", adminRoute(ctx));
 
   app.notFound((c) => c.json({ error: { kind: "not_found", message: "Not found." } }, 404));
   // A bug must not leak anything: log the error class only, answer with a fixed message.

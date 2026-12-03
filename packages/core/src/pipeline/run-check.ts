@@ -17,7 +17,7 @@ import {
   type SourceInfo,
   type Verdict,
 } from "../schema.js";
-import { searchForClaim, type ListedHit, type UnlistedHit } from "../search.js";
+import { discoverUnlisted, searchForClaim, type ListedHit, type UnlistedHit } from "../search.js";
 import { factfulnessGrade, neutralityGrade, opinionShareGrade } from "../scoring.js";
 import { claimCacheKey, type ClaimCache } from "../cache.js";
 import type { SourcePolicy } from "../sources.js";
@@ -45,6 +45,12 @@ export type CheckDeps = {
   now?: () => Date;
   /** Optional verdict cache (see cache.ts). */
   cache?: ClaimCache;
+  /**
+   * Source discovery (M5b), off by default: when claims end without any allow-listed hit, one open-web
+   * search per run looks for unlisted domains to suggest for review. They are reported in an
+   * `unlisted_sources` event (domain, url, title) and never cited or used as evidence.
+   */
+  discoverSources?: boolean;
 };
 
 export type CheckConfig = {
@@ -161,6 +167,8 @@ type ClaimOutcome = {
   claim: Claim;
   kind: "ok" | "no_search" | "budget" | "error" | "judge_rejected";
   unlisted: UnlistedHit[];
+  /** Set when no allow-listed page came back for this claim: the query to use for source discovery. */
+  discoveryQuery?: string;
   /** Why a claim ended as "error" or "judge_rejected" (for diagnostics, not shown as the explanation). */
   warning?: { kind: ProviderErrorKind | "budget" | "internal"; message: string };
   diagnostics?: {
@@ -190,6 +198,7 @@ async function checkClaim(
     ...(refLabel ? { refPeriod: refLabel } : {}),
   };
   const unlisted: UnlistedHit[] = [];
+  let discoveryQuery: string | undefined;
   let warning: ClaimOutcome["warning"];
   let diagnostics: ClaimOutcome["diagnostics"];
 
@@ -203,6 +212,7 @@ async function checkClaim(
   ): ClaimOutcome => ({
     kind,
     unlisted,
+    ...(discoveryQuery ? { discoveryQuery } : {}),
     ...(warning ? { warning } : {}),
     ...(diagnostics ? { diagnostics: { ...diagnostics, explanationKey: note } } : {}),
     claim: { ...base, verdict, confidence, explanation: explainClaim(note, lang, detail), sources },
@@ -281,6 +291,7 @@ async function checkClaim(
     };
 
     let searches = found.searches;
+    let anyListed = found.hits.length > 0;
     let gathered = await read(found.hits);
 
     // Hits that yield no usable evidence (other definitions, bare tables, off-topic pages) get one
@@ -304,6 +315,7 @@ async function checkClaim(
         });
         unlisted.push(...more.unlisted);
         searches += more.searches;
+        if (more.hits.length > 0) anyListed = true;
         const fresh = more.hits.filter((h) => !hostByUrl.has(h.url));
         const extra = await read(fresh);
         gathered = {
@@ -313,6 +325,7 @@ async function checkClaim(
       }
     }
 
+    if (!anyListed) discoveryQuery = query;
     diagnostics = {
       explanationKey: "vague_guess", // replaced with the real key in make()
       searches,
@@ -478,6 +491,21 @@ async function* pipeline(
   outcomes.sort((a, b) => a.claim.span[0] - b.claim.span[0]);
 
   const unlistedByHost = new Map<string, UnlistedHit>();
+  // Source discovery: at most one open-web search per run, for the first claim with no listed hit.
+  const target = outcomes.find((o) => o.discoveryQuery);
+  if (deps.discoverSources && deps.search && target?.discoveryQuery) {
+    try {
+      const found = await discoverUnlisted({
+        provider: deps.search,
+        policy: deps.policy,
+        budget: deps.budget,
+        query: target.discoveryQuery,
+      });
+      for (const u of found.unlisted) unlistedByHost.set(u.host, u);
+    } catch {
+      // Discovery is optional: a failed search must never change the result.
+    }
+  }
   for (const o of outcomes)
     for (const u of o.unlisted) if (!unlistedByHost.has(u.host)) unlistedByHost.set(u.host, u);
   if (unlistedByHost.size > 0)

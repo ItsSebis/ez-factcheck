@@ -19,14 +19,16 @@ export const sourceEntrySchema = z.object({
   tier: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   region: regionSchema,
   rationale: z.string().min(10),
-  evidence: z.url(),
+  /** http(s) only: the link is shown to maintainers and must never be a `javascript:` URL. */
+  evidence: z.url({ protocol: /^https?$/ }),
 });
 export type SourceEntry = z.infer<typeof sourceEntrySchema>;
 
 export const blockEntrySchema = z.object({
   domain: domainSchema,
   rationale: z.string().min(10),
-  evidence: z.url(),
+  /** http(s) only: the link is shown to maintainers and must never be a `javascript:` URL. */
+  evidence: z.url({ protocol: /^https?$/ }),
 });
 export type BlockEntry = z.infer<typeof blockEntrySchema>;
 

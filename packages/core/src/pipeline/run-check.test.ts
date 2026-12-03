@@ -897,3 +897,78 @@ describe("claim cache", () => {
     expect(cache.size).toBe(1);
   });
 });
+
+describe("source discovery (M5b)", () => {
+  const blog: SearchHit = {
+    url: "https://some-blog.example/post?id=7",
+    title: "Blog",
+    snippet: SNIPPET,
+  };
+  const none = { [QUERY]: [], "Erwerbslosenquote 2023 Statistik": [] };
+
+  it("is off by default: no extra search, no unlisted event", async () => {
+    const { deps } = setup({ search: none });
+    const events = await run(deps);
+    expect(events.some((e) => e.type === "unlisted_sources")).toBe(false);
+    expect((deps.search as unknown as { queries: string[] }).queries).toHaveLength(2);
+  });
+
+  it("looks once for unlisted domains when no listed page came back, and never cites them", async () => {
+    const { deps } = setup({ search: { ...none, [QUERY]: [] } });
+    // The stub ignores the domain filter: it answers the open-web query with the blog.
+    const search = deps.search as unknown as {
+      queries: string[];
+      search: (
+        q: string,
+        o: { discovery?: boolean },
+      ) => Promise<{ hits: SearchHit[]; credits: number }>;
+    };
+    const original = search.search.bind(search);
+    search.search = async (q, o) => {
+      if (!o.discovery) return original(q, o);
+      search.queries.push(q);
+      return { hits: [blog], credits: 1 };
+    };
+    const events = await run({ ...deps, discoverSources: true });
+    const [claim] = resultOf(events).claims;
+    expect(claim).toMatchObject({ verdict: "unverifiable", sources: [] });
+    expect(events.find((e) => e.type === "unlisted_sources")).toMatchObject({
+      sources: [{ host: "some-blog.example", title: "Blog" }],
+    });
+    expect(search.queries).toHaveLength(3); // first, reformulated, discovery
+    // Only domain, url and title leave the pipeline: no snippet, no passage.
+    const ev = events.find((e) => e.type === "unlisted_sources");
+    expect(JSON.stringify(ev)).not.toContain(SNIPPET);
+  });
+
+  it("does not search when a listed page was found", async () => {
+    const { deps } = setup();
+    const events = await run({ ...deps, discoverSources: true });
+    expect(resultOf(events).claims[0]!.verdict).toBe("true");
+    expect((deps.search as unknown as { queries: string[] }).queries).toHaveLength(1);
+  });
+
+  it("a failing discovery search changes nothing", async () => {
+    const { deps } = setup({ search: none });
+    const search = deps.search as unknown as {
+      search: (q: string, o: { discovery?: boolean }) => Promise<unknown>;
+    };
+    const original = search.search.bind(search);
+    search.search = (q, o) => {
+      if (o.discovery) throw new ProviderError("server", "stub", "boom");
+      return original(q, o) as Promise<never>;
+    };
+    const events = await run({ ...deps, discoverSources: true });
+    expect(resultOf(events).claims[0]!.verdict).toBe("unverifiable");
+  });
+
+  it("respects the search budget", async () => {
+    const { deps } = setup({
+      search: none,
+      budget: new RunBudget({ maxTokens: 100_000, maxSearches: 2 }),
+    });
+    const events = await run({ ...deps, discoverSources: true });
+    expect((deps.search as unknown as { queries: string[] }).queries).toHaveLength(2);
+    expect(resultOf(events).claims[0]!.verdict).toBe("unverifiable");
+  });
+});

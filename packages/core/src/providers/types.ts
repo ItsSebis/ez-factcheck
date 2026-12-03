@@ -55,6 +55,12 @@ export type SearchOptions = {
   allowedDomains: readonly string[];
   max: number;
   region?: Region;
+  /**
+   * Source discovery (M5b): search the open web and keep only domain, url and title of the hits,
+   * so unlisted domains can be suggested for review. Only `discoverUnlisted` sets this; the hits
+   * never reach the evidence path. `allowedDomains` may then be empty.
+   */
+  discovery?: boolean;
 };
 
 export type SearchResponse = { hits: SearchHit[]; credits: number };
