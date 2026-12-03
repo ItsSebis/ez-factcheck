@@ -35,6 +35,7 @@ const { values: args } = parseArgs({
     "case-max-usd": { type: "string", default: "0.25" },
     "max-tokens": { type: "string", default: "4000000" },
     concurrency: { type: "string", default: "3" },
+    "delay-s": { type: "string", default: "0" },
     "snippets-only": { type: "boolean", default: false },
     "search-depth": { type: "string", default: "basic" },
     list: { type: "boolean", default: false },
@@ -53,6 +54,7 @@ if (args.help) {
   --case-max-usd  budget per single run (default 0.25)
   --max-tokens N  total token cap, for providers that report no cost (default 4000000)
   --concurrency N cases in parallel (default 3)
+  --delay-s N     wait N seconds before starting each run (for rate-limited free tiers)
   --snippets-only search snippets instead of full page text
   --search-depth basic|advanced   Tavily depth (advanced costs 2 credits per search)
   --list          list the selected cases and exit (no keys, no cost)`);
@@ -86,6 +88,8 @@ const capUsd = num("cap", args.cap);
 const caseMaxUsd = num("case-max-usd", args["case-max-usd"]);
 const maxTokens = num("max-tokens", args["max-tokens"]);
 const concurrency = Math.round(num("concurrency", args.concurrency));
+const delayMs = Number(args["delay-s"]) * 1000;
+if (!Number.isFinite(delayMs) || delayMs < 0) throw new Error("--delay-s must be 0 or more");
 
 let cases: EvalCase[] = loadCases(new URL("../golden/", import.meta.url));
 if (args.only) {
@@ -255,6 +259,8 @@ while (queue.length > 0) {
   const c = queue.shift();
   if (!c) break;
   inflightCount += 1;
+  if (delayMs > 0 && records.length + inflightCount > 1)
+    await new Promise((r) => setTimeout(r, delayMs));
   const p: Promise<void> = runOne(c, Math.min(caseMaxUsd, capUsd - spentUsd))
     .then((r) => {
       records.push(r);
