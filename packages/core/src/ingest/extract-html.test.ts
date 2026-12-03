@@ -151,6 +151,17 @@ describe("extractPage", () => {
   });
 });
 
+describe("index pages", () => {
+  it("rejects a page that is mostly a list of links, accepts an article with some links", () => {
+    const teaser = (i: number) =>
+      `<li><a href="/a${i}">Bundesregierung beschließt neues Gesetz zur Wirtschaft Nummer ${i} und weitere Maßnahmen für alle</a></li>`;
+    const index = `<html><body><main><h1>Aktuelles</h1><ul>${Array.from({ length: 30 }, (_, i) => teaser(i)).join("")}</ul></main></body></html>`;
+    expect(extractPage(index, "https://x.example/")).toEqual({ ok: false, problem: "not_article" });
+    const withLinks = `<html><body><article><h1>T</h1>${Array.from({ length: 6 }, () => '<p>Die Bundesregierung hat am Dienstag neue Zahlen zur <a href="/w">Wirtschaft</a> vorgestellt, und das Statistische Bundesamt bestätigte die Werte in einer Mitteilung.</p>').join("")}</article></body></html>`;
+    expect(extractPage(withLinks, "https://x.example/").ok).toBe(true);
+  });
+});
+
 describe("truncateAtParagraph", () => {
   it("keeps short text and cuts long text at a blank line", () => {
     expect(truncateAtParagraph("abc", 10)).toEqual({ text: "abc", truncated: false });

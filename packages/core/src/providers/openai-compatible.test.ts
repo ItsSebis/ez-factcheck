@@ -28,6 +28,24 @@ function make(
   return { p, ...s };
 }
 
+describe("reasoning effort", () => {
+  it("is sent only when the call asks for it and the endpoint supports it", async () => {
+    const a = make([jsonResponse(completion(ok)), jsonResponse(completion(ok))]);
+    await a.p.generateStructured({ ...args, reasoningEffort: "low" });
+    await a.p.generateStructured(args);
+    expect(a.requests[0]!.body["reasoning"]).toEqual({ effort: "low" });
+    expect(a.requests[1]!.body["reasoning"]).toBeUndefined();
+    const gs = scriptedFetch([jsonResponse(completion(ok))]);
+    const g2 = new OpenAICompatibleProvider({
+      ...OPENAI_COMPATIBLE_PRESETS.gemini,
+      apiKey: KEY,
+      fetch: gs.fetch,
+    });
+    await g2.generateStructured({ ...args, reasoningEffort: "low" });
+    expect(gs.requests[0]!.body["reasoning"]).toBeUndefined();
+  });
+});
+
 describe("request shape", () => {
   it("posts to /chat/completions with bearer auth, json_schema and zero temperature", async () => {
     const { p, requests } = make([jsonResponse(completion(ok))]);

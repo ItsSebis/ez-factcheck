@@ -1,7 +1,12 @@
 import type { z } from "zod";
 import type { GenerateArgs, LLMProvider, SearchHit, SearchProvider } from "../providers/types.js";
 
-export type StubCall = { schemaName: string; system: string; input: string };
+export type StubCall = {
+  schemaName: string;
+  system: string;
+  input: string;
+  reasoningEffort?: string | undefined;
+};
 
 /**
  * A scripted LLM: handlers are keyed by the step's schemaName and return raw model output,
@@ -22,6 +27,7 @@ export function stubLLM(
         schemaName: args.schemaName ?? "",
         system: args.system,
         input: typeof args.input === "string" ? args.input : JSON.stringify(args.input),
+        reasoningEffort: args.reasoningEffort,
       };
       calls.push(call);
       const handler = handlers[call.schemaName];

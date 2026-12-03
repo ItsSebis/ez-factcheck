@@ -38,6 +38,7 @@ export type PageExtract =
   | { ok: false; problem: PageProblem };
 
 const MIN_TEXT_CHARS = 300;
+const MAX_LINK_DENSITY = 0.5;
 /** A paywall page that still yields this much text is probably a long teaser, not the article. */
 const PAYWALL_TEASER_MAX = 2500;
 
@@ -108,6 +109,18 @@ function blocksToText(contentHtml: string): string {
   return parts.join("\n\n");
 }
 
+/** Share of the text that sits inside links: a front page or index is mostly links, an article is not. */
+export function linkDensity(contentHtml: string): number {
+  const { document } = parseHTML(`<!doctype html><html><body>${contentHtml}</body></html>`);
+  const total = (document.body.textContent ?? "").replace(/\s+/g, " ").trim().length;
+  if (total === 0) return 0;
+  const linked = all(document, "a").reduce(
+    (n, a) => n + (a.textContent ?? "").replace(/\s+/g, " ").trim().length,
+    0,
+  );
+  return linked / total;
+}
+
 /** Cut at a paragraph boundary at or below `max`; falls back to a hard cut. */
 export function truncateAtParagraph(
   text: string,
@@ -154,6 +167,10 @@ function extractUnsafe(html: string, pageUrl: string, maxChars: number): PageExt
 
   const article = new Readability(document, { charThreshold: 200, keepClasses: false }).parse();
   const text = article?.content ? blocksToText(article.content) : "";
+  // Index pages and link lists (tagesschau overview 0.98, Bundesregierung news 0.88) against
+  // articles (0.00 to 0.17 on the samples): such a page is a list of teasers, not something to check.
+  if (article?.content && linkDensity(article.content) > MAX_LINK_DENSITY)
+    return { ok: false, problem: "not_article" };
 
   const looksPaywalled =
     ld.some((o) => o["isAccessibleForFree"] === false || o["isAccessibleForFree"] === "False") ||

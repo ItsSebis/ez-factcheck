@@ -410,6 +410,7 @@ async function* pipeline(
     model: deps.models.extract,
     text,
     maxClaims: cfg.maxClaims,
+    longTextEffort: "low",
   });
   const lang = seg.language;
   yield { type: "claims_found", claims: seg.claims.length, opinions: seg.opinions.length };
@@ -490,6 +491,7 @@ async function* pipeline(
     budget: kinds("budget"),
     errors: kinds("error"),
     overCap: seg.droppedOverCap,
+    failedChunks: seg.failedChunks,
     unlocated: seg.droppedUnlocated,
     judgeRejected: kinds("judge_rejected"),
     languageUnsupported: seg.languageUnsupported,

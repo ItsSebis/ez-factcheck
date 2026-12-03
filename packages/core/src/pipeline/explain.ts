@@ -150,6 +150,8 @@ export type LimitationFacts = {
   budget: number;
   errors: number;
   overCap: number;
+  /** Pieces of a long text that could not be read by the model. */
+  failedChunks: number;
   unlocated: number;
   judgeRejected: number;
   languageUnsupported: boolean;
@@ -194,6 +196,12 @@ export function limitations(f: LimitationFacts, lang: Language): string[] {
       de
         ? `${f.overCap} weitere Aussage(n) wurden nicht geprüft (Maximum pro Prüfung).`
         : `${f.overCap} further claim(s) were not checked (maximum per check).`,
+    );
+  if (f.failedChunks > 0)
+    out.push(
+      de
+        ? `${f.failedChunks} Abschnitt(e) des langen Textes konnten nicht gelesen werden: Aussagen daraus fehlen.`
+        : `${f.failedChunks} section(s) of the long text could not be read: statements from them are missing.`,
     );
   if (f.unlocated > 0)
     out.push(

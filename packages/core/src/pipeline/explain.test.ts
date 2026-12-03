@@ -60,6 +60,7 @@ describe("summary and limitations", () => {
     errors: 0,
     overCap: 0,
     unlocated: 0,
+    failedChunks: 0,
     judgeRejected: 0,
     languageUnsupported: false,
     noStatements: false,
@@ -77,6 +78,7 @@ describe("summary and limitations", () => {
         errors: 1,
         overCap: 3,
         unlocated: 1,
+        failedChunks: 2,
         judgeRejected: 1,
         languageUnsupported: true,
         noStatements: true,
@@ -85,6 +87,6 @@ describe("summary and limitations", () => {
       },
       "en",
     );
-    expect(l).toHaveLength(10);
+    expect(l).toHaveLength(11);
   });
 });

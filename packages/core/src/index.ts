@@ -34,3 +34,4 @@ export {
 } from "./ingest/image.js";
 export { ingestUrl, type UrlProblem } from "./ingest/url.js";
 export { runCheckRequest, type CheckRequest, type RequestDeps } from "./ingest/request.js";
+export { segmentText, type SegmentResult } from "./pipeline/segment.js";

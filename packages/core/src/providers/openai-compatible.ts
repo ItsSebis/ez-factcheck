@@ -35,6 +35,8 @@ export type OpenAICompatibleConfig = {
   strictSchema?: boolean;
   /** Some newer OpenAI models want max_completion_tokens. Default max_tokens. */
   maxTokensParam?: "max_tokens" | "max_completion_tokens";
+  /** The endpoint accepts `reasoning.effort` (OpenRouter does; Gemini's compatible endpoint is not assumed to). */
+  supportsReasoningEffort?: boolean;
   /** Extra non-secret headers (e.g. an app title). */
   headers?: Record<string, string>;
   timeoutMs?: number;
@@ -48,6 +50,7 @@ export const OPENAI_COMPATIBLE_PRESETS = {
     baseUrl: "https://openrouter.ai/api/v1",
     supportsVision: true,
     headers: { "X-Title": "EZ-Factcheck" },
+    supportsReasoningEffort: true,
   },
   gemini: {
     id: "gemini",
@@ -213,6 +216,9 @@ export class OpenAICompatibleProvider implements LLMProvider {
       messages,
       temperature: 0,
       [this.cfg.maxTokensParam ?? "max_tokens"]: args.maxTokens,
+      ...(this.cfg.supportsReasoningEffort && args.reasoningEffort
+        ? { reasoning: { effort: args.reasoningEffort } }
+        : {}),
     };
     if (mode === "json_schema") {
       body.response_format = {

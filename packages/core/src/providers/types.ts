@@ -24,6 +24,11 @@ export type GenerateArgs<T> = {
   schema: z.ZodType<T>;
   /** Cap on generated tokens for this call. */
   maxTokens: number;
+  /**
+   * Cap on hidden reasoning for reasoning models, where the endpoint supports it. Long structured
+   * extraction on a reasoning model otherwise takes minutes (gpt-5-nano: 363 s against 14 s at "low").
+   */
+  reasoningEffort?: "minimal" | "low" | "medium" | "high";
   /** Name sent with json_schema response formats (letters, digits, _ and -). */
   schemaName?: string;
 };
