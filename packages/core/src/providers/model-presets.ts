@@ -25,8 +25,10 @@ export const PROVIDER_PRESETS: Record<"openrouter" | "gemini", ProviderPreset> =
     connection: OPENAI_COMPATIBLE_PRESETS.openrouter,
     models: {
       extract: "openai/gpt-5-nano",
-      verify: "deepseek/deepseek-v4-pro",
-      judge: "deepseek/deepseek-v4-pro",
+      // Chosen 2026-12-03 from the golden evals (docs/models.md): same safety as deepseek-v4-pro,
+      // about 3x faster (median 25 s against 82 s, worst case 101 s against 413 s), about 6x cheaper.
+      verify: "anthropic/claude-haiku-5.5",
+      judge: "anthropic/claude-haiku-5.5",
     },
     signupUrl: "https://openrouter.ai/keys",
   },

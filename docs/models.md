@@ -28,7 +28,30 @@ Measured 2026-12-03 with `pnpm eval` on the 31-case golden set (`evals/golden/`)
 - **Strong Gemini models.** Not usable on the free key (503 or 429 on 2026-12-02), so the comparison is flash-lite against deepseek-v4-pro, not like for like.
 - **Cost on Gemini with billing.**
 
+## Faster verify models on OpenRouter (second round, same day)
+
+The first comparison showed deepseek-v4-pro needing about a minute per check, with timeouts. Three faster models were tried as verify and judge (extract stayed `openai/gpt-5-nano`) on the same golden set, which had grown to 34 cases. The pro baseline was rerun on the same code so the numbers compare.
+
+| Verify/judge model                              | Passed | Ideal | Confidently wrong | Median per case | Worst case | Cost for 34 cases |
+| ----------------------------------------------- | ------ | ----- | ----------------- | --------------- | ---------- | ----------------- |
+| `deepseek/deepseek-v4-pro` (old preset)         | 32     | 26    | 0 of 21           | 82 s            | 413 s      | $0.478            |
+| `anthropic/claude-haiku-5.5`                    | 34     | 24    | 0 of 18           | 26 s            | 101 s      | $0.078            |
+| `deepseek/deepseek-v4-flash`                    | 33     | 26    | 0 of 21           | 25 s            | 57 s       | $0.045            |
+| `google/gemini-3.5-flash-lite` (via OpenRouter) | 33     | 28    | **1 of 23**       | 18 s            | 45 s       | $0.113            |
+
+The gemini wrong verdict was a real bug, not a weak model: a passage about 2021 was read as contradicting a claim about 2023, because the evidence prompt told the model that "a different year" means `contradicts`. That was fixed (prompt plus a code guard that rejects passages naming only other years). The two front-runners were then rerun on the fixed code:
+
+| After the fix                | Passed | Ideal | Confidently wrong | Median | Worst | Cost   |
+| ---------------------------- | ------ | ----- | ----------------- | ------ | ----- | ------ |
+| `anthropic/claude-haiku-5.5` | 34     | 26    | 0 of 20           | 23 s   | 69 s  | $0.083 |
+| `deepseek/deepseek-v4-flash` | 34     | 23    | 0 of 17           | 32 s   | 144 s | $0.055 |
+
+Ideal counts move by about three between runs of the same model (haiku 24 then 26, flash 26 then 23), so differences of that size are noise. The reliable differences are speed, cost and the absence of wrong decisive verdicts.
+
 ## Decision
 
-- Keep the current defaults (OpenRouter: gpt-5-nano + deepseek-v4-pro; Gemini: flash-lite for all roles). The evals do not show a safety reason to change either.
-- The speed gap (about 50 s against about 4 s per check) is large enough that a faster verify model on OpenRouter is worth testing next. Try it with `pnpm eval --models verify=<id>,judge=<id>`, within the remaining budget, before changing the preset.
+- **OpenRouter verify and judge: `anthropic/claude-haiku-5.5`** (your choice, 2026-12-03). Over two runs it gave 0 confidently wrong verdicts out of 38, a worst case of 101 s against 413 s for pro, and costs about a sixth. `deepseek-v4-pro` stays available by passing `--models verify=deepseek/deepseek-v4-pro,judge=deepseek/deepseek-v4-pro` or by setting it in the settings page later. Extract stays `openai/gpt-5-nano`.
+- **Gemini preset:** unchanged (flash-lite for all roles, free tier).
+- **Known small issue, not model related:** the extract model detected the language of the greeting "Hallo, schön dass ihr da seid!" as English in most runs (the `de-smalltalk` case). It has no effect on verdicts; it is worth a look at the segment prompt.
+- **Still not measured:** neutrality variance (`--repeat 3 --tag neutrality`), and strong Gemini models (not usable on the free key).
+- Spent so far on the $5 eval budget: about $1.6 (OpenRouter), plus the Tavily credits.
