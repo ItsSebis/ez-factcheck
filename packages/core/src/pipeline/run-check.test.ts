@@ -712,6 +712,23 @@ describe("degradation and errors", () => {
       );
     });
   });
+  it("a clear stopword signal overrules a wrong model language call", async () => {
+    // Regression from the evals: the small extract model called a short German greeting English.
+    const greeting = "Hallo, schön dass ihr da seid!";
+    const { deps } = setup({
+      handlers: { segment: () => ({ language: "en", statements: [] }) },
+    });
+    const result = resultOf(await run(deps, greeting));
+    expect(result.language).toBe("de");
+  });
+  it('"other" from the model is overruled when the text is clearly German or English', async () => {
+    const { deps } = setup({
+      handlers: { segment: () => ({ language: "other", statements: [] }) },
+    });
+    const result = resultOf(await run(deps, "Hello, nice to see you all!"));
+    expect(result.language).toBe("en");
+    expect(result.limitations.join(" ")).not.toMatch(/language|Sprache/i);
+  });
   it("replaces a garbage model query (no real words) with the claim text", async () => {
     const garbage = claimStatement(CLAIM_Q, ":[");
     const claimText = garbage.claim ?? "";
@@ -763,14 +780,15 @@ describe("degradation and errors", () => {
     expect(result.limitations.join(" ")).toMatch(/nicht eindeutig zugeordnet/);
     expect(result.limitations.join(" ")).toMatch(/Maximum/);
   });
-  it("answers in English for English text, and flags unsupported languages", async () => {
+  it("answers in English for text in another language, and flags it as unsupported", async () => {
+    const spanish = "La tasa de desempleo fue del 5,7 por ciento en 2023.";
     const en = setup({
       handlers: {
-        segment: () => ({ language: "other", statements: [claimStatement()] }),
+        segment: () => ({ language: "other", statements: [claimStatement(spanish)] }),
         opinions: () => ({ opinions: [] }),
       },
     });
-    const result = resultOf(await run(en.deps));
+    const result = resultOf(await run(en.deps, spanish));
     expect(result.language).toBe("en");
     expect(result.limitations.join(" ")).toMatch(/neither German nor English/);
   });

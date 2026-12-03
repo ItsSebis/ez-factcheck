@@ -1,6 +1,7 @@
 import { PROMPTS } from "../prompts/generated.js";
 import type { LLMProvider, Usage } from "../providers/types.js";
 import type { Language } from "../schema.js";
+import { detectLanguage } from "../language.js";
 import { locateQuote, type Span } from "./locate.js";
 import { segmentSchema } from "./schemas.js";
 import { tag, untrustedBlock } from "./untrusted.js";
@@ -119,9 +120,14 @@ export async function segmentText(args: {
     }
   }
 
+  // The model's language call is wrong now and then on very short texts, so a clear stopword
+  // signal overrules it. When the model says "other" and the text is clearly de or en, it is
+  // that language after all.
+  const detected = detectLanguage(args.text);
+  const language: Language = detected ?? (data.language === "de" ? "de" : "en");
   return {
-    language: data.language === "de" ? "de" : "en",
-    languageUnsupported: data.language === "other",
+    language,
+    languageUnsupported: data.language === "other" && detected === undefined,
     claims,
     opinions,
     droppedUnlocated,

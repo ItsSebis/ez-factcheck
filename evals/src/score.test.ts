@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Claim, Result, Verdict } from "@ez-factcheck/core";
+import { detectLanguage, type Claim, type Result, type Verdict } from "@ez-factcheck/core";
 import { loadCases, type EvalCase } from "./cases.js";
 import { scoreCase, stdev, summarize } from "./score.js";
 
@@ -151,5 +151,15 @@ describe("golden set", () => {
         if (e.verdict.includes("false") && !e.verdict.includes("true"))
           expect(ok.has("true")).toBe(false);
       }
+  });
+  it("the language cross-check never contradicts a case's labelled language", () => {
+    for (const c of cases) {
+      const detected = detectLanguage(c.text);
+      if (detected) expect(detected, c.id).toBe(c.language);
+    }
+  });
+  it("the language cross-check decides the short greeting that the model gets wrong", () => {
+    const greeting = cases.find((c) => c.id === "de-smalltalk");
+    expect(detectLanguage(greeting?.text ?? "")).toBe("de");
   });
 });

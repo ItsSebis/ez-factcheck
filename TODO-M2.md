@@ -69,4 +69,5 @@ I can start on items 1, 4, 6 and 8 (the pure, key-free parts) right away.
 - Done 2026-12-03: full evals on both endpoints (OpenRouter 31/31 passed, 25 ideal; Gemini 30/31 passed, 24 ideal; 0 confidently wrong on both), write-up in `docs/models.md`.
 - Done 2026-12-03: sources.yaml and golden facts fetch-verified (CHANGES-VERIFICATION.md), refPeriod added, three eval-found bugs fixed (partial coverage, spliced quotes, other-year passages), OpenRouter verify/judge switched to claude-haiku-5.5 (see docs/models.md).
 - Done 2026-12-03: neutrality variance measured (about 2 points), unnamed-referent and other-year bugs fixed.
-- Open: M2 merge, de-smalltalk language detection, strong Gemini models if billing is enabled. The golden expectations (esp. the "true" facts) still need your review.
+- Done 2026-12-03: de-smalltalk language detection (stopword cross-check, `language.ts`).
+- Open: M2 merge, strong Gemini models if billing is enabled. The golden expectations (esp. the "true" facts) still need your review.

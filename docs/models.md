@@ -52,7 +52,7 @@ Ideal counts move by about three between runs of the same model (haiku 24 then 2
 
 - **OpenRouter verify and judge: `anthropic/claude-haiku-5.5`** (your choice, 2026-12-03). Over two runs it gave 0 confidently wrong verdicts out of 38, a worst case of 101 s against 413 s for pro, and costs about a sixth. `deepseek-v4-pro` stays available by passing `--models verify=deepseek/deepseek-v4-pro,judge=deepseek/deepseek-v4-pro` or by setting it in the settings page later. Extract stays `openai/gpt-5-nano`.
 - **Gemini preset:** unchanged (flash-lite for all roles, free tier).
-- **Known small issue, not model related:** the extract model detected the language of the greeting "Hallo, schön dass ihr da seid!" as English in most runs (the `de-smalltalk` case). It has no effect on verdicts; it is worth a look at the segment prompt.
+- **Language call on very short texts:** gpt-5-nano called the greeting "Hallo, schön dass ihr da seid!" English about 10% of the time. A deterministic stopword cross-check (`packages/core/src/language.ts`) now overrules the model when it is clearly one-sided.
 - **Still not measured:** strong Gemini models (not usable on the free key).
 - Spent so far on the $5 eval budget: about $1.8 (OpenRouter), plus the Tavily credits.
 
