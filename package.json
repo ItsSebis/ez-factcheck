@@ -18,7 +18,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "eval": "pnpm --filter @ez-factcheck/evals eval",
-    "prompts:build": "node scripts/build-prompts.mjs"
+    "prompts:build": "node scripts/build-prompts.mjs",
+    "abuse": "pnpm --filter @ez-factcheck/api abuse"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

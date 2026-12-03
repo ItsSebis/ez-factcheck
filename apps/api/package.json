@@ -7,7 +7,8 @@
     "dev": "tsx watch src/node.ts",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "abuse": "tsx scripts/abuse-test.ts"
   },
   "dependencies": {
     "@ez-factcheck/core": "workspace:*",
