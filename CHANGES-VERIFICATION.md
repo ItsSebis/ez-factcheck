@@ -95,6 +95,10 @@ Fix (code):
 - Tests: five new unit tests in `verbatim.test.ts` (including the two-table shape and the chunk-separator case) and one pipeline regression test in `run-check.test.ts`. 218 core tests pass.
 - The default behaviour of `verifyPassage` without the option is unchanged, so existing callers are unaffected.
 
+### Result after both fixes
+
+Four live runs of this case on OpenRouter: all four ended `unverifiable`, none produced a wrong decisive verdict (0 `misleading`, 0 `false`). Two of the four ended with a 180 s timeout ("technical problem"), one was downgraded by the judge (the passage lists numbers without years), and one found no usable source (sources judged `irrelevant` or `not_verbatim`). So the wrong verdicts did not recur, but the case also never reached the ideal `true`. Four runs is a small sample: it shows the fix removed the failure mode seen so far, not that the case is solved. The multi-year claim needs one source that covers all three years, which retrieval rarely returns, and the slow evidence step makes it worse.
+
 ### Other things this investigation showed
 
 - The eval runner now records each claim's explanation and cited sources (passage, publisher, tier, stance, URL), so this kind of question can be answered from the results file. Before, only the verdict was saved, which is why the first `misleading` could not be inspected afterwards.
