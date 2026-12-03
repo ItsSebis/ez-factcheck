@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import sourcesYaml from "../../../../config/sources.yaml?raw";
+import { MemoryClaimCache } from "../cache.js";
 import { RunBudget } from "../providers/budget.js";
 import { ProviderError, type SearchHit } from "../providers/types.js";
 import { PROVIDER_PRESETS } from "../providers/model-presets.js";
@@ -829,5 +830,70 @@ describe("degradation and errors", () => {
     const result = resultOf(await run(deps, crlf));
     expect(result.text).toBe(`${CLAIM_Q}\n${OPINION_Q}`);
     expect(result.text.slice(...result.claims[0]!.span)).toBe(CLAIM_Q);
+  });
+});
+
+describe("claim cache", () => {
+  const withCache = (over: Parameters<typeof setup>[0] = {}) => {
+    const cache = new MemoryClaimCache({ ttlMs: 60_000, maxEntries: 50 });
+    const s = setup(over);
+    return { ...s, cache, deps: { ...s.deps, cache } };
+  };
+
+  it("a true verdict is stored once and reused without any search or model call", async () => {
+    const { deps, llm, search, cache } = withCache();
+    const first = resultOf(await run(deps));
+    expect(first.claims[0]!.verdict).toBe("true");
+    expect(cache.size).toBe(1);
+    const callsAfterFirst = llm.calls.length;
+    const searchesAfterFirst = search!.queries.length;
+    const second = resultOf(await run(deps));
+    expect(second.claims[0]).toMatchObject({
+      verdict: "true",
+      confidence: first.claims[0]!.confidence,
+      explanation: first.claims[0]!.explanation,
+      sources: first.claims[0]!.sources,
+    });
+    // only the segment, opinion and neutrality steps ran again: no search, no evidence, no judge
+    expect(search!.queries.length).toBe(searchesAfterFirst);
+    const later = llm.calls.slice(callsAfterFirst).map((c) => c.schemaName);
+    expect(later).not.toContain("evidence");
+    expect(later).not.toContain("judge");
+  });
+
+  it("the cached value holds no claim text or user text", async () => {
+    const { deps, cache } = withCache();
+    await run(deps);
+    const stored = JSON.stringify([
+      ...(cache as unknown as { map: Map<string, unknown> }).map.entries(),
+    ]);
+    expect(stored).not.toContain("Katastrophe");
+    expect(stored).not.toContain(CLAIM_Q);
+    expect(stored).not.toContain("Arbeitslosenquote in Deutschland lag 2023");
+  });
+
+  it("unverifiable and error outcomes are not cached", async () => {
+    const { deps, cache } = withCache({ search: { [QUERY]: [] } });
+    const r = resultOf(await run(deps));
+    expect(r.claims[0]!.verdict).toBe("unverifiable");
+    expect(cache.size).toBe(0);
+  });
+
+  it("a judge rejection is not cached", async () => {
+    const { deps, cache } = withCache({
+      handlers: { judge: () => ({ supports_verdict: false, reason: "nein" }) },
+    });
+    const r = resultOf(await run(deps));
+    expect(r.claims[0]!.verdict).toBe("unverifiable");
+    expect(cache.size).toBe(0);
+  });
+
+  it("without a search key the cache is not consulted (no free ride on someone else's search)", async () => {
+    const { deps, cache } = withCache();
+    await run(deps);
+    const noSearch = { ...deps, search: undefined };
+    const r = resultOf(await run(noSearch));
+    expect(r.claims[0]!.verdict).toBe("unverifiable");
+    expect(cache.size).toBe(1);
   });
 });

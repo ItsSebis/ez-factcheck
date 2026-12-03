@@ -19,6 +19,7 @@ import {
 } from "../schema.js";
 import { searchForClaim, type ListedHit, type UnlistedHit } from "../search.js";
 import { factfulnessGrade, neutralityGrade, opinionShareGrade } from "../scoring.js";
+import { claimCacheKey, type ClaimCache } from "../cache.js";
 import type { SourcePolicy } from "../sources.js";
 import { analyzeOpinions, judgeNeutrality, reformulateQuery } from "./analysis.js";
 import { gatherEvidence, type RejectedEvidence, type VerifiedEvidence } from "./evidence.js";
@@ -42,6 +43,8 @@ export type CheckDeps = {
   models: ModelsByRole;
   budget: RunBudget;
   now?: () => Date;
+  /** Optional verdict cache (see cache.ts). */
+  cache?: ClaimCache;
 };
 
 export type CheckConfig = {
@@ -213,6 +216,29 @@ async function checkClaim(
     return make("no_search", "unverifiable", "low", "unverifiable_no_search_key");
 
   try {
+    const cacheKey = deps.cache
+      ? await claimCacheKey({
+          text: draft.text,
+          language: lang,
+          refPeriod: refLabel,
+          policyVersion: deps.policy.version,
+          models: deps.models,
+        })
+      : undefined;
+    const cached = cacheKey ? await deps.cache?.get(cacheKey) : undefined;
+    if (cached) {
+      return {
+        kind: "ok",
+        unlisted,
+        claim: {
+          ...base,
+          verdict: cached.verdict,
+          confidence: cached.confidence,
+          explanation: cached.explanation,
+          sources: cached.sources,
+        },
+      };
+    }
     const query = draft.searchQuery;
     const found = await searchForClaim({
       provider: deps.search,
@@ -330,7 +356,7 @@ async function checkClaim(
       stance: u.stance,
       passage: u.passage,
     }));
-    return make(
+    const outcome = make(
       "ok",
       decision.verdict,
       decision.confidence,
@@ -342,6 +368,14 @@ async function checkClaim(
       },
       sources,
     );
+    if (cacheKey && (decision.verdict === "true" || decision.verdict === "false"))
+      await deps.cache?.set(cacheKey, {
+        verdict: decision.verdict,
+        confidence: decision.confidence,
+        explanation: outcome.claim.explanation,
+        sources,
+      });
+    return outcome;
   } catch (e) {
     if (isFatal(e)) throw e;
     if (e instanceof BudgetExceededError) {

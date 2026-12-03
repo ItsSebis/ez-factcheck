@@ -16,7 +16,13 @@ export { explainClaim, summarize, limitations } from "./pipeline/explain.js";
 export { detectLanguage, type DetectedLanguage } from "./language.js";
 export { locateQuote } from "./pipeline/locate.js";
 export { escapeUntrusted, untrustedBlock } from "./pipeline/untrusted.js";
-export { isBlockedIp, validateUrl, MAX_URL_LENGTH, type UrlCheck } from "./ingest/ssrf.js";
+export {
+  isBlockedIp,
+  parseIPv6,
+  validateUrl,
+  MAX_URL_LENGTH,
+  type UrlCheck,
+} from "./ingest/ssrf.js";
 export {
   safeFetch,
   SafeFetchError,
@@ -35,3 +41,4 @@ export {
 export { ingestUrl, type UrlProblem } from "./ingest/url.js";
 export { runCheckRequest, type CheckRequest, type RequestDeps } from "./ingest/request.js";
 export { segmentText, type SegmentResult } from "./pipeline/segment.js";
+export * from "./cache.js";
