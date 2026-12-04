@@ -23,9 +23,12 @@
   },
   // Share links. Create it once: wrangler kv namespace create SHARE_KV, then paste the id here.
   "kv_namespaces": [{ "binding": "SHARE_KV", "id": "927b5268ced347fa925679c951160a06" }],
-  // Public domain: facts.sebis.net (zone sebis.net already on this Cloudflare account).
-  // Cloudflare creates/manages the DNS record and cert for this automatically on deploy.
-  "routes": [{ "pattern": "facts.sebis.net", "custom_domain": true }],
+  // Public domain facts.sebis.net now goes through a Cloudflare Tunnel to the home server
+  // (docs/deploy-homeserver-tunnel.md). The route is commented out on purpose: with it, the next tag
+  // deploy would re-attach the domain to this Worker and take it from the tunnel. The Worker stays
+  // as a fallback on workers.dev. To move the domain back: restore the line, see section 5 of that doc.
+  "workers_dev": true,
+  // "routes": [{ "pattern": "facts.sebis.net", "custom_domain": true }],
   "vars": {
     "HOSTED_MODE": "false",
     // Outgoing requests one check may make (Workers limit them per invocation): 50 on the Free plan,
