@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { testKey, type TestKeyResponse } from "../lib/api";
 import { Disclaimer } from "./Disclaimer";
+import { TransferPanel } from "./TransferPanel";
 import {
   DEFAULT_SETTINGS,
   PROVIDER_NAMES,
@@ -88,14 +89,16 @@ export function SettingsForm({
         </select>
       </div>
 
-      <div className="mt-4">
+      <form className="mt-4" onSubmit={(e) => e.preventDefault()}>
+        <PasswordManagerName value={`EZ-Factcheck ${preset.label}`} />
         <label htmlFor="llm-key" className="font-medium">
           {t("settings.llmKey")}
         </label>
         <input
           id="llm-key"
+          name="llm-api-key"
           type="password"
-          autoComplete="off"
+          autoComplete="current-password"
           spellCheck={false}
           value={settings.llmKey}
           onChange={(e) => set({ llmKey: e.target.value })}
@@ -112,16 +115,18 @@ export function SettingsForm({
             {t("settings.getKey", { provider: preset.label })}
           </a>
         </p>
-      </div>
+      </form>
 
-      <div className="mt-4">
+      <form className="mt-4" onSubmit={(e) => e.preventDefault()}>
+        <PasswordManagerName value="EZ-Factcheck Tavily" />
         <label htmlFor="search-key" className="font-medium">
           {t("settings.searchKey")}
         </label>
         <input
           id="search-key"
+          name="search-api-key"
           type="password"
-          autoComplete="off"
+          autoComplete="current-password"
           spellCheck={false}
           value={settings.searchKey}
           onChange={(e) => set({ searchKey: e.target.value })}
@@ -138,7 +143,18 @@ export function SettingsForm({
             {t("settings.getKey", { provider: "Tavily" })}
           </a>
         </p>
-      </div>
+      </form>
+      <p className="mt-3 rounded-lg bg-neutral-100 p-2 text-sm dark:bg-neutral-800">
+        {t("settings.scopedKey")}{" "}
+        <a
+          className="text-blue-800 underline dark:text-blue-300"
+          href="https://github.com/ItsSebis/ez-factcheck/blob/main/docs/api-keys.md"
+          target="_blank"
+          rel="noreferrer noopener"
+        >
+          {t("settings.scopedKeyLink")}
+        </a>
+      </p>
 
       <fieldset className="mt-6">
         <legend className="font-medium">{t("settings.models")}</legend>
@@ -205,7 +221,29 @@ export function SettingsForm({
         )}
         {test.status === "result" && <TestResult value={test.value} />}
       </div>
+
+      <TransferPanel settings={settings} onChange={onChange} />
     </section>
+  );
+}
+
+/**
+ * Password managers file a saved secret under a user name. The key fields have none, so each form
+ * carries a fixed, read-only one (the service name): the manager can then offer to save the key
+ * and to fill it on another device. Not meant for people: out of the tab order and hidden visually.
+ */
+function PasswordManagerName({ value }: { value: string }) {
+  return (
+    <input
+      type="text"
+      name="username"
+      autoComplete="username"
+      value={value}
+      readOnly
+      tabIndex={-1}
+      aria-hidden="true"
+      className="sr-only"
+    />
   );
 }
 

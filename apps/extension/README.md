@@ -1,6 +1,6 @@
 # EZ-Factcheck browser extension (Chrome, Manifest V3)
 
-A thin client of the same backend as the website: a side panel with the shared result view, a right-click entry **EZ-Check this** for selected text, **Check this page** (the page's main text), and **Check a screenshot of the tab**. Your API keys stay in the extension's local storage (`chrome.storage.local`, never `sync`).
+A thin client of the same backend as the website: a side panel with the shared result view, a right-click entry **EZ-Check this** for selected text, **Check this page** (the page's main text), and **Check a screenshot of the tab**. Your API keys stay in the extension's local storage (`chrome.storage.local`, never `sync`). To use the same keys on another device, Settings can make a passphrase-encrypted code (see [docs/api-keys.md](../../docs/api-keys.md)); password-manager filling mostly does not work inside a side panel.
 
 ## Install it (unpacked)
 

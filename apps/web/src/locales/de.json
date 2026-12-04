@@ -165,7 +165,7 @@
   "legal.p6.h": "6. Protokolle und Hosting",
   "legal.p6.t": "Die Anwendung protokolliert nur Zeit, Art der Anfrage, Status, Dauer und Zähler (zum Beispiel die Zahl der Behauptungen), nie den Text, Schlüssel oder Ihre Adresse. Hosting: {{hosting}}. Ein Hosting- oder Proxy-Dienst kann technisch bedingt Zugriffsdaten wie Ihre IP-Adresse aufzeichnen; siehe dessen eigene Bedingungen. Rechtsgrundlage: unser berechtigtes Interesse am sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO).",
   "legal.p7.h": "7. Speicherung in Ihrem Browser",
-  "legal.p7.t": "Ihre Schlüssel und Einstellungen werden in Ihrem Browser gehalten: nur in diesem Tab, es sei denn, Sie wählen, sie auf diesem Gerät zu merken. Es gibt keine Cookies zum Tracking, keine Analyse und keine Werbung. Sie können die Schlüssel jederzeit in den Einstellungen entfernen.",
+  "legal.p7.t": "Ihre Schlüssel und Einstellungen werden in Ihrem Browser gehalten: nur in diesem Tab, es sei denn, Sie wählen, sie auf diesem Gerät zu merken. Es gibt keine Cookies zum Tracking, keine Analyse und keine Werbung. Sie können die Schlüssel jederzeit in den Einstellungen entfernen. Einstellungen lassen sich mit einem verschlüsselten Code auf ein anderes Gerät übertragen, der in deinem Browser erzeugt und nie an diesen Server geschickt wird.",
   "legal.p8.h": "8. Ihre Rechte",
   "legal.p8.t": "Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO) sowie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde. Schreiben Sie an: {{email}}.",
   "footer.label": "Fußbereich",

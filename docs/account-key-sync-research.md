@@ -1,6 +1,6 @@
 # Research: server-side accounts or key sync for BYOK keys
 
-Status: research only, nothing implemented. Not legal advice. Date: 2026-12-04.
+Status: research. Update 2026-12-04: options A, B and C (docs on capped keys, password-manager friendly fields, encrypted settings code) were then implemented; nothing else. See docs/api-keys.md. Not legal advice. Date: 2026-12-04.
 
 ## Summary and recommendation
 

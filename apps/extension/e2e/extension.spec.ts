@@ -56,7 +56,7 @@ async function openConfiguredPanel(): Promise<Page> {
   return page;
 }
 async function configure(panel: Page) {
-  await panel.getByRole("button", { name: "Settings" }).click();
+  await panel.getByRole("button", { name: "Settings", exact: true }).click();
   await panel.getByLabel("EZ-Factcheck server address").fill(BASE);
   await panel.getByRole("button", { name: "Save and allow" }).click();
   await expect(panel.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
@@ -86,14 +86,14 @@ test("first start asks for setup; settings and keys persist on this device, neve
   // Before any result the panel already says what the results are and are not.
   await expect(panel.getByRole("note").filter({ hasText: "without warranty" })).toBeVisible();
   // There is no "this tab only" choice: the extension always keeps keys on the device.
-  await panel.getByRole("button", { name: "Settings" }).click();
+  await panel.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(panel.getByLabel(/Remember my keys/)).toHaveCount(0);
 
   // Close and reopen: everything is still there.
   await panel.close();
   const again = await openPanel();
   await expect(again.getByRole("button", { name: "Check this page" })).toBeVisible();
-  await again.getByRole("button", { name: "Settings" }).click();
+  await again.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(again.getByRole("note").filter({ hasText: "without warranty" })).toBeVisible();
   await expect(again.getByLabel("Provider API key")).toHaveValue(LLM_KEY);
   await expect(again.getByLabel("EZ-Factcheck server address")).toHaveValue(BASE);
@@ -107,6 +107,34 @@ test("first start asks for setup; settings and keys persist on this device, neve
   expect(stored.sync).toBe("{}");
   expect(stored.session).not.toContain("ext0123456789abcdef");
   await again.close();
+});
+
+test("settings code: export in the panel, import into a fresh panel", async () => {
+  const panel = await openConfiguredPanel();
+  await panel.getByRole("button", { name: "Settings", exact: true }).click();
+  await panel.getByRole("button", { name: "Generate" }).click();
+  const passphrase = await panel.getByLabel(/^Passphrase \(at least/).inputValue();
+  await panel.getByRole("button", { name: "Create code" }).click();
+  const code = await panel.getByLabel("Your code").inputValue();
+  expect(code.startsWith("ezfc1.")).toBe(true);
+  expect(code).not.toContain("ext0123456789abcdef");
+  await panel.evaluate(() =>
+    chrome.storage.local.set({ "ezfc.keys": JSON.stringify({ llmKey: "", searchKey: "" }) }),
+  );
+  await panel.reload();
+  await panel.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(panel.getByLabel("Provider API key")).toHaveValue("");
+  await panel.getByLabel("Paste the code").fill(code);
+  await panel.getByLabel("Passphrase", { exact: true }).fill(passphrase);
+  await panel.getByRole("button", { name: "Import settings" }).click();
+  await expect(panel.getByRole("status").filter({ hasText: "Imported." })).toBeVisible();
+  await expect(panel.getByLabel("Provider API key")).toHaveValue(LLM_KEY);
+  // And it was saved to the extension's own storage.
+  const stored = await panel.evaluate(async () =>
+    JSON.stringify(await chrome.storage.local.get("ezfc.keys")),
+  );
+  expect(stored).toContain("ext0123456789abcdef");
+  await panel.close();
 });
 
 test("checks a whole article page: only the article's text goes in, not the navigation or ads", async () => {

@@ -165,7 +165,7 @@
   "legal.p6.h": "6. Logs and hosting",
   "legal.p6.t": "The application logs only the time, the kind of request, the status, the duration and counts (for example the number of claims), never the text, keys or your address. Hosting: {{hosting}}. A hosting or proxy service may technically record access data such as your IP address; see its own terms. Legal basis: our legitimate interest in running the service securely (Art. 6 (1) f GDPR).",
   "legal.p7.h": "7. Storage in your browser",
-  "legal.p7.t": "Your keys and settings are kept in your browser: in this tab only, unless you choose to remember them on this device. There are no cookies for tracking, no analytics and no advertising. You can remove the keys in the settings at any time.",
+  "legal.p7.t": "Your keys and settings are kept in your browser: in this tab only, unless you choose to remember them on this device. There are no cookies for tracking, no analytics and no advertising. You can remove the keys in the settings at any time. Settings can be moved to another device with an encrypted code that is made in your browser and never sent to this server.",
   "legal.p8.h": "8. Your rights",
   "legal.p8.t": "You have the right of access, rectification, erasure, restriction of processing, data portability and objection (Art. 15 to 21 GDPR), and the right to complain to a data protection supervisory authority. Write to: {{email}}.",
   "footer.label": "Footer",

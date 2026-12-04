@@ -281,3 +281,61 @@ test("legal page: shows the operator's details, mail link only for a plain addre
   // The odd privacy address is text, not a link.
   await expect(page.locator('a[href^="mailto:x@"]')).toHaveCount(0);
 });
+
+test("settings move to a fresh browser through an encrypted code; wrong passphrase fails; nothing leaves the page", async ({
+  page,
+  browser,
+}) => {
+  const sent: string[] = [];
+  page.on("request", (r) => sent.push(`${r.url()} ${r.postData() ?? ""}`));
+  await page.goto("/#/settings");
+  await page.getByLabel("Provider API key").fill("sk-or-v1-move0123456789abcdef0123456789");
+  await page.getByLabel(/Search API key/).fill("tvly-move0123456789abcdefghijklmn");
+
+  // Too short is refused; the generator makes a usable one.
+  await page.getByLabel(/^Passphrase \(at least/).fill("short");
+  await page.getByRole("button", { name: "Create code" }).click();
+  await expect(page.getByRole("alert")).toContainText("at least 12");
+  await page.getByRole("button", { name: "Generate" }).click();
+  const passphrase = await page.getByLabel(/^Passphrase \(at least/).inputValue();
+  expect(passphrase).toMatch(/^([A-Z0-9]{5}-){4}[A-Z0-9]{5}$/);
+  await page.getByRole("button", { name: "Create code" }).click();
+  const code = await page.getByLabel("Your code").inputValue();
+  expect(code.startsWith("ezfc1.")).toBe(true);
+  expect(code).not.toContain("move0123456789");
+
+  // The same code can be saved as a file.
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Save as file" }).click(),
+  ]);
+  expect(file.suggestedFilename()).toBe("ez-factcheck-settings.txt");
+  const saved = await file.path();
+  expect((await readFile(saved, "utf8")).trim()).toBe(code);
+
+  // axe on the settings page with the code showing.
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "best-practice"])
+    .analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+
+  // A different browser profile: nothing there yet.
+  const other = await (await browser.newContext()).newPage();
+  await other.goto("/#/settings");
+  await expect(other.getByLabel("Provider API key")).toHaveValue("");
+  await other.getByLabel("Paste the code").fill(code);
+  await other.getByLabel("Passphrase", { exact: true }).fill("not the right one at all");
+  await other.getByRole("button", { name: "Import settings" }).click();
+  await expect(other.getByRole("alert")).toContainText("wrong, or the code is damaged");
+  await expect(other.getByLabel("Provider API key")).toHaveValue("");
+  await other.getByLabel("Passphrase", { exact: true }).fill(passphrase);
+  await other.getByRole("button", { name: "Import settings" }).click();
+  await expect(other.getByRole("status").filter({ hasText: "Imported." })).toBeVisible();
+  await expect(other.getByLabel("Provider API key")).toHaveValue(
+    "sk-or-v1-move0123456789abcdef0123456789",
+  );
+  await expect(other.getByLabel(/Search API key/)).toHaveValue("tvly-move0123456789abcdefghijklmn");
+  // The keys came with the code, not through the server: no request carried the code or a key.
+  expect(sent.filter((r) => /ezfc1\.|move0123456789/.test(r))).toEqual([]);
+  await other.context().close();
+});
