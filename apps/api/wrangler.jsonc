@@ -1,5 +1,6 @@
 // Cloudflare Workers deploy (PLAN.md M6b). Run from apps/api:
 //   pnpm --filter @ez-factcheck/web build && pnpm --filter @ez-factcheck/api exec wrangler deploy
+// CI: .github/workflows/deploy-cloudflare.yml deploys on v*.*.* tags (needs the secrets described in the doc).
 // See docs/deploy-cloudflare.md. Needs the Workers Paid plan for realistic use (a check runs for
 // tens of seconds and calls providers many times; the free plan's limits are too small).
 {

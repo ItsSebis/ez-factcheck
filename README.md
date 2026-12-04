@@ -52,7 +52,7 @@ docker compose up -d --build     # then open http://localhost:8788
 ```
 
 - **Docker** (home server, Proxmox, ZimaBoard): [docs/deploy-proxmox.md](docs/deploy-proxmox.md), [docs/deploy-zimaboard.md](docs/deploy-zimaboard.md). Images for amd64 and arm64 are published to GHCR when a `v*.*.*` tag is pushed. HTTPS is required for a public instance because keys travel in request headers.
-- **Cloudflare Workers**: [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md) (runs locally in `workerd`; not yet tested on a real deploy; no link input there).
+- **Cloudflare Workers**: [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md) (runs locally in `workerd`; not yet tested on a real deploy; no link input there). A GitHub Actions workflow deploys it on release tags once the Cloudflare secrets exist..
 - A public site in Germany needs an Impressum and privacy policy: see `config/legal.example.json` and section 6 of the Docker guide.
 
 ## Contributing
