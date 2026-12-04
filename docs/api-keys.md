@@ -6,8 +6,22 @@ EZ-Factcheck is bring-your-own-key. A key is spendable money, so give this tool 
 2. **Set a spending limit at your provider.** What exists (as of 2026-12, from the providers' documentation; check the current pages, these change):
    - **OpenRouter:** a key can have its own credit limit, optionally resetting daily, weekly or monthly. Set it when you create the key. <https://openrouter.ai/docs/guides/overview/auth/provisioning-api-keys>
    - **Google (Gemini):** spend caps apply to the project, not to a single key (billing lags by several minutes). Put the key in a project of its own and cap that project, or use prepaid credit. <https://ai.google.dev/gemini-api/docs/billing>
+   - **Brave Search:** the dashboard shows usage per plan; prepaid credit is the hard stop (a card is needed to subscribe, even for the free monthly credit). We have not confirmed a per-key limit. <https://api-dashboard.search.brave.com/documentation/pricing>
    - **Tavily:** keys can carry a usage limit; see its key-management guide. <https://docs.tavily.com/documentation/best-practices/api-key-management> (We could not confirm the exact options from the documentation; look at what your dashboard offers.)
 3. **A typical check costs a few cents.** A limit of a few dollars is plenty.
+
+## Search provider: Tavily or Brave
+
+Settings has a **Search provider** choice. Tavily is the default; Brave Search is an optional alternative. Keys are not interchangeable: pick the provider whose key you pasted.
+
+|                                                     | Tavily                                                             | Brave Search                                                                                                     |
+| --------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Price (as of 2026-12, from their pages, check them) | pay as you go, about $0.008 per credit; 1,000 free credits a month | prepaid, $5 per 1,000 requests ($0.005 each); $5 free credit a month                                             |
+| Credit card to start                                | **not needed**                                                     | **required**, even for the free credit                                                                           |
+| Page text for the quote check                       | relevance-ranked page content                                      | short description plus up to 5 extra excerpts                                                                    |
+| Restricting results to the source list              | by domain list in the request                                      | by `site:` terms in the query, about the first 25 domains of the list fit (query limit 600 characters, 75 words) |
+
+What that means in practice: with Brave a check is a little cheaper per search but verifies fewer quotes, so more claims may end as "unverifiable". It has not been run against the real service yet (no key); treat it as experimental until it has. Which provider you use is sent to this server with each check, like the keys (header `X-Search-Provider`), and is part of the settings code.
 
 ## Using more than one device
 

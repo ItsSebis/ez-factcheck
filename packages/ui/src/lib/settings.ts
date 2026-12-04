@@ -3,10 +3,15 @@ import { PROVIDER_PRESETS, type ModelsByRole } from "@ez-factcheck/core";
 export type ProviderName = keyof typeof PROVIDER_PRESETS;
 export const PROVIDER_NAMES = Object.keys(PROVIDER_PRESETS) as ProviderName[];
 
+export const SEARCH_PROVIDER_NAMES = ["tavily", "brave"] as const;
+export type SearchProviderName = (typeof SEARCH_PROVIDER_NAMES)[number];
+
 export type Settings = {
   provider: ProviderName;
+  /** Whose key the search key is. Tavily unless chosen otherwise. */
+  searchProvider: SearchProviderName;
   llmKey: string;
-  /** Optional Tavily key. Without it claims end up "unverifiable". */
+  /** Optional search key (Tavily or Brave). Without it claims end up "unverifiable". */
   searchKey: string;
   /** Model per role; empty string means "use the preset default". */
   models: Record<keyof ModelsByRole, string>;
@@ -16,6 +21,7 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   provider: "openrouter",
+  searchProvider: "tavily",
   llmKey: "",
   searchKey: "",
   models: { extract: "", verify: "", judge: "" },
@@ -28,7 +34,7 @@ const KEYS_KEY = "ezfc.keys";
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 export type Stores = { local: Store; session: Store };
 
-type Prefs = Pick<Settings, "provider" | "models" | "remember">;
+type Prefs = Pick<Settings, "provider" | "searchProvider" | "models" | "remember">;
 type Keys = Pick<Settings, "llmKey" | "searchKey">;
 
 function readJson(store: Store, key: string): Record<string, unknown> {
@@ -49,10 +55,14 @@ export function loadSettings({ local, session }: Stores): Settings {
   const prefs = readJson(local, PREFS_KEY);
   const remember = prefs["remember"] === true;
   const provider = PROVIDER_NAMES.find((p) => p === prefs["provider"]) ?? DEFAULT_SETTINGS.provider;
+  const searchProvider =
+    SEARCH_PROVIDER_NAMES.find((p) => p === prefs["searchProvider"]) ??
+    DEFAULT_SETTINGS.searchProvider;
   const m = (prefs["models"] ?? {}) as Record<string, unknown>;
   const keys = readJson(remember ? local : session, KEYS_KEY);
   return {
     provider,
+    searchProvider,
     remember,
     models: { extract: str(m["extract"]), verify: str(m["verify"]), judge: str(m["judge"]) },
     llmKey: str(keys["llmKey"]),
@@ -61,7 +71,12 @@ export function loadSettings({ local, session }: Stores): Settings {
 }
 
 export function saveSettings({ local, session }: Stores, s: Settings): void {
-  const prefs: Prefs = { provider: s.provider, models: s.models, remember: s.remember };
+  const prefs: Prefs = {
+    provider: s.provider,
+    searchProvider: s.searchProvider,
+    models: s.models,
+    remember: s.remember,
+  };
   const keys: Keys = { llmKey: s.llmKey, searchKey: s.searchKey };
   local.setItem(PREFS_KEY, JSON.stringify(prefs));
   // Keys go to exactly one place, and the other place is cleared.

@@ -6,6 +6,7 @@ export function credentialHeaders(s: Settings): Record<string, string> {
   const m = effectiveModels(s);
   return {
     "x-llm-provider": s.provider,
+    "x-search-provider": s.searchProvider,
     "x-llm-key": s.llmKey.trim(),
     ...(s.searchKey.trim() ? { "x-search-key": s.searchKey.trim() } : {}),
     "x-llm-model-extract": m.extract,

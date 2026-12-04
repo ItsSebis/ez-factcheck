@@ -70,7 +70,7 @@
   "settings.llmKey": "API-Schlüssel des Anbieters",
   "settings.llmKeyHelp": "Ein API-Schlüssel, kein Chat-Abo.",
   "settings.getKey": "{{provider}}-Schlüssel holen",
-  "settings.searchKey": "Such-API-Schlüssel (Tavily, optional)",
+  "settings.searchKey": "Such-API-Schlüssel (optional)",
   "settings.searchKeyHelp": "Nötig, um Aussagen mit Quellen abzugleichen.",
   "settings.models": "Modelle",
   "settings.modelsHelp": "Leer lassen, um das vorgeschlagene Modell je Rolle zu nutzen.",
@@ -153,5 +153,8 @@
   "transfer.problem.not_a_code": "Das ist kein Einstellungs-Code. Füge den ganzen Code ein, er beginnt mit „ezfc1.“.",
   "transfer.problem.unsupported": "Dieser Code stammt aus einer Version, die diese App nicht lesen kann.",
   "transfer.problem.wrong_passphrase_or_damaged": "Die Passphrase ist falsch, oder der Code ist beschädigt.",
-  "transfer.problem.generic": "Das hat nicht geklappt."
+  "transfer.problem.generic": "Das hat nicht geklappt.",
+  "settings.searchProvider": "Suchanbieter",
+  "settings.searchTavilyNote": "Tavily: Bezahlung nach Verbrauch, etwa 0,008 $ je Such-Credit, 1.000 kostenlose Credits im Monat, zum Start keine Karte nötig.",
+  "settings.searchBraveNote": "Brave Search: etwa 0,005 $ je Anfrage, verlangt aber bei der Anmeldung eine Kreditkarte, auch für das monatliche Gratis-Guthaben. Es liefert kürzere Auszüge als Tavily und durchsucht je Suche nur die ersten, höchstrangigen Quellen der Quellenliste; mehr Aussagen können daher „nicht prüfbar“ bleiben."
 }

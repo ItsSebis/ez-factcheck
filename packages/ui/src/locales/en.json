@@ -70,7 +70,7 @@
   "settings.llmKey": "Provider API key",
   "settings.llmKeyHelp": "An API key, not a chat subscription.",
   "settings.getKey": "Get a {{provider}} key",
-  "settings.searchKey": "Search API key (Tavily, optional)",
+  "settings.searchKey": "Search API key (optional)",
   "settings.searchKeyHelp": "Needed to check claims against sources.",
   "settings.models": "Models",
   "settings.modelsHelp": "Leave empty to use the suggested model for each role.",
@@ -153,5 +153,8 @@
   "transfer.problem.not_a_code": "This is not a settings code. Paste the whole code, starting with “ezfc1.”.",
   "transfer.problem.unsupported": "This code comes from a version that this app cannot read.",
   "transfer.problem.wrong_passphrase_or_damaged": "The passphrase is wrong, or the code is damaged.",
-  "transfer.problem.generic": "That did not work."
+  "transfer.problem.generic": "That did not work.",
+  "settings.searchProvider": "Search provider",
+  "settings.searchTavilyNote": "Tavily: pay as you go, about $0.008 per search credit, 1,000 free credits a month, no card needed to start.",
+  "settings.searchBraveNote": "Brave Search: about $0.005 per request, but it asks for a credit card when you sign up, even for its monthly free credit. It returns shorter excerpts than Tavily and covers only the first, highest-ranked sources of the source list in each search, so more claims may end as “unverifiable”."
 }

@@ -339,3 +339,32 @@ test("settings move to a fresh browser through an encrypted code; wrong passphra
   expect(sent.filter((r) => /ezfc1\.|move0123456789/.test(r))).toEqual([]);
   await other.context().close();
 });
+
+test("search provider Brave: chosen in settings, announced to the server, and a check works through it", async ({
+  page,
+}) => {
+  const searchProviders: string[] = [];
+  page.on("request", (r) => {
+    const h = r.headers()["x-search-provider"];
+    if (h && r.url().includes("/api/")) searchProviders.push(h);
+  });
+  await page.goto("/#/settings");
+  await page.getByLabel("Provider API key").fill("sk-or-v1-e2e0123456789abcdef0123456789");
+  await expect(page.getByLabel("Search provider")).toHaveValue("tavily");
+  await page.getByLabel("Search provider").selectOption("brave");
+  await expect(page.getByText(/asks for a credit card/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Get a Brave Search key" })).toBeVisible();
+  await page.getByLabel(/Search API key/).fill("BSAe2e0123456789abcdefghijklmnopqr");
+  await page.getByRole("button", { name: "Test key" }).click();
+  await expect(page.getByText(/Brave Search/).last()).toBeVisible();
+  await expect(page.getByText("All good.")).toBeVisible();
+
+  await page.getByRole("link", { name: "Check a text" }).click();
+  await page.getByLabel("Text to check").fill(TEXT);
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "Bestätigt durch destatis.de" }).first(),
+  ).toContainText("Wahr", { timeout: 30_000 });
+  expect(searchProviders.length).toBeGreaterThan(0);
+  expect(new Set(searchProviders)).toEqual(new Set(["brave"]));
+});

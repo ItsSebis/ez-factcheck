@@ -231,3 +231,66 @@ describe("BYOK: keys never leak (M2b acceptance)", () => {
     expect(again.status).toBe(401);
   });
 });
+
+describe("search provider choice (X-Search-Provider)", () => {
+  const BRAVE_KEY = "BSAbrave0123456789abcdefghijklmnop";
+  const search = (calls: Call[]) => calls.filter((c) => !c.url.includes("chat/completions"));
+
+  it("sends the key to Brave, with its own header and endpoint, when brave is chosen", async () => {
+    const net = fakeNet((url) =>
+      url.includes("brave") ? json({ web: { results: [] } }) : completion({ ok: true }),
+    );
+    const app = createApp(parseEnv({}), { policy, fetch: net.fetchFn });
+    const body = (await (
+      await app.request("/api/test-key", {
+        method: "POST",
+        headers: headers({ "x-search-provider": "brave", "x-search-key": BRAVE_KEY }),
+      })
+    ).json()) as { ok: boolean; search: { ok: boolean } };
+    expect(body.ok).toBe(true);
+    expect(body.search.ok).toBe(true);
+    const calls = search(net.calls);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.url).toBe("https://api.search.brave.com/res/v1/web/search");
+    expect(new Headers(calls[0]!.init?.headers).get("x-subscription-token")).toBe(BRAVE_KEY);
+  });
+
+  it("uses Tavily when the header is absent, so older clients keep working", async () => {
+    const net = fakeNet((url) =>
+      url.includes("tavily")
+        ? json({ results: [], usage: { credits: 1 } })
+        : completion({ ok: true }),
+    );
+    const app = createApp(parseEnv({}), { policy, fetch: net.fetchFn });
+    await app.request("/api/test-key", { method: "POST", headers: headers() });
+    expect(search(net.calls)[0]!.url).toContain("api.tavily.com");
+  });
+
+  it("rejects an unknown search provider before any request leaves", async () => {
+    const net = fakeNet(() => completion({ ok: true }));
+    const app = createApp(parseEnv({}), { policy, fetch: net.fetchFn });
+    const res = await app.request("/api/test-key", {
+      method: "POST",
+      headers: headers({ "x-search-provider": "bing" }),
+    });
+    expect(res.status).toBe(400);
+    expect(net.calls).toHaveLength(0);
+  });
+
+  it("a rejected Brave key is reported without the key", async () => {
+    const net = fakeNet((url) =>
+      url.includes("brave")
+        ? json({ error: { code: "SUBSCRIPTION_TOKEN_INVALID", detail: `bad ${BRAVE_KEY}` } }, 422)
+        : completion({ ok: true }),
+    );
+    const app = createApp(parseEnv({}), { policy, fetch: net.fetchFn });
+    const text = await (
+      await app.request("/api/test-key", {
+        method: "POST",
+        headers: headers({ "x-search-provider": "brave", "x-search-key": BRAVE_KEY }),
+      })
+    ).text();
+    expect(text).toContain("invalid_key");
+    expect(text).not.toContain(BRAVE_KEY);
+  });
+});

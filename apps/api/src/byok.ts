@@ -3,8 +3,10 @@ import {
   OpenAICompatibleProvider,
   PROVIDER_PRESETS,
   ProviderError,
+  BraveProvider,
   TavilyProvider,
   type ModelsByRole,
+  type SearchProvider,
 } from "@ez-factcheck/core";
 import { z } from "zod";
 import type { FetchLike } from "./context.js";
@@ -14,15 +16,18 @@ import type { FetchLike } from "./context.js";
  * request and are never stored or logged:
  *   X-LLM-Provider: openrouter | gemini
  *   X-LLM-Key: the user's key
- *   X-Search-Key: optional Tavily key (without it claims end "unverifiable")
+ *   X-Search-Key: optional search key (without it claims end "unverifiable")
+ *   X-Search-Provider: tavily (default) | brave: whose key X-Search-Key is
  *   X-LLM-Model-Extract / -Verify / -Judge: optional model overrides
  */
 const providerSchema = z.enum(["openrouter", "gemini"]);
+const searchProviderSchema = z.enum(["tavily", "brave"]);
 /** Model ids look like "vendor/name:tag"; anything else is rejected before it reaches a URL or log. */
 const modelSchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,99}$/);
 
 export type Credentials = {
   providerName: z.infer<typeof providerSchema>;
+  searchProviderName: z.infer<typeof searchProviderSchema>;
   llmKey: string;
   searchKey: string;
   models: ModelsByRole;
@@ -38,6 +43,17 @@ export function readCredentials(c: Context): CredentialsResult {
   const llmKey = c.req.header("x-llm-key")?.trim() ?? "";
   const searchKey = c.req.header("x-search-key")?.trim() ?? "";
   const provider = providerSchema.safeParse(c.req.header("x-llm-provider")?.trim());
+  // Absent means Tavily, so clients from before Brave keep working.
+  const searchProvider = searchProviderSchema.safeParse(
+    c.req.header("x-search-provider")?.trim() || "tavily",
+  );
+  if (!searchProvider.success)
+    return {
+      ok: false,
+      status: 400,
+      kind: "bad_request",
+      message: "Header X-Search-Provider must be tavily or brave.",
+    };
   if (!provider.success)
     return {
       ok: false,
@@ -66,6 +82,7 @@ export function readCredentials(c: Context): CredentialsResult {
     ok: true,
     value: {
       providerName: provider.data,
+      searchProviderName: searchProvider.data,
       llmKey,
       searchKey,
       models,
@@ -78,7 +95,7 @@ export type BuiltProviders =
   | {
       ok: true;
       llm: OpenAICompatibleProvider;
-      search: TavilyProvider | undefined;
+      search: SearchProvider | undefined;
     }
   | { ok: false; message: string };
 
@@ -94,7 +111,9 @@ export function buildProviders(cred: Credentials, fetchFn: FetchLike | undefined
         ...fetchOpt,
       }),
       search: cred.searchKey
-        ? new TavilyProvider({ apiKey: cred.searchKey, ...fetchOpt })
+        ? cred.searchProviderName === "brave"
+          ? new BraveProvider({ apiKey: cred.searchKey, ...fetchOpt })
+          : new TavilyProvider({ apiKey: cred.searchKey, ...fetchOpt })
         : undefined,
     };
   } catch (e) {

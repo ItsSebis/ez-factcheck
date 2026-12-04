@@ -157,7 +157,7 @@
   "legal.p2.h": "2. What happens when you check something",
   "legal.p2.t": "The text, link or screenshot you enter is sent to this server together with your own API keys. The server passes the text on to the model provider and the search provider that you chose and entered keys for, and returns the result. Your keys are used for that one request only and are neither stored nor written to logs. The text itself is not stored either: the result exists in your browser. If you enter a link, the server fetches that page (the page's operator sees this server's address, not yours). Legal basis: performing the service you requested (Art. 6 (1) b GDPR).",
   "legal.p3.h": "3. Model and search providers",
-  "legal.p3.t": "Your text, or the search queries derived from it, go to OpenRouter or Google (Gemini), and to Tavily for the search. These providers process the data under their own terms and privacy policies; you have an account with them and use your own key. This server has no influence on what they store.",
+  "legal.p3.t": "Your text, or the search queries derived from it, go to OpenRouter or Google (Gemini), and to Tavily or Brave Search (whichever you chose) for the search. These providers process the data under their own terms and privacy policies; you have an account with them and use your own key. This server has no influence on what they store.",
   "legal.p4.h": "4. Share links",
   "legal.p4.t": "Only if you create a share link, the result of the check, including the text you checked, is stored on this server until the link expires (at most 30 days) or you delete it. Anyone who has the link can read it. Do not share results that contain personal data of third parties.",
   "legal.p5.h": "5. Short-term memory of verdicts",
@@ -180,6 +180,6 @@
   "about.ext.1": "Get the code and build it: clone the repository, then run pnpm install and pnpm --filter @ez-factcheck/extension build. This writes apps/extension/dist.",
   "about.ext.2": "In Chrome (116 or newer) open chrome://extensions, turn on Developer mode, press Load unpacked and choose apps/extension/dist.",
   "about.ext.3": "Click the toolbar icon, open Settings, enter this server's address ({{server}}) and press Save and allow. Chrome then asks to let the extension talk to that one address.",
-  "about.ext.4": "Add your model provider key and, for source checking, a Tavily key. They stay on that device. The same disclaimer applies in the extension.",
+  "about.ext.4": "Add your model provider key and, for source checking, a search key (Tavily or Brave). They stay on that device. The same disclaimer applies in the extension.",
   "about.ext.link": "Full instructions and permissions (README)"
 }

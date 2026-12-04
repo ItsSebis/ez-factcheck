@@ -6,12 +6,12 @@ import i18n from "../i18n/index";
 import { DEFAULT_SETTINGS } from "../lib/settings";
 import { SettingsForm } from "./SettingsForm";
 
-const doc = () =>
+const doc = (extra: Partial<typeof DEFAULT_SETTINGS> = {}) =>
   parseHTML(
     `<!doctype html><html><body>${renderToStaticMarkup(
       <I18nextProvider i18n={i18n}>
         <SettingsForm
-          settings={{ ...DEFAULT_SETTINGS, llmKey: "sk-SECRET" }}
+          settings={{ ...DEFAULT_SETTINGS, llmKey: "sk-SECRET", ...extra }}
           onChange={() => {}}
           onForget={() => {}}
         />
@@ -45,6 +45,26 @@ describe("settings form: password managers and transfer", () => {
       // one secret per form, or managers read it as "change password"
       expect(form.querySelectorAll('input[type="password"]').length).toBe(1);
     }
+  });
+  it("search provider: Tavily by default, Brave on choice, with the card note and its own sign-up link", () => {
+    const tavily = doc();
+    const sel = tavily.getElementById("search-provider")!;
+    expect(Array.from(sel.querySelectorAll("option")).map((o) => o.textContent)).toEqual([
+      "Tavily",
+      "Brave Search",
+    ]);
+    expect(tavily.body.textContent).toContain("no card needed to start");
+    expect(tavily.body.innerHTML).toContain("https://app.tavily.com");
+
+    const brave = doc({ searchProvider: "brave" });
+    expect(brave.body.textContent).toContain("asks for a credit card");
+    expect(brave.body.textContent).toContain("Get a Brave Search key");
+    expect(brave.body.innerHTML).toContain("https://api-dashboard.search.brave.com");
+    const field = brave.getElementById("search-key")!;
+    const name = Array.from(field.closest("form")!.querySelectorAll("input")).find(
+      (i) => attr(i, "autocomplete") === "username",
+    )!;
+    expect(attr(name, "value")).toBe("EZ-Factcheck Brave Search");
   });
   it("shows the transfer section with its warning, and the capped-key tip", () => {
     const d = doc();

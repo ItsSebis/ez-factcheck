@@ -16,6 +16,7 @@ const FAST = 100_000; // the lowest count import accepts; the real one (600,000)
 const settings: Settings = {
   ...DEFAULT_SETTINGS,
   provider: "gemini",
+  searchProvider: "brave",
   llmKey: "AIza-SECRET-LLM-KEY-123",
   searchKey: "tvly-SECRET-SEARCH-KEY",
   models: { extract: "m-a", verify: "m-b", judge: "" },
@@ -39,11 +40,12 @@ describe("settings transfer code", () => {
     expect(code.startsWith(TRANSFER_PREFIX)).toBe(true);
     expect(code.length).toBeLessThan(1500);
     const flat = code + unb64(code.slice(TRANSFER_PREFIX.length));
-    for (const secret of ["SECRET", "AIza", "tvly", "gemini", "m-a"])
+    for (const secret of ["SECRET", "AIza", "tvly", "gemini", "brave", "m-a"])
       expect(flat).not.toContain(secret);
     const back = await importSettings(code, PASS);
     expect(back).toEqual({
       provider: "gemini",
+      searchProvider: "brave",
       llmKey: settings.llmKey,
       searchKey: settings.searchKey,
       models: settings.models,
@@ -113,6 +115,7 @@ describe("settings transfer code", () => {
     });
     expect(p).toEqual({
       provider: "openrouter",
+      searchProvider: "tavily", // a code from before Brave existed means Tavily
       llmKey: "k",
       searchKey: "",
       models: { extract: "", verify: "ok", judge: "" },
@@ -121,16 +124,23 @@ describe("settings transfer code", () => {
     expect(() => parsePayload(null)).toThrow(TransferError);
     expect(({} as Record<string, unknown>)["polluted"]).toBeUndefined();
   });
+  it("a payload with an unknown search provider falls back to Tavily", () => {
+    expect(parsePayload({ provider: "openrouter", searchProvider: "bing" }).searchProvider).toBe(
+      "tavily",
+    );
+  });
   it("an import changes provider, keys and models but keeps this device's 'remember' choice", () => {
     const current: Settings = { ...DEFAULT_SETTINGS, remember: false, llmKey: "old" };
     const next = applyPayload(current, {
       provider: "gemini",
+      searchProvider: "brave",
       llmKey: "new",
       searchKey: "s",
       models: { extract: "", verify: "", judge: "" },
     });
     expect(next).toMatchObject({
       provider: "gemini",
+      searchProvider: "brave",
       llmKey: "new",
       searchKey: "s",
       remember: false,

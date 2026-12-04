@@ -1,4 +1,10 @@
-import { PROVIDER_NAMES, DEFAULT_SETTINGS, type ProviderName, type Settings } from "./settings";
+import {
+  PROVIDER_NAMES,
+  SEARCH_PROVIDER_NAMES,
+  DEFAULT_SETTINGS,
+  type ProviderName,
+  type Settings,
+} from "./settings";
 
 /**
  * Moving settings (provider, both keys, model overrides) to another device without any server:
@@ -20,7 +26,10 @@ export const PASSPHRASE_MIN_LENGTH = 12;
 export const MAX_CODE_LENGTH = 8_192;
 const MAX_FIELD = 512;
 
-export type TransferPayload = Pick<Settings, "provider" | "llmKey" | "searchKey" | "models">;
+export type TransferPayload = Pick<
+  Settings,
+  "provider" | "searchProvider" | "llmKey" | "searchKey" | "models"
+>;
 
 export type TransferProblem =
   | "passphrase_too_short"
@@ -103,6 +112,7 @@ export async function exportSettings(
   const payload: TransferPayload = {
     provider: s.provider,
     llmKey: s.llmKey,
+    searchProvider: s.searchProvider,
     searchKey: s.searchKey,
     models: s.models,
   };
@@ -143,8 +153,12 @@ export function parsePayload(raw: unknown): TransferPayload {
     string,
     unknown
   >;
+  // Codes made before Brave was an option have no search provider: they meant Tavily.
+  const searchProvider =
+    SEARCH_PROVIDER_NAMES.find((p) => p === o["searchProvider"]) ?? DEFAULT_SETTINGS.searchProvider;
   return {
     provider,
+    searchProvider,
     llmKey: field(o["llmKey"]),
     searchKey: field(o["searchKey"]),
     models: {

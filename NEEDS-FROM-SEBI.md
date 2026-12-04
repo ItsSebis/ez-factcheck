@@ -6,7 +6,7 @@ Work through the steps in order. Steps 1 to 3 block me. Steps 4 to 6 are small d
 Nothing here needs coding skills.
 
 **Time needed:** about 20 to 30 minutes in total.
-**Cost:** Tavily (and Gemini, if you add it) have free tiers that should be enough. OpenRouter needs a few dollars of credit.
+**Cost:** Tavily (and Gemini, if you add it) have free tiers that should be enough. Brave Search is the alternative search provider: cheaper per request, but it needs a credit card on file even for its free credit. OpenRouter needs a few dollars of credit.
 Details change often, so check each vendor's own pricing page before you pay for anything.
 
 ---
@@ -30,18 +30,19 @@ The file is `config/sources.yaml`. It decides which websites may be cited as evi
 
 I need these keys to run the golden-set evals against two different endpoints (the M2 acceptance test). They are only used on your machine, by me, for development. The running app never uses them, because users bring their own keys.
 
-| Service                       | What it is for                               | Sign up                            | Key name for `.env`  | Required?                                                                                                                                |
-| ----------------------------- | -------------------------------------------- | ---------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tavily**                    | web search (the first search adapter)        | https://app.tavily.com             | `TAVILY_API_KEY`     | Yes                                                                                                                                      |
-| **OpenRouter**                | LLM endpoint #1 (serves many models)         | https://openrouter.ai/keys         | `OPENROUTER_API_KEY` | Yes                                                                                                                                      |
-| **Google Gemini** (AI Studio) | optional LLM endpoint #2 (OpenAI-compatible) | https://aistudio.google.com/apikey | `GEMINI_API_KEY`     | Optional. Without it I test two different models on OpenRouter; PLAN.md asks for two endpoints, so add Gemini before M2 is declared done |
-| **Brave Search**              | second search adapter                        | https://brave.com/search/api/      | `BRAVE_API_KEY`      | Optional. Skip it for now, Brave can come after M2                                                                                       |
+| Service                       | What it is for                                       | Sign up                                | Key name for `.env`  | Required?                                                                                                                                              |
+| ----------------------------- | ---------------------------------------------------- | -------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Tavily**                    | web search (the first search adapter)                | https://app.tavily.com                 | `TAVILY_API_KEY`     | Yes                                                                                                                                                    |
+| **OpenRouter**                | LLM endpoint #1 (serves many models)                 | https://openrouter.ai/keys             | `OPENROUTER_API_KEY` | Yes                                                                                                                                                    |
+| **Google Gemini** (AI Studio) | optional LLM endpoint #2 (OpenAI-compatible)         | https://aistudio.google.com/apikey     | `GEMINI_API_KEY`     | Optional. Without it I test two different models on OpenRouter; PLAN.md asks for two endpoints, so add Gemini before M2 is declared done               |
+| **Brave Search**              | alternative search adapter (built, not yet run live) | https://api-dashboard.search.brave.com | `BRAVE_API_KEY`      | Optional. **Needs a credit card even for the free monthly credit**, unlike Tavily. Needed once to run `evals/src/probe-brave.ts` and judge the adapter |
 
 How to get each one:
 
 1. **Tavily:** sign up, then copy the key from the dashboard. It starts with `tvly-`. The free tier needs no credit card.
 2. **OpenRouter:** sign up, add a few dollars of credit under "Credits", then create a key under "Keys". It starts with `sk-or-`.
 3. **Gemini (optional):** open Google AI Studio with your Google account and click "Create API key". It starts with `AIza`.
+4. **Brave Search (optional):** sign up at the API dashboard, subscribe to the **Search** plan (prepaid, $5 per 1,000 requests, with $5 of free credit each month; a credit card is required to subscribe, to prevent abuse), then create a key in the dashboard. The key's format is not stated in the documentation I read, so the app does not check it. It is sent in the header `X-Subscription-Token`. Docs: <https://api-dashboard.search.brave.com/documentation>. Set a monthly limit there if the dashboard offers one.
 
 Important:
 

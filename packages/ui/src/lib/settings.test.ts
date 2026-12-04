@@ -52,6 +52,12 @@ describe("settings storage", () => {
     const loaded = loadSettings(s);
     expect(loaded.llmKey).toBe("");
     expect(loaded.provider).toBe("gemini");
+    // The search provider is a preference, kept in local storage, and defaults to Tavily.
+    saveSettings(s, { ...withKeys, searchProvider: "brave" });
+    expect(loadSettings(s).searchProvider).toBe("brave");
+    expect(loadSettings({ local: memoryStore(), session: memoryStore() }).searchProvider).toBe(
+      "tavily",
+    );
   });
 
   it("survives corrupt storage", () => {
@@ -71,6 +77,10 @@ describe("settings storage", () => {
     expect(h["x-llm-key"]).toBe("sk-or-SECRET-1");
     expect(h["x-search-key"]).toBeUndefined();
     expect(h["x-llm-provider"]).toBe("openrouter");
+    expect(h["x-search-provider"]).toBe("tavily");
+    expect(credentialHeaders({ ...withKeys, searchProvider: "brave" })["x-search-provider"]).toBe(
+      "brave",
+    );
   });
 });
 

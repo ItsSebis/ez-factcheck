@@ -132,6 +132,23 @@ const json = (body: unknown) =>
 
 const fakeFetch = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+  if (url.includes("api.search.brave.com")) {
+    // Brave: a description instead of page text, and the site: terms inside the query.
+    const sent = JSON.parse(String(init?.body ?? "{}")) as { q?: string };
+    if (!/site:/.test(sent.q ?? "")) return json({ web: { results: [] } });
+    return json({
+      web: {
+        results: [
+          {
+            url: "https://www.destatis.de/DE/arbeit.html",
+            title: "Arbeitsmarkt",
+            description: `${PASSAGE} Quelle: Bundesagentur für Arbeit.`,
+            page_age: "2026-01-10T08:00:00",
+          },
+        ],
+      },
+    });
+  }
   if (url.includes("tavily")) {
     const sent = JSON.parse(String(init?.body ?? "{}")) as {
       query?: string;

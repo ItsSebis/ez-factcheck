@@ -7,8 +7,10 @@ import { TransferPanel } from "./TransferPanel";
 import {
   DEFAULT_SETTINGS,
   PROVIDER_NAMES,
+  SEARCH_PROVIDER_NAMES,
   hasLlmKey,
   type ProviderName,
+  type SearchProviderName,
   type Settings,
 } from "../lib/settings";
 
@@ -17,6 +19,12 @@ type TestState =
   | { status: "testing" }
   | { status: "result"; value: TestKeyResponse }
   | { status: "failed"; message: string };
+
+/** Name and sign-up page of each search provider. The key page is where the user gets a key. */
+const SEARCH_PROVIDERS: Record<SearchProviderName, { label: string; signupUrl: string }> = {
+  tavily: { label: "Tavily", signupUrl: "https://app.tavily.com" },
+  brave: { label: "Brave Search", signupUrl: "https://api-dashboard.search.brave.com" },
+};
 
 const ROLES: ModelRole[] = ["extract", "verify", "judge"];
 const input =
@@ -43,6 +51,7 @@ export function SettingsForm({
   const { t } = useTranslation();
   const [test, setTest] = useState<TestState>({ status: "idle" });
   const preset = PROVIDER_PRESETS[settings.provider];
+  const searchPreset = SEARCH_PROVIDERS[settings.searchProvider];
 
   const set = (patch: Partial<Settings>) => {
     setTest({ status: "idle" });
@@ -117,8 +126,29 @@ export function SettingsForm({
         </p>
       </form>
 
+      <div className="mt-4">
+        <label htmlFor="search-provider" className="font-medium">
+          {t("settings.searchProvider")}
+        </label>
+        <select
+          id="search-provider"
+          value={settings.searchProvider}
+          onChange={(e) => set({ searchProvider: e.target.value as SearchProviderName })}
+          className={input}
+        >
+          {SEARCH_PROVIDER_NAMES.map((p) => (
+            <option key={p} value={p}>
+              {SEARCH_PROVIDERS[p].label}
+            </option>
+          ))}
+        </select>
+        <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
+          {t(`settings.search${settings.searchProvider === "brave" ? "Brave" : "Tavily"}Note`)}
+        </p>
+      </div>
+
       <form className="mt-4" onSubmit={(e) => e.preventDefault()}>
-        <PasswordManagerName value="EZ-Factcheck Tavily" />
+        <PasswordManagerName value={`EZ-Factcheck ${searchPreset.label}`} />
         <label htmlFor="search-key" className="font-medium">
           {t("settings.searchKey")}
         </label>
@@ -136,11 +166,11 @@ export function SettingsForm({
           {t("settings.searchKeyHelp")}{" "}
           <a
             className="underline"
-            href="https://app.tavily.com"
+            href={searchPreset.signupUrl}
             target="_blank"
             rel="noreferrer noopener"
           >
-            {t("settings.getKey", { provider: "Tavily" })}
+            {t("settings.getKey", { provider: searchPreset.label })}
           </a>
         </p>
       </form>
@@ -219,7 +249,9 @@ export function SettingsForm({
             {test.message}
           </p>
         )}
-        {test.status === "result" && <TestResult value={test.value} />}
+        {test.status === "result" && (
+          <TestResult value={test.value} searchLabel={searchPreset.label} />
+        )}
       </div>
 
       <TransferPanel settings={settings} onChange={onChange} />
@@ -247,7 +279,7 @@ function PasswordManagerName({ value }: { value: string }) {
   );
 }
 
-function TestResult({ value }: { value: TestKeyResponse }) {
+function TestResult({ value, searchLabel }: { value: TestKeyResponse; searchLabel: string }) {
   const { t } = useTranslation();
   const line = (label: string, p: { ok: true } | { ok: false; kind: string; message: string }) => (
     <li key={label}>
@@ -261,7 +293,7 @@ function TestResult({ value }: { value: TestKeyResponse }) {
       <p className="font-medium">{value.ok ? t("settings.allWorks") : t("settings.someFailed")}</p>
       <ul className="mt-1 space-y-1 text-sm">
         {Object.entries(value.llm).map(([label, p]) => line(label, p))}
-        {value.search && line("Tavily", value.search)}
+        {value.search && line(searchLabel, value.search)}
       </ul>
       {value.warnings.length > 0 && (
         <ul className="mt-2 list-disc pl-5 text-sm text-yellow-900 dark:text-yellow-100">

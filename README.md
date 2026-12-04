@@ -8,7 +8,7 @@ Paste a text and get back, in about a minute:
 
 It shows its work and admits uncertainty. It is **not a truth oracle**.
 
-Open source (MIT), **bring your own key**: you use your own LLM API key and search API key (a developer API key billed per token, **not** a chat subscription login). Keys stay in your browser, are never logged and never stored by the server. No accounts, no tracking, inputs are not stored. To use your keys on a second device, use a password manager or the encrypted settings code in Settings; use a capped, dedicated key ([docs/api-keys.md](docs/api-keys.md)).
+Open source (MIT), **bring your own key**: you use your own LLM API key and search API key (Tavily, or Brave Search as an alternative; a developer API key billed per token, **not** a chat subscription login). Keys stay in your browser, are never logged and never stored by the server. No accounts, no tracking, inputs are not stored. To use your keys on a second device, use a password manager or the encrypted settings code in Settings; use a capped, dedicated key ([docs/api-keys.md](docs/api-keys.md)).
 
 > Status: early development (milestone M0, project setup). See [PLAN.md](PLAN.md) for the roadmap.
 
