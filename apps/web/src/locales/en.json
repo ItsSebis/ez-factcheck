@@ -34,6 +34,8 @@
   "actions.title": "Save or share this result",
   "actions.copyMarkdown": "Copy as Markdown",
   "actions.json": "Download JSON",
+  "actions.debug": "Download debug report",
+  "actions.debugHint": "A detailed JSON file for diagnosing this check. It contains the checked text and no API keys: look it over before you share it.",
   "actions.card": "Download image card",
   "actions.print": "Print",
   "actions.copied": "Copied.",

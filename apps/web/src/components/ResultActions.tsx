@@ -6,8 +6,10 @@ import {
   download,
   drawCard,
   exportFileName,
+  toDebugReport,
   toJson,
   toMarkdown,
+  type DebugLog,
   type T,
 } from "@ez-factcheck/ui";
 import {
@@ -27,7 +29,16 @@ export function shareUrl(id: string): string {
   return `${origin}${pathname}#/r/${id}`;
 }
 
-export function ResultActions({ result, canShare = true }: { result: Result; canShare?: boolean }) {
+export function ResultActions({
+  result,
+  canShare = true,
+  debug,
+}: {
+  result: Result;
+  canShare?: boolean;
+  /** The events of this run: only a fresh check has them, a shared result does not. */
+  debug?: { log: DebugLog; stats: { searches: number; searchCredits: number } };
+}) {
   const { t, i18n } = useTranslation();
   const fixedT = i18n.getFixedT(result.language);
   const fixed: T = (key, opts) => String(fixedT(key, opts as never));
@@ -65,6 +76,24 @@ export function ResultActions({ result, canShare = true }: { result: Result; can
     download(
       exportFileName(result, "json"),
       new Blob([toJson(result)], { type: "application/json" }),
+    );
+  const saveDebug = () =>
+    download(
+      exportFileName(result, "json").replace(/\.json$/, "-debug.json"),
+      new Blob(
+        [
+          toDebugReport(
+            result,
+            debug?.log ?? { warnings: [], diagnostics: [], details: [] },
+            debug?.stats,
+            {
+              app: window.location.origin,
+              userAgent: navigator.userAgent,
+            },
+          ),
+        ],
+        { type: "application/json" },
+      ),
     );
   const saveCard = async () => {
     try {
@@ -120,6 +149,11 @@ export function ResultActions({ result, canShare = true }: { result: Result; can
         <button type="button" className={btn} onClick={saveJson}>
           {t("actions.json")}
         </button>
+        {debug && (
+          <button type="button" className={btn} onClick={saveDebug} title={t("actions.debugHint")}>
+            {t("actions.debug")}
+          </button>
+        )}
         <button type="button" className={btn} onClick={() => void saveCard()}>
           {t("actions.card")}
         </button>

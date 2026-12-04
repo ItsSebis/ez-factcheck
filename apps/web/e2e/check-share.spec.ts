@@ -66,6 +66,20 @@ test("settings, check, export, share, open the link elsewhere, delete it", async
   };
   expect(parsed.claims).toHaveLength(1);
 
+  const [dbg] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Debug-Bericht herunterladen" }).click(),
+  ]);
+  expect(dbg.suggestedFilename()).toMatch(/-debug\.json$/);
+  const report = JSON.parse(await readFile((await dbg.path()) ?? "", "utf8")) as {
+    format: string;
+    segmentation: { claims: number } | null;
+    claims: { search: { query: string } | null }[];
+  };
+  expect(report.format).toBe("ez-factcheck-debug-report/1");
+  expect(report.segmentation?.claims).toBe(1);
+  expect(report.claims[0]?.search?.query).toBeTruthy();
+
   const [png] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Bildkarte herunterladen" }).click(),

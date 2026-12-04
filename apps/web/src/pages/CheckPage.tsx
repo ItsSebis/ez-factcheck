@@ -319,7 +319,7 @@ export function CheckPage({ settings }: { settings: Settings }) {
           )}
           {run.result.meta.source && <SourceCard source={run.result.meta.source} />}
           <ResultView key={run.result.meta.createdAt} result={run.result} />
-          <ResultActions result={run.result} />
+          <ResultActions result={run.result} debug={{ log: run.log, stats: run.stats }} />
           <p className="mt-4 text-sm text-neutral-600 dark:text-neutral-300">
             <CostLine run={run} />
           </p>

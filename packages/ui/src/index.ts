@@ -10,6 +10,7 @@ export * from "./lib/settings";
 export * from "./lib/progress";
 export * from "./lib/image";
 export * from "./lib/export";
+export * from "./lib/debug";
 export * from "./lib/card";
 export { safeHref } from "./lib/safe-url";
 export { VERDICT_STYLE } from "./lib/verdict";

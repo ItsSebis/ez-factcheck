@@ -90,6 +90,17 @@ export type CheckStage =
 export type CheckEvent =
   | { type: "stage"; stage: CheckStage }
   | { type: "claims_found"; claims: number; opinions: number }
+  /** What the reading step found and lost, for the debug report. Quotes are cut to 200 characters. */
+  | {
+      type: "segmentation";
+      language: string;
+      textLength: number;
+      claims: number;
+      opinions: number;
+      overCap: number;
+      failedChunks: number;
+      unlocated: { quote: string; type: string }[];
+    }
   | { type: "claim_checked"; done: number; total: number; claim: Claim }
   /**
    * Why a claim got its verdict: for logs, evals and debugging. Contains hosts and reason codes
@@ -102,6 +113,17 @@ export type CheckEvent =
       searches: number;
       evidenceKept: number;
       rejected: { host: string; reason: string }[];
+    }
+  /**
+   * For the debug report only: the search query (which contains claim words), what each kept source
+   * said, and the verdict before the second review. Not for logs.
+   */
+  | {
+      type: "claim_debug";
+      claimId: string;
+      query: string;
+      kept: { url: string; publisher: string; tier: number; stance: string; date?: string }[];
+      decided?: string;
     }
   /** A non-fatal problem while checking one claim. The message is redacted (never contains keys). */
   | {
@@ -190,6 +212,9 @@ type ClaimOutcome = {
     searches: number;
     evidenceKept: number;
     rejected: { host: string; reason: string }[];
+    query?: string;
+    kept?: { url: string; publisher: string; tier: number; stance: string; date?: string }[];
+    decided?: string;
   };
 };
 
@@ -355,6 +380,14 @@ async function checkClaim(
         host: hostByUrl.get(r.url) ?? "unknown",
         reason: r.reason,
       })),
+      query,
+      kept: gathered.evidence.map((e) => ({
+        url: e.url,
+        publisher: e.publisher,
+        tier: e.tier,
+        stance: e.stance,
+        ...(e.date ? { date: e.date } : {}),
+      })),
     };
 
     const decision: Decision<VerifiedEvidence> = decide(
@@ -362,6 +395,7 @@ async function checkClaim(
       { now: (deps.now ?? (() => new Date()))(), recency: refPeriod.kind === "present" },
     );
 
+    if (diagnostics) diagnostics.decided = decision.verdict;
     if (
       decision.verdict === "true" ||
       decision.verdict === "false" ||
@@ -485,6 +519,16 @@ async function* pipeline(
   });
   const lang = seg.language;
   yield { type: "claims_found", claims: seg.claims.length, opinions: seg.opinions.length };
+  yield {
+    type: "segmentation",
+    language: seg.language,
+    textLength: text.length,
+    claims: seg.claims.length,
+    opinions: seg.opinions.length,
+    overCap: seg.droppedOverCap,
+    failedChunks: seg.failedChunks,
+    unlocated: seg.unlocated,
+  };
 
   const noStatements = seg.claims.length === 0 && seg.opinions.length === 0;
 
@@ -535,8 +579,18 @@ async function* pipeline(
     done += 1;
     yield { type: "claim_checked", done, total: seg.claims.length, claim: value.claim };
     if (value.warning) yield { type: "warning", claimId: value.claim.id, ...value.warning };
-    if (value.diagnostics)
-      yield { type: "claim_diagnostics", claimId: value.claim.id, ...value.diagnostics };
+    if (value.diagnostics) {
+      const { query, kept, decided, ...plain } = value.diagnostics;
+      yield { type: "claim_diagnostics", claimId: value.claim.id, ...plain };
+      if (query !== undefined)
+        yield {
+          type: "claim_debug",
+          claimId: value.claim.id,
+          query,
+          kept: kept ?? [],
+          ...(decided ? { decided } : {}),
+        };
+    }
   }
   outcomes.sort((a, b) => a.claim.span[0] - b.claim.span[0]);
   // Nothing finished before the provider refused: there is nothing to keep, so say what went wrong.

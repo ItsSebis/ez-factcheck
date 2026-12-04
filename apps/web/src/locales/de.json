@@ -34,6 +34,8 @@
   "actions.title": "Ergebnis speichern oder teilen",
   "actions.copyMarkdown": "Als Markdown kopieren",
   "actions.json": "JSON herunterladen",
+  "actions.debug": "Debug-Bericht herunterladen",
+  "actions.debugHint": "Eine ausführliche JSON-Datei zur Fehlersuche für diese Prüfung. Sie enthält den geprüften Text und keine API-Schlüssel: Sieh sie vor dem Weitergeben durch.",
   "actions.card": "Bildkarte herunterladen",
   "actions.print": "Drucken",
   "actions.copied": "Kopiert.",
