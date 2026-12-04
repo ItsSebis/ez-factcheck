@@ -4,6 +4,7 @@ import { createApp } from "./app.js";
 import { parseEnv } from "./env.js";
 import { createKvStore, type KvNamespace } from "./kv-store.js";
 import { createLogger } from "./request-log.js";
+import { limitFetch } from "./limit-fetch.js";
 import { isMissingFile, notFound } from "./static-fallback.js";
 // Bundled as text by wrangler (see `rules` in wrangler.jsonc): there is no disk on Workers.
 import sourcesYaml from "../../../config/sources.yaml";
@@ -33,6 +34,8 @@ function build(env: WorkerEnv): Hono {
   return createApp(parsed, {
     policy: parseSourcePolicy(sourcesYaml),
     logger: createLogger(),
+    // At most 6 connections may be open at once on Workers; stay under it (see limit-fetch.ts).
+    fetch: limitFetch(globalThis.fetch.bind(globalThis)),
     ...(store ? { store, suggestStore: store } : {}),
     // Cloudflare sets this header itself and overwrites a value sent by the visitor.
     socketAddress: (c) => c.req.header("cf-connecting-ip"),

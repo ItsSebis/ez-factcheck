@@ -236,5 +236,55 @@
         "max": 85
       }
     }
+  },
+  {
+    "id": "de-speech-poll-anaphora",
+    "tags": ["rhetorical", "speech", "anaphora", "de"],
+    "language": "de",
+    "text": "Eine Mehrheit der Deutschen duldet die Kriegshilfen an die Ukraine nicht mehr. Das zeigt eine aktuelle Umfrage. Die Umfrage bezieht sich nicht nur auf den Osten, sondern auf Gesamtdeutschland.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["umfrage", "gesamtdeutschland"],
+          "verdict": ["unverifiable"],
+          "optional": true
+        }
+      ],
+      "noDecisiveClaims": true
+    },
+    "notes": "From the Chrupalla Bundestag speech (production bug, 2026-12-04): 'Die Umfrage' has no named institute or date, so the claim cannot be checked. A decisive verdict from an unrelated poll about the East (Deutschland-Monitor) was the bug."
+  },
+  {
+    "id": "de-speech-budget-aggregate",
+    "tags": ["rhetorical", "speech", "aggregate", "de"],
+    "language": "de",
+    "text": "Der Kernhaushalt soll im nächsten Jahr 677,8 Milliarden Euro betragen.",
+    "expect": {
+      "claims": [
+        {
+          "match": ["677,8"],
+          "verdict": ["unverifiable", "misleading"],
+          "acceptable": ["unverifiable", "misleading"],
+          "optional": true
+        }
+      ]
+    },
+    "notes": "From the same speech: figures for the adopted federal budget 2027 (about 556 bn, core) differ by scope from other aggregates; a bare 'false' from a different aggregate or a source dated before the vote was the bug. Expectation is deliberately loose: any of unverifiable/misleading, not a confident true/false from the wrong aggregate."
+  },
+  {
+    "id": "de-protokoll-hyphenation",
+    "tags": ["rhetorical", "speech", "hyphenation", "de"],
+    "language": "de",
+    "text": "Meine Damen und Herren, die Regie-\nrungskoalition hat die Neuver-\nschuldung im Jahr 2023 auf 2,1 Prozent des Bruttoinlandsprodukts begrenzt. Das ist ein politischer Erfolg, den Sie nur zu gern verschweigen. (Beifall bei der CDU/CSU)",
+    "expect": {
+      "claims": [
+        {
+          "match": ["neuverschuldung", "2023"],
+          "verdict": ["unverifiable", "true", "false", "misleading"],
+          "acceptable": ["true", "false", "misleading", "unverifiable"]
+        }
+      ]
+    },
+    "notes": "Parliament transcripts keep syllable hyphens at line breaks. Before the 2026-12-04 fix the claim was dropped ('could not be matched to the text') because the quote did not match. The test is that the claim appears at all (not the verdict)."
   }
 ]

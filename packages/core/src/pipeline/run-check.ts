@@ -109,6 +109,8 @@ export type CheckEvent =
       claimId: string;
       kind: ProviderErrorKind | "budget" | "internal";
       message: string;
+      /** Which provider failed, when known (never a key). */
+      provider?: string;
     }
   /** Domains found but not on the source list: never cited, kept for source suggestions (M5b). */
   | { type: "unlisted_sources"; sources: UnlistedHit[] }
@@ -607,7 +609,15 @@ async function* pipeline(
   const searxFailed = outcomes.filter(
     (o) => o.kind === "error" && o.warning?.provider === "searxng",
   ).length;
+  // What the technical problems were, by kind and provider, so they are never just "a problem".
+  const errorCauses = new Map<string, number>();
+  for (const o of outcomes) {
+    if (o.kind !== "error" || o.warning?.provider === "searxng") continue;
+    const key = `${o.warning?.kind ?? "internal"}${o.warning?.provider ? ` (${o.warning.provider})` : ""}`;
+    errorCauses.set(key, (errorCauses.get(key) ?? 0) + 1);
+  }
   const facts: LimitationFacts = {
+    errorCauses: [...errorCauses].map(([cause, count]) => `${cause} ×${count}`),
     noSearch: kinds("no_search"),
     budget: kinds("budget"),
     errors: kinds("error") - searxFailed,
@@ -620,6 +630,7 @@ async function* pipeline(
     overCap: seg.droppedOverCap,
     failedChunks: seg.failedChunks,
     unlocated: seg.droppedUnlocated,
+    unlocatedQuotes: seg.unlocated.map((u) => u.quote),
     judgeRejected: kinds("judge_rejected"),
     languageUnsupported: seg.languageUnsupported,
     noStatements,

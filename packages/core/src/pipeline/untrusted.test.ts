@@ -46,6 +46,41 @@ describe("locateQuote", () => {
     expect(locateQuote(text, "Something never written", [])).toBeUndefined();
     expect(locateQuote(text, "   ", [])).toBeUndefined();
   });
+  it("matches across line-break hyphenation, whole or half repaired", () => {
+    const t = "Die Regie-\nrungskoalition hat die Neuver-\nschuldung erhöht. (Beifall)";
+    for (const q of [
+      "Die Regierungskoalition hat die Neuverschuldung erhöht.",
+      "Die Regie-rungskoalition hat die Neuver-schuldung erhöht.",
+    ]) {
+      const span = locateQuote(t, q, []);
+      expect(span && t.slice(...span)).toBe(
+        "Die Regie-\nrungskoalition hat die Neuver-\nschuldung erhöht.",
+      );
+    }
+  });
+  it("handles case drift, lost spaces and a literal backslash-n from the model", () => {
+    const t =
+      "Herren, wir schreiben heute die\nGeschichte der Neuver-\nschuldung. Lied vom spar-\nsamen Staat und neuen\nPrunkbau.";
+    expect(
+      locateQuote(t, "Wir schreiben heute die Geschichte der Neuver- schuldung.", []),
+    ).toBeDefined();
+    expect(locateQuote(t, "Lied vom spar-\\nsamen Staat", [])).toBeDefined();
+    expect(locateQuote(t, "Staat und neuenPrunkbau.", [])).toBeDefined();
+  });
+  it("keeps real hyphens and list hyphens", () => {
+    const t = "Bürger-\nund Bürgerinnen zahlen E-Mail-Gebühren.";
+    expect(locateQuote(t, "Bürger- und Bürgerinnen zahlen", [])).toBeDefined();
+    expect(locateQuote(t, "E-Mail-Gebühren", [])).toBeDefined();
+    expect(locateQuote(t, "EMailGebühren", [])).toBeUndefined();
+  });
+  it("anchors a long quote that skips an interjection in the middle", () => {
+    const t =
+      "Wir haben einen Haushalt vorgelegt, der in diesem Jahr nicht (Zuruf von der SPD) mehr als sechshundert Milliarden Euro betragen darf, sagt der Kanzler.";
+    const q =
+      "Wir haben einen Haushalt vorgelegt, der in diesem Jahr nicht mehr als sechshundert Milliarden Euro betragen darf";
+    const span = locateQuote(t, q, []);
+    expect(span && t.slice(...span)).toMatch(/^Wir haben.*betragen darf$/);
+  });
   it("does not treat quote text as a regex", () => {
     expect(locateQuote("cost (5+5)? yes", "(5+5)?", [])).toEqual([5, 11]);
   });

@@ -85,7 +85,7 @@ async function requestJson(args: {
       args.provider,
       timedOut
         ? `Request timed out after ${args.timeoutMs} ms`
-        : "Network error while contacting the provider",
+        : `Network error while contacting the provider (${causeText(e)})`,
       { cause: e },
     );
   }
@@ -128,4 +128,11 @@ async function requestJson(args: {
     json,
     safeText: redactSecrets(text.slice(0, MAX_ERROR_TEXT), args.secrets),
   };
+}
+
+/** The runtime's own reason ("fetch failed", "Too many subrequests"), short; fetch errors carry no keys. */
+function causeText(e: unknown): string {
+  const inner = e instanceof Error && e.cause instanceof Error ? e.cause : undefined;
+  const parts = [e, inner].flatMap((x) => (x instanceof Error ? [`${x.name}: ${x.message}`] : []));
+  return (parts.join(" / ") || "unknown").slice(0, 160);
 }

@@ -58,6 +58,8 @@ export type SegmentResult = {
   opinions: OpinionDraft[];
   /** Statements whose quote could not be found in the text (model paraphrased or invented). */
   droppedUnlocated: number;
+  /** Which ones: the model's quote (cut to 200 characters) and what it took them for. For diagnostics and the result's notes. */
+  unlocated: { quote: string; type: "fact_claim" | "opinion" | "prediction" }[];
   /** Fact claims beyond the per-run cap; not checked. */
   droppedOverCap: number;
   /** Pieces of a long text whose segmentation failed; their statements are missing. */
@@ -184,6 +186,7 @@ export async function segmentText(args: {
   const opinions: OpinionDraft[] = [];
   let droppedUnlocated = 0;
   let droppedOverCap = 0;
+  const unlocated: SegmentResult["unlocated"] = [];
 
   chunks.forEach(([offset, end], ci) => {
     const data = outputs[ci];
@@ -199,6 +202,15 @@ export async function segmentText(args: {
       const local = locateQuote(chunkText, s.quote, taken);
       if (!local) {
         droppedUnlocated += 1;
+        unlocated.push({
+          quote: s.quote.trim().slice(0, 200),
+          type:
+            s.type === "fact_claim"
+              ? "fact_claim"
+              : s.type === "prediction"
+                ? "prediction"
+                : "opinion",
+        });
         continue;
       }
       taken.push(local);
@@ -246,6 +258,7 @@ export async function segmentText(args: {
     claims,
     opinions,
     droppedUnlocated,
+    unlocated,
     droppedOverCap,
     failedChunks,
   };

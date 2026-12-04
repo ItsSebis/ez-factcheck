@@ -89,6 +89,18 @@ describe("summary and limitations", () => {
     );
     expect(limitations({ ...none, searchDegraded: [] }, "en")).toEqual([]);
   });
+  it("names the statements that could not be matched, capped, in both languages", () => {
+    const quotes = ["Eins.", "Zwei.", "Drei.", "Vier.", "Fünf.", "Sechs."];
+    const de = limitations({ ...none, unlocated: 6, unlocatedQuotes: quotes }, "de").join(" ");
+    expect(de).toContain("„Eins.“");
+    expect(de).toContain("„Fünf.“");
+    expect(de).not.toContain("Sechs");
+    expect(de).toContain("(und 1 weitere)");
+    expect(
+      limitations({ ...none, unlocated: 1, unlocatedQuotes: ["x"] }, "en").join(" "),
+    ).toContain("For example: „x“");
+    expect(limitations({ ...none, unlocated: 2 }, "en").join(" ")).not.toContain("For example");
+  });
   it("lists each problem", () => {
     const l = limitations(
       {

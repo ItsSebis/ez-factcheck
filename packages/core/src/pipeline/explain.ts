@@ -156,6 +156,8 @@ export type LimitationFacts = {
   noSearch: number;
   budget: number;
   errors: number;
+  /** Why those claims failed, e.g. "network (brave) ×2": error kind and provider, never a key. */
+  errorCauses?: readonly string[];
   /** Claims not checked because the user's SearXNG instance returned nothing or refused. */
   searxngFailed?: number;
   /** Claims left unchecked because a provider refused (no credit, quota, key) part-way through. */
@@ -167,6 +169,8 @@ export type LimitationFacts = {
   /** Pieces of a long text that could not be read by the model. */
   failedChunks: number;
   unlocated: number;
+  /** The first few dropped statements as the model quoted them, so the user can see what is missing. */
+  unlocatedQuotes?: readonly string[];
   judgeRejected: number;
   languageUnsupported: boolean;
   noStatements: boolean;
@@ -208,8 +212,8 @@ export function limitations(f: LimitationFacts, lang: Language): string[] {
   if (f.errors > 0)
     out.push(
       de
-        ? `${f.errors} Aussage(n) wegen technischer Probleme nicht geprüft.`
-        : `${f.errors} claim(s) not checked because of technical problems.`,
+        ? `${f.errors} Aussage(n) wegen technischer Probleme nicht geprüft${f.errorCauses?.length ? ` (${f.errorCauses.join(", ")})` : ""}. Eine erneute Prüfung hilft oft.`
+        : `${f.errors} claim(s) not checked because of technical problems${f.errorCauses?.length ? ` (${f.errorCauses.join(", ")})` : ""}. Running the check again often helps.`,
     );
   if (f.stopped > 0)
     out.push(
@@ -241,12 +245,20 @@ export function limitations(f: LimitationFacts, lang: Language): string[] {
         ? `${f.failedChunks} Abschnitt(e) des langen Textes konnten nicht gelesen werden: Aussagen daraus fehlen.`
         : `${f.failedChunks} section(s) of the long text could not be read: statements from them are missing.`,
     );
-  if (f.unlocated > 0)
+  if (f.unlocated > 0) {
+    const shown = (f.unlocatedQuotes ?? [])
+      .slice(0, 5)
+      .map((q) => `„${q.length > 90 ? q.slice(0, 90) + "…" : q}“`);
+    const more = f.unlocated - shown.length;
+    const list = shown.length
+      ? ` ${de ? "Zum Beispiel" : "For example"}: ${shown.join(" ")}${more > 0 ? (de ? ` (und ${more} weitere)` : ` (and ${more} more)`) : ""}`
+      : "";
     out.push(
       de
-        ? `${f.unlocated} erkannte Aussage(n) konnten dem Text nicht eindeutig zugeordnet werden und fehlen.`
-        : `${f.unlocated} detected statement(s) could not be matched to the text and are left out.`,
+        ? `${f.unlocated} erkannte Aussage(n) konnten dem Text nicht eindeutig zugeordnet werden und fehlen.${list}`
+        : `${f.unlocated} detected statement(s) could not be matched to the text and are left out.${list}`,
     );
+  }
   if (f.judgeRejected > 0)
     out.push(
       de
