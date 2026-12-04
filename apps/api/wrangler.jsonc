@@ -17,7 +17,10 @@
     "run_worker_first": ["/api/*"],
   },
   // Share links. Create it once: wrangler kv namespace create SHARE_KV, then paste the id here.
-  "kv_namespaces": [{ "binding": "SHARE_KV", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }],
+  "kv_namespaces": [{ "binding": "SHARE_KV", "id": "927b5268ced347fa925679c951160a06" }],
+  // Public domain: facts.sebis.net (zone sebis.net already on this Cloudflare account).
+  // Cloudflare creates/manages the DNS record and cert for this automatically on deploy.
+  "routes": [{ "pattern": "facts.sebis.net", "custom_domain": true }],
   "vars": {
     "HOSTED_MODE": "false",
     // "SHARE_MAX_TTL_DAYS": "30"
