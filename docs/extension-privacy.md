@@ -1,5 +1,7 @@
 # Browser extension: store listing and privacy text (draft)
 
+> Superseded for the store submission by [chrome-store-submission.md](chrome-store-submission.md): its data-use section there says "website content" and "authentication information" are handled (sent to the user's own server), instead of "nothing". Read that first.
+
 For the Chrome Web Store "Privacy practices" tab and the listing. A draft for you to check against the server you actually point it at; it is not legal advice. Replace the placeholders in square brackets.
 
 ## Single purpose (one sentence)

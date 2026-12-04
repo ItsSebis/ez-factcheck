@@ -13,6 +13,10 @@ In Chrome: `chrome://extensions`, turn on **Developer mode**, **Load unpacked**,
 
 Then click the toolbar icon, open **Settings**, enter the address of an EZ-Factcheck server (your own, see `docs/deploy-proxmox.md`; `http://localhost:8788` works for one on this computer), press **Save and allow** (Chrome asks to let the extension talk to that one address), and add your provider key and, for source checking, a Tavily or Brave Search key (pick the search provider in Settings).
 
+## Store package
+
+`pnpm --filter @ez-factcheck/extension pack:store` builds the production extension, checks it against the store listing's permission list and writes `store/ez-factcheck-extension-<version>.zip` with `manifest.json` at the root. Plan and listing texts: [docs/chrome-store-submission.md](../../docs/chrome-store-submission.md). Raise `public/version.json` before every upload.
+
 ## Permissions
 
 `activeTab`, `scripting`, `sidePanel`, `contextMenus`, `storage`. **No host access at install.** The server you enter is requested as an optional permission for exactly that address. The list is pinned by a test (`src/extension.test.ts`). Store text: `docs/extension-privacy.md`.

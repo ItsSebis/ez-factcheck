@@ -8,7 +8,8 @@
     "build:e2e": "E2E=1 vite build && node scripts/build-extract.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "pack:store": "node scripts/pack-store.mjs"
   },
   "dependencies": {
     "@ez-factcheck/core": "workspace:*",

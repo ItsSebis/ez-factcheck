@@ -22,3 +22,6 @@ playwright-report/
 *.db-wal
 *.db-shm
 config/legal.json
+
+# Chrome Web Store zip (built by pack:store)
+apps/extension/store/
