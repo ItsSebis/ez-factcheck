@@ -215,7 +215,7 @@ export function TransferPanel({
         type="file"
         accept=".txt,text/plain"
         onChange={(e) => void pickFile(e.target.files?.[0])}
-        className="mt-1 block text-sm"
+        className="mt-1 block w-full text-sm file:mr-3 file:cursor-pointer file:rounded file:border file:border-neutral-400 file:bg-white file:px-3 file:py-1 file:text-sm file:text-neutral-900 hover:file:bg-neutral-100 dark:file:border-neutral-500 dark:file:bg-neutral-800 dark:file:text-neutral-100 dark:hover:file:bg-neutral-700"
       />
       <label htmlFor="tx-ipass" className="mt-2 block text-sm">
         {t("transfer.import.passphrase")}

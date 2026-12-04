@@ -24,8 +24,10 @@ export const CSP =
 /**
  * The web app is built into plain files. Everything is read into memory once at start, so a request
  * can only ever reach a file that was in the build folder: there is no path to resolve and nothing
- * to traverse. Unknown paths get index.html (the app routes in the URL hash, but a refresh or an
- * old link must not 404); unknown /api paths stay a JSON 404.
+ * to traverse. Unknown paths without a file extension get index.html (the app routes in the URL hash,
+ * but a refresh or an old link must not 404). A missing path that names a file (robots.txt, a
+ * missing icon) is a plain 404, so browsers and crawlers do not receive HTML where they expect a
+ * file; unknown /api paths stay a JSON 404.
  */
 export function staticRoute(dir: string): Hono {
   const files = new Map<string, { body: Uint8Array; type: string; immutable: boolean }>();
@@ -54,7 +56,16 @@ export function staticRoute(dir: string): Hono {
     const path = new URL(c.req.url).pathname;
     if (path === "/api" || path.startsWith("/api/"))
       return c.json({ error: { kind: "not_found", message: "Not found." } }, 404);
-    const file = files.get(path) ?? index;
+    const known = files.get(path);
+    if (!known && extname(path) !== "")
+      return new Response("Not found", {
+        status: 404,
+        headers: {
+          "content-type": "text/plain; charset=utf-8",
+          "x-content-type-options": "nosniff",
+        },
+      });
+    const file = known ?? index;
     const html = file === index;
     const headers: Record<string, string> = {
       "content-type": file.type,

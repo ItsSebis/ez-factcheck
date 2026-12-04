@@ -10,11 +10,14 @@
   "compatibility_date": "2026-12-01",
   // The source list is a text file imported by the Worker.
   "rules": [{ "type": "Text", "globs": ["**/*.yaml"], "fallthrough": true }],
-  // The web app is served as static assets. The Worker runs only for /api/*.
+  // The web app is served as static assets. The Worker runs for /api/* and for paths that look like
+  // files (not the hashed /assets/*): single-page mode would answer a missing /robots.txt with the
+  // app's HTML and status 200, so the Worker turns that into a 404 (src/static-fallback.ts).
   "assets": {
     "directory": "../web/dist",
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"],
+    "run_worker_first": ["/api/*", "/*.*", "!/assets/*"],
   },
   // Share links. Create it once: wrangler kv namespace create SHARE_KV, then paste the id here.
   "kv_namespaces": [{ "binding": "SHARE_KV", "id": "927b5268ced347fa925679c951160a06" }],

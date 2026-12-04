@@ -105,6 +105,13 @@ export function buildContext(env: Env, opts: AppOptions): AppContext {
   };
 }
 
+/** What the caller did too often, by limiter name, for the message. */
+const LIMITED_WHAT: Record<string, string> = {
+  check: "Too many checks",
+  "test-key": "Too many key tests",
+  share: "Too many share requests",
+};
+
 /** Answer 429 with Retry-After when the caller used up its allowance. */
 export function rateLimit(
   ctx: AppContext,
@@ -121,7 +128,7 @@ export function rateLimit(
           {
             error: {
               kind: "too_many_requests",
-              message: `Too many checks. Try again in ${t.retryAfterSec} seconds.`,
+              message: `${LIMITED_WHAT[route] ?? "Too many requests"}. Try again in ${t.retryAfterSec} seconds.`,
               retryAfterSec: t.retryAfterSec,
             },
           },

@@ -166,8 +166,10 @@
   "legal.p6.t": "The application logs only the time, the kind of request, the status, the duration and counts (for example the number of claims), never the text, keys or your address. Hosting: {{hosting}}. A hosting or proxy service may technically record access data such as your IP address; see its own terms. Legal basis: our legitimate interest in running the service securely (Art. 6 (1) f GDPR).",
   "legal.p7.h": "7. Storage in your browser",
   "legal.p7.t": "Your keys and settings are kept in your browser: in this tab only, unless you choose to remember them on this device. There are no cookies for tracking, no analytics and no advertising. You can remove the keys in the settings at any time. Settings can be moved to another device with an encrypted code that is made in your browser and never sent to this server.",
-  "legal.p8.h": "8. Your rights",
-  "legal.p8.t": "You have the right of access, rectification, erasure, restriction of processing, data portability and objection (Art. 15 to 21 GDPR), and the right to complain to a data protection supervisory authority. Write to: {{email}}.",
+  "legal.p8.h": "8. Browser extension",
+  "legal.p8.t": "If you use the EZ-Factcheck browser extension, the selected text, the text of the open page or a screenshot of the visible tab is sent only when you start a check yourself, and only to the server address you entered in the extension's settings. That can be this server or another one; for another server, its operator is responsible. Your API keys and settings are kept only in the extension's local storage (chrome.storage.local) on your device and are never synced, that is, not sent to any account or other device; they are deleted when you remove the keys or uninstall the extension. A text selected through the right-click menu waits briefly in the extension's session storage until the side panel picks it up. The extension does not read your history, other tabs or cookies and contains no analytics, advertising or tracking. This server does not store checked texts (the exceptions are in sections 4 and 5); the extension does not create share links. You can export settings as an encrypted code; it is made in the panel and sent nowhere.",
+  "legal.p9.h": "9. Your rights",
+  "legal.p9.t": "You have the right of access, rectification, erasure, restriction of processing, data portability and objection (Art. 15 to 21 GDPR), and the right to complain to a data protection supervisory authority. Write to: {{email}}.",
   "footer.label": "Footer",
   "about.resp.h": "Responsibility and disclaimer",
   "about.resp.4": "Quoted sources are shown so you can check them. Being on the source list does not mean the operator vouches for a page, and the operator does not control what those pages say or whether they change later.",
@@ -181,5 +183,6 @@
   "about.ext.2": "In Chrome (116 or newer) open chrome://extensions, turn on Developer mode, press Load unpacked and choose apps/extension/dist.",
   "about.ext.3": "Click the toolbar icon, open Settings, enter this server's address ({{server}}) and press Save and allow. Chrome then asks to let the extension talk to that one address.",
   "about.ext.4": "Add your model provider key and, for source checking, a search key (Tavily or Brave). They stay on that device. The same disclaimer applies in the extension.",
-  "about.ext.link": "Full instructions and permissions (README)"
+  "about.ext.link": "Full instructions and permissions (README)",
+  "warn.no_url": "Link input is not available on this server (it cannot fetch web pages safely). Paste the text instead."
 }

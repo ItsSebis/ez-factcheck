@@ -25,7 +25,9 @@ import {
  * - One request is one billable unit ($5 per 1,000 requests at the time of writing).
  *
  * Uses the documented POST form (same parameters as a JSON body) so the query is not in the URL.
- * Not yet run against the real service: see evals/src/probe-brave.ts.
+ * Run against the real service on 2026-12-04 (evals/src/probe-brave.ts and a full check): the site: terms did
+ * restrict results to listed domains (10 of 10 hits listed, none outside), POST with the token header works.
+ * Observed: extra_snippets made no difference to excerpt length on that plan.
  */
 
 export type BraveConfig = {

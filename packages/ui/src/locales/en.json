@@ -39,7 +39,7 @@
   "opinionKind.recommendation": "Recommendation",
   "opinionKind.interpretation": "Interpretation",
   "opinionKind.prediction": "Prediction",
-  "limits.notOracle": "EZ-Factcheck shows its work and admits uncertainty. It is not a truth oracle.",
+  "limits.notOracle": "EZ-Factcheck shows its work and admits uncertainty.",
   "stage.reading": "Reading the text …",
   "stage.segmenting": "Finding claims and opinions …",
   "stage.checking": "Checking claims against sources",

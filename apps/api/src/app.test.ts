@@ -22,6 +22,17 @@ describe("api", () => {
     expect(await res.json()).toMatchObject({ hostedMode: false });
   });
 
+  it("config says whether link input is available: only with a safe fetcher", async () => {
+    expect(await (await app.request("/api/config")).json()).toMatchObject({ urlInput: false });
+    const withFetch = createApp(parseEnv({}), {
+      policy,
+      safeFetch: (async () => new Response("")) as never,
+    });
+    expect(await (await withFetch.request("/api/config")).json()).toMatchObject({
+      urlInput: true,
+    });
+  });
+
   it("rejects invalid env", () => {
     expect(() => parseEnv({ PORT: "abc" })).toThrow(/Invalid environment/);
   });

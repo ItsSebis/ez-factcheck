@@ -21,7 +21,9 @@ Settings has a **Search provider** choice. Tavily is the default; Brave Search i
 | Page text for the quote check                       | relevance-ranked page content                                      | short description plus up to 5 extra excerpts                                                                    |
 | Restricting results to the source list              | by domain list in the request                                      | by `site:` terms in the query, about the first 25 domains of the list fit (query limit 600 characters, 75 words) |
 
-What that means in practice: with Brave a check is a little cheaper per search but verifies fewer quotes, so more claims may end as "unverifiable". It has not been run against the real service yet (no key); treat it as experimental until it has. Which provider you use is sent to this server with each check, like the keys (header `X-Search-Provider`), and is part of the settings code.
+What that means in practice: with Brave a check is a little cheaper per search but verifies fewer quotes, so more claims may end as "unverifiable". It was run against the real service once on 2026-12-04 (see below); treat it as experimental until it has had more use. Which provider you use is sent to this server with each check, like the keys (header `X-Search-Provider`), and is part of the settings code.
+
+**What the first live run showed (one query, one 4-claim text, so a data point, not a benchmark):** the `site:` terms did restrict the results to listed domains (10 of 10 hits were on the list); a full check cost 5 Brave requests ($0.025) and gave 2 decisive verdicts (a false and a true, with sources) plus 2 unverifiable. One claim that Tavily had confirmed in an earlier run (the 2023 unemployment rate) ended unverifiable with Brave after the second review withdrew a verdict, which fits the shorter excerpts. `extra_snippets` made no difference to the excerpt length on the plan used.
 
 ## Using more than one device
 

@@ -25,9 +25,11 @@ Not checked: that Chrome accepts this exact zip. Do one **Load unpacked** of the
 
 ## 2. Two things to decide first (they affect what the listing may say)
 
+**Decided (2026-12-04): a) the honest data-use declaration below is used, and b) the extension section is on the privacy page (section 8 of `#/legal`).**
+
 **a) "Collects nothing" is not accurate, and I recommend not claiming it.** You asked for "none, BYOK, nothing stored". What is true: the _developer_ stores nothing and has no server in the loop by default. But Google's data-use form asks what the _extension_ handles, and the extension does send the text or screenshot of the page the user chose to check, and the user's API keys, off the device to the server address the user entered. A listing that says "no data collected" next to that behaviour is the kind of mismatch that gets an extension rejected, or removed later. The text in section 5 is therefore honest and still short: it declares the two data types, says they go only to the server the user configured, only on a user action, are not stored by us and are not used for anything else. I think that is the stronger position, and it is the same as what the privacy page says. If you disagree, decide it before submitting, not after.
 
-**b) The privacy policy must cover the extension, and it does not yet.** The store needs a privacy policy URL you control. The existing page (`https://facts.sebis.net/#/legal`) is written for the website; QA already noted it does not mention the extension. Add a short section (same data: selected text, page text or screenshot, API keys; sent only to the server address the user configured; extension keeps settings in `chrome.storage.local`; no analytics) and, if you want a clean URL, a path that is not a `#` route. I have not changed the legal text: it is your operator text, and the wording needs your or a lawyer's eye. Tell me and I will draft the section.
+**b) The privacy policy must cover the extension. It now does** (section 8, "Browser-Erweiterung" / "Browser extension": German is binding, English a courtesy translation; the rights section became 9). The text is a template like the rest of the page and wants a qualified reader. Original note: The store needs a privacy policy URL you control. The existing page (`https://facts.sebis.net/#/legal`) is written for the website; QA already noted it does not mention the extension. Add a short section (same data: selected text, page text or screenshot, API keys; sent only to the server address the user configured; extension keeps settings in `chrome.storage.local`; no analytics) and, if you want a clean URL, a path that is not a `#` route. I have not changed the legal text: it is your operator text, and the wording needs your or a lawyer's eye. Tell me and I will draft the section.
 
 ## 3. Listing fields (draft, English; German below)
 
@@ -113,7 +115,7 @@ _(The dashboard has a fixed list of data types and three certifications; check t
 
 **Limited Use statement** (for the field or the privacy policy): _The data is used only to provide the check the user asked for. It is not used for advertising, profiling or any other purpose, and it is not stored by the extension beyond the user's own settings on their device._
 
-**Privacy policy URL:** see 2b. Until the extension section exists on that page, do not submit.
+**Privacy policy URL:** see 2b. The extension section exists now (see 2b), but only after the next deploy is it live at `https://facts.sebis.net/#/legal`; do not submit before checking that page.
 
 ## 6. Review notes (for the store reviewer, a separate private field _(check)_)
 
@@ -136,7 +138,7 @@ I can render the side panel in my test Chromium, but it shows as a plain tab the
 
 Hints for the capture: use a real, public article (not a made-up one) with permission-free text; blur or avoid any real personal key in Settings (the key field is masked anyway); capture at 1280x800 browser size or crop to it; use a result you ran for real, so the verdicts are real.
 
-I can produce the two promo tiles as images from the brand icon (no browser needed) and a script that captures draft screenshots in my test browser, but I have not, because you said planning only. Say so if you want them.
+**The two promo tiles are made:** `assets/store/promo-small-440x280.png` and `assets/store/promo-marquee-1400x560.png` (8-bit PNG, no alpha, brand blue, English text; rebuild with `bash scripts/make-store-assets.sh`). Draft screenshots from my test browser are not made.
 
 ## 8. Your checklist (nothing here is done)
 

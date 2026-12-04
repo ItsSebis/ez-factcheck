@@ -33,6 +33,17 @@ afterEach(() => i18n.changeLanguage("en"));
 
 describe("disclaimer", () => {
   for (const lang of ["en", "de"] as const) {
+    it(`the closing note of a result says "not an oracle" once, in one spelling (${lang})`, async () => {
+      await i18n.changeLanguage(lang);
+      const d = doc(html(<ResultView result={result} />));
+      const limits = d.querySelector('section[aria-labelledby="lim-h"]')!;
+      const note = limits.textContent ?? "";
+      const hits = note.match(/oracle|orakel/gi) ?? [];
+      expect(hits).toHaveLength(1);
+      expect(note).not.toMatch(/Wahrheits-Orakel/);
+    });
+  }
+  for (const lang of ["en", "de"] as const) {
     it(`the result page says all three things before the first verdict (${lang})`, async () => {
       await i18n.changeLanguage(lang);
       const d = doc(html(<ResultView result={result} />));

@@ -54,7 +54,7 @@ export function LegalPage() {
   const privacyEmail = l.privacyEmail ?? l.email;
   const h2 = "mt-8 text-xl font-semibold";
   const h3 = "mt-5 font-semibold";
-  const privacyBlocks = [1, 2, 3, 4, 5, 6, 7, 8] as const;
+  const privacyBlocks = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
   return (
     <article className="mt-6 max-w-prose">
       <h2 className="text-xl font-semibold">{t("legal.title")}</h2>
@@ -118,7 +118,7 @@ export function LegalPage() {
         <section key={n}>
           <h3 className={h3}>{t(`legal.p${n}.h`)}</h3>
           <p className="mt-1">
-            {n === 1 || n === 8
+            {n === 1 || n === 9
               ? t(`legal.p${n}.t`, { name: l.operatorName, address, email: privacyEmail })
               : t(`legal.p${n}.t`, { hosting: l.hosting })}
           </p>

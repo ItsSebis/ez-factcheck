@@ -17,6 +17,7 @@ import {
 import { PROVIDER_PRESETS } from "@ez-factcheck/core";
 import { Intro } from "../components/Intro";
 import { ResultActions } from "../components/ResultActions";
+import { fetchServerConfig } from "../lib/web-api";
 
 type Mode = "text" | "url" | "image";
 
@@ -36,6 +37,11 @@ export function CheckPage({ settings }: { settings: Settings }) {
   const [imageProblem, setImageProblem] = useState<ImageProblemCode | null>(null);
   const [run, dispatch] = useReducer(runReducer, { status: "idle" });
   const abort = useRef<AbortController | null>(null);
+  // Link input needs a server that can fetch pages safely; Cloudflare Workers cannot.
+  const [urlInput, setUrlInput] = useState(true);
+  useEffect(() => {
+    void fetchServerConfig().then((c) => setUrlInput(c.urlInput));
+  }, []);
   const keyed = hasLlmKey(settings);
   const vision = PROVIDER_PRESETS[settings.provider].connection.supportsVision ?? false;
 
@@ -147,7 +153,7 @@ export function CheckPage({ settings }: { settings: Settings }) {
             id={`tab-${m}`}
             aria-selected={mode === m}
             aria-controls="input-panel"
-            disabled={m === "image" && !vision}
+            disabled={(m === "image" && !vision) || (m === "url" && !urlInput)}
             onClick={() => setMode(m)}
             className="rounded-t border border-b-0 border-neutral-300 px-4 py-2 aria-selected:bg-blue-600 aria-selected:text-white disabled:opacity-50 dark:border-neutral-600"
           >
@@ -156,6 +162,7 @@ export function CheckPage({ settings }: { settings: Settings }) {
         ))}
       </div>
       {!vision && <p className="mt-1 text-sm text-neutral-600">{t("warn.no_vision")}</p>}
+      {!urlInput && <p className="mt-1 text-sm text-neutral-600">{t("warn.no_url")}</p>}
       <div
         id="input-panel"
         role="tabpanel"

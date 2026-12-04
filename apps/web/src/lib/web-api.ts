@@ -3,14 +3,22 @@ import { failureFrom, type ApiFailure } from "@ez-factcheck/ui";
 
 export type ShareConfig = { enabled: boolean; maxTtlDays: number; defaultTtlDays: number };
 
-export async function fetchShareConfig(): Promise<ShareConfig> {
+export type ServerConfig = { share: ShareConfig; urlInput: boolean };
+const NO_SHARE: ShareConfig = { enabled: false, maxTtlDays: 0, defaultTtlDays: 0 };
+
+/** What this server offers. If it cannot be read, nothing optional is assumed, except link input (a failed check then explains itself). */
+export async function fetchServerConfig(): Promise<ServerConfig> {
   try {
     const res = await fetch("/api/config");
-    const body = (await res.json()) as { share?: ShareConfig };
-    return body.share ?? { enabled: false, maxTtlDays: 0, defaultTtlDays: 0 };
+    const body = (await res.json()) as { share?: ShareConfig; urlInput?: boolean };
+    return { share: body.share ?? NO_SHARE, urlInput: body.urlInput !== false };
   } catch {
-    return { enabled: false, maxTtlDays: 0, defaultTtlDays: 0 };
+    return { share: NO_SHARE, urlInput: true };
   }
+}
+
+export async function fetchShareConfig(): Promise<ShareConfig> {
+  return (await fetchServerConfig()).share;
 }
 
 export type Shared = { id: string; expiresAt: string; deleteToken: string };

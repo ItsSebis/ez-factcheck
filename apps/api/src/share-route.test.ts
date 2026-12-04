@@ -128,9 +128,15 @@ describe("share links", () => {
   it("rate-limits creation", async () => {
     const app = make({ RATE_LIMIT_PER_MIN: "1", RATE_LIMIT_BURST: "2" });
     const codes: number[] = [];
-    for (let i = 0; i < 4; i++)
-      codes.push((await app.request("/api/share", json({ result }))).status);
+    let message = "";
+    for (let i = 0; i < 4; i++) {
+      const res = await app.request("/api/share", json({ result }));
+      codes.push(res.status);
+      if (res.status === 429)
+        message = ((await res.json()) as { error: { message: string } }).error.message;
+    }
     expect(codes).toContain(429);
+    expect(message).toMatch(/^Too many share requests\./); // not "checks"
   });
 
   it("logs no content and stores no request data", async () => {

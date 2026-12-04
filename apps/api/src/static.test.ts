@@ -31,6 +31,15 @@ describe("static files", () => {
     expect(api.status).toBe(404);
     expect(((await api.json()) as { error: { kind: string } }).error.kind).toBe("not_found");
   });
+  it("a missing file is a 404, not the HTML page; app paths without an extension still fall back", async () => {
+    for (const p of ["/robots.txt", "/missing-icon.png", "/apple-touch-icon.png", "/a/b.js"]) {
+      const res = await app.request(p);
+      expect(res.status, p).toBe(404);
+      expect(res.headers.get("content-type")).toContain("text/plain");
+      expect(await res.text()).not.toContain("INDEX");
+    }
+    expect((await app.request("/legal")).status).toBe(200);
+  });
   it("cannot reach anything outside the build folder or the _ files", async () => {
     for (const p of [
       "/../../etc/passwd",

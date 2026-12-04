@@ -39,7 +39,7 @@
   "opinionKind.recommendation": "Empfehlung",
   "opinionKind.interpretation": "Deutung",
   "opinionKind.prediction": "Prognose",
-  "limits.notOracle": "EZ-Factcheck zeigt seine Arbeit und räumt Unsicherheit ein. Es ist kein Wahrheits-Orakel.",
+  "limits.notOracle": "EZ-Factcheck zeigt seine Arbeit und räumt Unsicherheit ein.",
   "stage.reading": "Text wird gelesen …",
   "stage.segmenting": "Aussagen und Meinungen werden gesucht …",
   "stage.checking": "Aussagen werden mit Quellen abgeglichen",

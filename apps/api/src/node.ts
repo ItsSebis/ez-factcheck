@@ -6,6 +6,7 @@ import { parseSourcePolicy } from "@ez-factcheck/core";
 import { createApp } from "./app.js";
 import { parseEnv } from "./env.js";
 import { createLogger } from "./request-log.js";
+import { resolveFile } from "./resolve-file.js";
 import { createSqliteStore } from "./sqlite-store.js";
 import { createNodeSafeFetch } from "./safe-fetch-node.js";
 import { staticRoute } from "./static.js";
@@ -16,12 +17,14 @@ const legalFile = process.env["LEGAL_FILE"];
 const env = parseEnv({
   ...process.env,
   ...(!process.env["LEGAL_JSON"] && legalFile
-    ? { LEGAL_JSON: readFileSync(legalFile, "utf8") }
+    ? { LEGAL_JSON: readFileSync(resolveFile(legalFile), "utf8") }
     : {}),
 });
 const policy = parseSourcePolicy(
   readFileSync(
-    env.SOURCES_FILE || new URL("../../../config/sources.yaml", import.meta.url),
+    env.SOURCES_FILE
+      ? resolveFile(env.SOURCES_FILE)
+      : new URL("../../../config/sources.yaml", import.meta.url),
     "utf8",
   ),
 );
@@ -39,7 +42,7 @@ const app = createApp(env, {
 // With WEB_DIST_DIR the same process serves the built web app (Docker); the API routes come first.
 const root = new Hono();
 root.route("/", app);
-if (env.WEB_DIST_DIR) root.route("/", staticRoute(env.WEB_DIST_DIR));
+if (env.WEB_DIST_DIR) root.route("/", staticRoute(resolveFile(env.WEB_DIST_DIR)));
 
 const server = serve(
   {

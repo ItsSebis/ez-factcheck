@@ -368,3 +368,31 @@ test("search provider Brave: chosen in settings, announced to the server, and a 
   expect(searchProviders.length).toBeGreaterThan(0);
   expect(new Set(searchProviders)).toEqual(new Set(["brave"]));
 });
+
+test("a server that cannot read links says so: the Link tab is off and a note explains it", async ({
+  page,
+}) => {
+  await page.route("**/api/config", (route) =>
+    route.fulfill({
+      json: {
+        hostedMode: false,
+        maxInputChars: 8000,
+        urlInput: false,
+        share: { enabled: true, maxTtlDays: 30, defaultTtlDays: 7 },
+      },
+    }),
+  );
+  await page.goto("/#/settings");
+  await page.getByLabel("Provider API key").fill("sk-or-v1-e2e0123456789abcdef0123456789");
+  await page.getByRole("link", { name: "Check a text" }).click();
+  await expect(page.getByRole("tab", { name: "Link" })).toBeDisabled();
+  await expect(page.getByText(/Link input is not available on this server/)).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Text" })).toBeEnabled();
+});
+
+test("the real test server offers the Link tab", async ({ page }) => {
+  await page.goto("/#/settings");
+  await page.getByLabel("Provider API key").fill("sk-or-v1-e2e0123456789abcdef0123456789");
+  await page.getByRole("link", { name: "Check a text" }).click();
+  await expect(page.getByRole("tab", { name: "Link" })).toBeEnabled();
+});
