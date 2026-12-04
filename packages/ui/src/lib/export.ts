@@ -82,7 +82,7 @@ export function toMarkdown(result: Result, t: T, pageUrl?: string): string {
       "",
     );
   }
-  out.push(`_${t("limits.notOracle")}_`);
+  out.push(`_${t("limits.notOracle")} ${t("disclaimer.short")}_`);
   if (pageUrl) out.push("", `${pageUrl}`);
   return out.join("\n") + "\n";
 }

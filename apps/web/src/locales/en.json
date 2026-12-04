@@ -168,5 +168,11 @@
   "legal.p7.t": "Your keys and settings are kept in your browser: in this tab only, unless you choose to remember them on this device. There are no cookies for tracking, no analytics and no advertising. You can remove the keys in the settings at any time.",
   "legal.p8.h": "8. Your rights",
   "legal.p8.t": "You have the right of access, rectification, erasure, restriction of processing, data portability and objection (Art. 15 to 21 GDPR), and the right to complain to a data protection supervisory authority. Write to: {{email}}.",
-  "footer.label": "Footer"
+  "footer.label": "Footer",
+  "about.resp.h": "Responsibility and disclaimer",
+  "about.resp.4": "Quoted sources are shown so you can check them. Being on the source list does not mean the operator vouches for a page, and the operator does not control what those pages say or whether they change later.",
+  "about.resp.5": "Costs for the model and search providers are billed to you by them. The operator has no influence on prices or on what these providers do with the text.",
+  "legal.disclaimer": "Disclaimer (Haftungsausschluss)",
+  "legal.disclaimer.content": "Third-party content and links",
+  "legal.disclaimer.content.t": "Pages quoted or linked in a result belong to third parties. Their operators are responsible for their content. The operator of this server has no influence on it and checks it only to the extent described in the source policy; a link or quote is not an endorsement. This does not limit liability that cannot be excluded by law."
 }

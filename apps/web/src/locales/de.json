@@ -168,5 +168,11 @@
   "legal.p7.t": "Ihre Schlüssel und Einstellungen werden in Ihrem Browser gehalten: nur in diesem Tab, es sei denn, Sie wählen, sie auf diesem Gerät zu merken. Es gibt keine Cookies zum Tracking, keine Analyse und keine Werbung. Sie können die Schlüssel jederzeit in den Einstellungen entfernen.",
   "legal.p8.h": "8. Ihre Rechte",
   "legal.p8.t": "Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO) sowie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde. Schreiben Sie an: {{email}}.",
-  "footer.label": "Fußbereich"
+  "footer.label": "Fußbereich",
+  "about.resp.h": "Verantwortung und Haftungsausschluss",
+  "about.resp.4": "Zitierte Quellen werden gezeigt, damit du sie prüfen kannst. Dass eine Seite auf der Quellenliste steht, heißt nicht, dass der Betreiber für sie einsteht, und der Betreiber hat keinen Einfluss darauf, was dort steht oder ob es sich später ändert.",
+  "about.resp.5": "Die Kosten für Modell- und Suchanbieter stellen dir diese selbst in Rechnung. Der Betreiber hat weder auf die Preise noch darauf Einfluss, was diese Anbieter mit dem Text tun.",
+  "legal.disclaimer": "Haftungsausschluss (Disclaimer)",
+  "legal.disclaimer.content": "Inhalte und Links Dritter",
+  "legal.disclaimer.content.t": "Seiten, die in einem Ergebnis zitiert oder verlinkt werden, gehören Dritten. Für deren Inhalte sind die jeweiligen Betreiber verantwortlich. Der Betreiber dieses Servers hat keinen Einfluss darauf und prüft sie nur in dem Umfang, den die Quellenrichtlinie beschreibt; ein Link oder Zitat ist keine Empfehlung. Eine gesetzlich nicht ausschließbare Haftung bleibt unberührt."
 }

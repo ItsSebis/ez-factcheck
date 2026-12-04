@@ -1,5 +1,6 @@
 import type { CheckEvent } from "@ez-factcheck/core";
 import {
+  Disclaimer,
   ResultView,
   SettingsForm,
   SourceCard,
@@ -186,6 +187,7 @@ function SettingsView({
         onForget={onForget}
         baseUrl={env.server}
         keysAlwaysRemembered
+        disclaimerHref={`${env.server}/#/about`}
       />
       <p className="mt-4 text-sm text-neutral-700 dark:text-neutral-300">{t("ext.privacy")}</p>
     </section>
@@ -331,6 +333,12 @@ function CheckView({
           {t("ext.check.screenshot")}
         </button>
       </div>
+
+      {run.status !== "done" && (
+        <div className="mt-3">
+          <Disclaimer variant="compact" href={`${env.server}/#/about`} />
+        </div>
+      )}
 
       <div aria-live="polite" className="mt-3">
         {problem && (

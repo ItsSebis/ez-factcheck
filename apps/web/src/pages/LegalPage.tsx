@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Disclaimer } from "@ez-factcheck/ui";
 import { fetchLegal, type Legal } from "../lib/web-api";
 
 /** A mailto link only for something that looks like a plain address; anything else is shown as text. */
@@ -99,6 +100,13 @@ export function LegalPage() {
           <p className="mt-1">{l.vatId}</p>
         </>
       )}
+
+      <h2 id="disclaimer" className={h2}>
+        {t("legal.disclaimer")}
+      </h2>
+      <Disclaimer variant="list" />
+      <h3 className={h3}>{t("legal.disclaimer.content")}</h3>
+      <p className="mt-1">{t("legal.disclaimer.content.t")}</p>
 
       <h2 id="privacy" className={h2}>
         {t("legal.privacy")}

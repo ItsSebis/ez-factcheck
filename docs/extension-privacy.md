@@ -10,6 +10,12 @@ Check the claims in text you select, a page you are reading or a screenshot of t
 
 Check claims in selected text, a page or a screenshot against reliable sources. Bring your own API key; nothing is stored.
 
+## Disclaimer for the long description
+
+Add this paragraph to the listing's long description (the panel itself shows the same message before and after every check):
+
+> Results are produced by an AI model and a search service that you choose and pay for with your own API keys. The extension's authors and the server's operator accept no responsibility or liability, to the extent permitted by law, for the accuracy of any AI-generated verdict or for third-party sources. This is not a truth oracle: results can be wrong or out of date.
+
 ## Permission justifications
 
 | Permission               | Why it is needed                                                                                                                                                              |

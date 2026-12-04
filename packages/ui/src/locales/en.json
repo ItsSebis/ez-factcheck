@@ -117,5 +117,11 @@
   "error.busy": "The server is busy right now. Try again in a minute.",
   "error.not_found": "The server does not know this request.",
   "error.internal": "Something went wrong on the server. Try again later.",
-  "error.timeout_check": "The check took too long and was stopped."
+  "error.timeout_check": "The check took too long and was stopped.",
+  "disclaimer.title": "Please read: how far to trust this result",
+  "disclaimer.providers": "The verdicts are produced by an AI model and a web search service that you chose and pay for with your own API keys. EZ-Factcheck does not run these services and does not control what they answer or which pages they find.",
+  "disclaimer.liability": "To the extent permitted by law, the operator of this server and the authors of EZ-Factcheck accept no responsibility or liability for the accuracy, completeness or timeliness of any AI-generated verdict, explanation or grade, or for the content of the third-party sources quoted here.",
+  "disclaimer.oracle": "This is not a truth oracle. Results can be wrong or out of date. Use them as a starting point, read the quoted sources yourself, and do not rely on them alone for decisions that matter.",
+  "disclaimer.short": "AI-generated with your own provider keys, without warranty. Not a truth oracle: results can be wrong.",
+  "disclaimer.link": "Full disclaimer"
 }

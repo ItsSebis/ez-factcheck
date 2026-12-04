@@ -83,6 +83,8 @@ test("first start asks for setup; settings and keys persist on this device, neve
 
   await configure(panel);
   await expect(panel.getByRole("button", { name: "Check this page" })).toBeVisible();
+  // Before any result the panel already says what the results are and are not.
+  await expect(panel.getByRole("note").filter({ hasText: "without warranty" })).toBeVisible();
   // There is no "this tab only" choice: the extension always keeps keys on the device.
   await panel.getByRole("button", { name: "Settings" }).click();
   await expect(panel.getByLabel(/Remember my keys/)).toHaveCount(0);
@@ -92,6 +94,7 @@ test("first start asks for setup; settings and keys persist on this device, neve
   const again = await openPanel();
   await expect(again.getByRole("button", { name: "Check this page" })).toBeVisible();
   await again.getByRole("button", { name: "Settings" }).click();
+  await expect(again.getByRole("note").filter({ hasText: "without warranty" })).toBeVisible();
   await expect(again.getByLabel("Provider API key")).toHaveValue(LLM_KEY);
   await expect(again.getByLabel("EZ-Factcheck server address")).toHaveValue(BASE);
 
@@ -115,6 +118,11 @@ test("checks a whole article page: only the article's text goes in, not the navi
     timeout: 30_000,
   });
   await expect(panel.getByText("Arbeitsmarkt: Zahlen und Streit").first()).toBeVisible();
+  // The result carries the full disclaimer, in the language of the checked text (German here).
+  const notice = panel.getByRole("region", { name: /Bitte lesen/ });
+  await expect(notice).toContainText("eigenen API-Schlüsseln");
+  await expect(notice).toContainText("keine Haftung");
+  await expect(notice).toContainText("kein Wahrheitsorakel");
   await expect(panel.getByText(`${BASE}/fixture/article`)).toBeVisible();
   const originalText = await panel.getByRole("region", { name: /Originaltext/ }).innerText();
   expect(originalText).toContain("Die Arbeitslosenquote lag 2023");

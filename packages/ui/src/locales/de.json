@@ -117,5 +117,11 @@
   "error.busy": "Der Server ist gerade ausgelastet. Versuchen Sie es in einer Minute erneut.",
   "error.not_found": "Der Server kennt diese Anfrage nicht.",
   "error.internal": "Auf dem Server ist etwas schiefgelaufen. Versuchen Sie es später erneut.",
-  "error.timeout_check": "Die Prüfung hat zu lange gedauert und wurde abgebrochen."
+  "error.timeout_check": "Die Prüfung hat zu lange gedauert und wurde abgebrochen.",
+  "disclaimer.title": "Bitte lesen: wie weit man diesem Ergebnis trauen kann",
+  "disclaimer.providers": "Die Urteile stammen von einem KI-Modell und einem Websuche-Dienst, die du selbst ausgewählt hast und mit deinen eigenen API-Schlüsseln bezahlst. EZ-Factcheck betreibt diese Dienste nicht und hat keinen Einfluss darauf, was sie antworten oder welche Seiten sie finden.",
+  "disclaimer.liability": "Soweit gesetzlich zulässig, übernehmen der Betreiber dieses Servers und die Autoren von EZ-Factcheck keine Verantwortung und keine Haftung für die Richtigkeit, Vollständigkeit und Aktualität von KI-erzeugten Urteilen, Erklärungen oder Noten sowie für die Inhalte der hier zitierten Quellen Dritter.",
+  "disclaimer.oracle": "Das ist kein Wahrheitsorakel. Ergebnisse können falsch oder veraltet sein. Nimm sie als Ausgangspunkt, lies die zitierten Quellen selbst und verlasse dich bei wichtigen Entscheidungen nicht allein darauf.",
+  "disclaimer.short": "KI-erzeugt, mit deinen eigenen Anbieter-Schlüsseln, ohne Gewähr. Kein Wahrheitsorakel: Ergebnisse können falsch sein.",
+  "disclaimer.link": "Ganzer Haftungsausschluss"
 }

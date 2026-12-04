@@ -141,7 +141,8 @@ export function drawCard(canvas: HTMLCanvasElement, result: Result, t: T): void 
 
   ctx.fillStyle = "#525252";
   ctx.font = font(20, 400);
-  ctx.fillText(t("limits.notOracle"), pad, H - 44);
+  const note = wrapLines(measure(20, 400), t("disclaimer.short"), W - 2 * pad, 2);
+  note.forEach((line, i) => ctx.fillText(line, pad, H - 70 + i * 26));
 }
 
 export function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {

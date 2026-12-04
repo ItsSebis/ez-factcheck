@@ -1,5 +1,6 @@
 // Shared by the web app and the browser extension: the result view, the settings form, the check
 // API client, and the pure helpers behind them. Source-only package, like core.
+export { Disclaimer } from "./components/Disclaimer";
 export { ResultView } from "./components/ResultView";
 export { SourceCard } from "./components/SourceCard";
 export { SettingsForm } from "./components/SettingsForm";

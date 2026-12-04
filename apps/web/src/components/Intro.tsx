@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { Disclaimer } from "@ez-factcheck/ui";
 
 /** Landing text on the check page: what the tool does in three steps, and where to read the limits. */
 export function Intro() {
@@ -13,6 +14,9 @@ export function Intro() {
         <li>{t("intro.step2")}</li>
         <li>{t("intro.step3")}</li>
       </ol>
+      <div className="mt-3">
+        <Disclaimer variant="compact" href="#/about" />
+      </div>
       <p className="mt-2">
         <a className="text-blue-800 underline dark:text-blue-300" href="#/about">
           {t("intro.more")}

@@ -35,6 +35,19 @@ test("settings, check, export, share, open the link elsewhere, delete it", async
   ).toContainText("Wahr");
   await expect(page.getByRole("heading", { name: /^Meinungen/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /was es nicht kann/ })).toBeVisible();
+  // The disclaimer is on the result itself, before the first verdict, and in the checked text's language.
+  const notice = page.getByRole("region", { name: /Bitte lesen/ });
+  await expect(notice).toBeVisible();
+  await expect(notice).toContainText("eigenen API-Schlüsseln");
+  await expect(notice).toContainText("keine Haftung");
+  await expect(notice).toContainText("kein Wahrheitsorakel");
+  const [noticeY, factsY] = await Promise.all([
+    notice.evaluate((e) => e.getBoundingClientRect().top + scrollY),
+    page
+      .getByRole("heading", { name: /Tatsachenaussagen/ })
+      .evaluate((e) => e.getBoundingClientRect().top + scrollY),
+  ]);
+  expect(noticeY).toBeLessThan(factsY);
 
   // Markdown, JSON and the image card.
   await page.getByRole("button", { name: "Als Markdown kopieren" }).click();
@@ -116,6 +129,30 @@ test("About page states the limits, in both languages", async ({ page }) => {
   await expect(page.getByText(/not a truth oracle/).first()).toBeVisible();
   await page.getByRole("button", { name: "de", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Grenzen" })).toBeVisible();
+});
+
+test("the disclaimer is on the landing page, settings, About and the legal page, in both languages", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByRole("note").filter({ hasText: "Not a truth oracle" })).toBeVisible();
+  await page.goto("/#/settings");
+  await expect(page.getByRole("note").filter({ hasText: "without warranty" })).toBeVisible();
+  await page.goto("/#/about");
+  await expect(page.getByRole("heading", { name: "Responsibility and disclaimer" })).toBeVisible();
+  await expect(page.getByText(/no responsibility or liability/)).toBeVisible();
+  await page.goto("/#/legal");
+  await expect(
+    page.getByRole("heading", { name: /Disclaimer \(Haftungsausschluss\)/ }),
+  ).toBeVisible();
+  await expect(page.getByText(/no responsibility or liability/)).toBeVisible();
+  await page.getByRole("button", { name: "de", exact: true }).click();
+  await expect(page.getByRole("heading", { name: /Haftungsausschluss/ })).toBeVisible();
+  await expect(page.getByText(/keine Verantwortung und keine Haftung/)).toBeVisible();
+  await page.goto("/#/about");
+  await expect(
+    page.getByRole("heading", { name: "Verantwortung und Haftungsausschluss" }),
+  ).toBeVisible();
 });
 
 test("a screenshot is picked, read and checked", async ({ page }) => {

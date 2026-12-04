@@ -1,6 +1,7 @@
 import type { Result } from "@ez-factcheck/core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Disclaimer } from "./Disclaimer";
 import { Facts } from "./Facts";
 import { Grades } from "./Grades";
 import { HighlightedText } from "./HighlightedText";
@@ -37,6 +38,7 @@ export function ResultView({
 
   return (
     <article>
+      <Disclaimer variant="box" />
       <p className="mt-6 text-lg">{result.summary}</p>
       <Grades grades={result.grades} />
       <HighlightedText result={result} activeId={activeId} onSelect={select} />
@@ -55,7 +57,7 @@ export function ResultView({
           ))}
         </ul>
         <p className="mt-3 text-xs text-neutral-600 dark:text-neutral-300">
-          {t("limits.notOracle")}
+          {t("limits.notOracle")} {t("disclaimer.short")}
         </p>
         <p className="no-print mt-1 text-sm">
           <a

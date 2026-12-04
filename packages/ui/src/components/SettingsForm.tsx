@@ -2,6 +2,7 @@ import { PROVIDER_PRESETS, type ModelRole } from "@ez-factcheck/core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { testKey, type TestKeyResponse } from "../lib/api";
+import { Disclaimer } from "./Disclaimer";
 import {
   DEFAULT_SETTINGS,
   PROVIDER_NAMES,
@@ -26,6 +27,7 @@ export function SettingsForm({
   onForget,
   baseUrl = "",
   keysAlwaysRemembered = false,
+  disclaimerHref,
 }: {
   settings: Settings;
   onChange: (s: Settings) => void;
@@ -34,6 +36,8 @@ export function SettingsForm({
   baseUrl?: string;
   /** The extension keeps keys in its own storage on this device, so the "remember" choice is not offered. */
   keysAlwaysRemembered?: boolean;
+  /** Where "full disclaimer" leads. */
+  disclaimerHref?: string;
 }) {
   const { t } = useTranslation();
   const [test, setTest] = useState<TestState>({ status: "idle" });
@@ -60,6 +64,9 @@ export function SettingsForm({
         {t("settings.title")}
       </h2>
       <p className="mt-1 text-neutral-600 dark:text-neutral-300">{t("settings.intro")}</p>
+      <div className="mt-2">
+        <Disclaimer variant="compact" href={disclaimerHref} />
+      </div>
 
       <div className="mt-4">
         <label htmlFor="provider" className="font-medium">

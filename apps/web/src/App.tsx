@@ -99,7 +99,12 @@ export function App() {
 
         {route === "check" && <CheckPage settings={settings} />}
         {route === "settings" && (
-          <SettingsForm settings={settings} onChange={update} onForget={forgetKeys} />
+          <SettingsForm
+            settings={settings}
+            onChange={update}
+            onForget={forgetKeys}
+            disclaimerHref="#/about"
+          />
         )}
         {route === "samples" && <SamplesPage />}
         {route === "legal" && <LegalPage />}
