@@ -21,3 +21,4 @@ playwright-report/
 *.db
 *.db-wal
 *.db-shm
+config/legal.json

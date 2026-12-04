@@ -7,7 +7,7 @@ services:
   ez-factcheck:
     # Published image: replace OWNER with the GitHub account that publishes it, or set EZFC_IMAGE.
     # To build locally instead: remove the image line and uncomment `build: .`
-    image: ${EZFC_IMAGE:-ghcr.io/OWNER/ez-factcheck:latest}
+    image: ${EZFC_IMAGE:-ghcr.io/itssebis/ez-factcheck:latest}
     # build: .
     restart: unless-stopped
     ports:

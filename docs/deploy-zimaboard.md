@@ -10,7 +10,7 @@ ZimaOS and CasaOS run apps as Docker containers and can import a compose file. E
 
 1. Open the dashboard, then the App Store, then **Custom Install** (the "+" button), then **Import**.
 2. Paste the content of `deploy/zimaos-compose.yml`.
-3. Before you install, replace `ghcr.io/OWNER/ez-factcheck:latest` with the real image name (the GitHub account or organisation that publishes it).
+3. Before you install, the image is `ghcr.io/itssebis/ez-factcheck:latest`.
 4. Install. The app appears on the dashboard and opens `http://<zimaboard>:8788`.
 
 The data folder `/DATA/AppData/ez-factcheck/data` holds share links and the suggestion queue. The image supports `linux/amd64` and `linux/arm64`, so it runs on a ZimaBoard (x86-64) and on ARM boards.
