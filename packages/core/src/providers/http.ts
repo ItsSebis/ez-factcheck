@@ -1,4 +1,4 @@
-import { ProviderError, redactSecrets } from "./types.js";
+import { ProviderError, RequestLimitError, redactSecrets } from "./types.js";
 
 export type FetchLike = typeof fetch;
 
@@ -79,6 +79,8 @@ async function requestJson(args: {
       signal: AbortSignal.timeout(args.timeoutMs),
     });
   } catch (e) {
+    if (e instanceof RequestLimitError)
+      throw new ProviderError("request_limit", args.provider, e.message, { cause: e });
     const timedOut = isTimeout(e);
     throw new ProviderError(
       timedOut ? "timeout" : "network",

@@ -101,6 +101,11 @@ describe("summary and limitations", () => {
     ).toContain("For example: „x“");
     expect(limitations({ ...none, unlocated: 2 }, "en").join(" ")).not.toContain("For example");
   });
+  it("explains a stop by the server's outgoing-request limit, in both languages", () => {
+    const f = { ...none, stopped: 4, stoppedBecause: "request_limit" as const };
+    expect(limitations(f, "en")[0]).toContain("outgoing requests per check");
+    expect(limitations(f, "de")[0]).toContain("ausgehender Anfragen");
+  });
   it("lists each problem", () => {
     const l = limitations(
       {

@@ -54,6 +54,7 @@
   "error.generic": "Die Prüfung ist fehlgeschlagen.",
   "error.invalid_key": "Der Anbieter hat den Schlüssel abgelehnt. Prüfen Sie, ob er stimmt und aktiv ist.",
   "error.quota_exhausted": "Das Konto hat kein Guthaben oder Kontingent mehr.",
+  "error.request_limit": "Der Server hat das Limit für ausgehende Anfragen pro Prüfung erreicht. Prüfe einen kürzeren Text.",
   "error.rate_limited": "Der Anbieter begrenzt gerade die Anfragen. Versuchen Sie es in einer Minute erneut.",
   "error.model_not_found": "Der Anbieter kennt dieses Modell nicht. Prüfen Sie den Modellnamen in den Einstellungen.",
   "error.unsupported_structured_output": "Dieses Modell kann keine strukturierte Ausgabe liefern. Wählen Sie ein anderes.",

@@ -64,3 +64,9 @@ What I recommend (not done, your call): add 3–5 full-length real speeches or d
 - Verified with the real model: segmentation of the whole speech (locate: 14 → 0–3 legitimately paraphrased), the opinion-analysis failure and its fix, and a full local check with Brave after the prompt changes (15 claims, no wrong decisive verdict, but also many claims ending "no source on the list found" and 5 withdrawn by the judge: more cautious, less coverage; the speech's local-news claims are not on the source list).
 - Unit tests: locate, limitations, opinion batches, fetch limiter.
 - **Not verified:** the network-error fix on Cloudflare Workers (needs a deploy), the new golden cases through `run.ts`, and whether the stricter prompts cost real-world coverage on the golden set (not rerun: Tavily key exhausted).
+
+## Update: the network errors were Cloudflare's subrequest limit (found on the live site after v0.1.3)
+
+The first hypothesis (too many simultaneous connections) was wrong. With the new error messages, the live site showed `Too many subrequests by single Worker invocation`: 5 to 7 of 15 claims failed in two live runs. A check makes about 100 outgoing calls; Workers allow 50 per invocation on the Free plan (1000 on Paid by default). The 5-at-a-time cap does not help with this and stays only as a harmless guard.
+
+Fix: the Worker now counts outgoing requests per incoming request (AsyncLocalStorage, `nodejs_als` flag) against `WORKER_SUBREQUEST_LIMIT` (default 45, set in `wrangler.jsonc`; raise it on the Paid plan). Over the limit, a call fails with a new error kind `request_limit`, the run stops like a quota stop, keeps what it finished, and the limitations say so. Verified in a local Workers runtime (`wrangler dev`, limit 25): 13 claims stopped with the clear message. **Not yet verified on facts.sebis.net** (needs a tag). It does not make long checks complete on the Free plan; Workers Paid does.

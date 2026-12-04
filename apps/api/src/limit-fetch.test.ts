@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { RequestLimitError } from "@ez-factcheck/core";
 import { limitFetch } from "./limit-fetch.js";
 
 describe("limitFetch", () => {
@@ -28,5 +29,23 @@ describe("limitFetch", () => {
     const f = limitFetch(inner, 1);
     await expect(f("https://x.test/")).rejects.toThrow("fetch failed");
     expect(await (await f("https://x.test/")).text()).toBe("fine");
+  });
+  it("fails with RequestLimitError once the allowance is used, without calling out", async () => {
+    let calls = 0;
+    const inner = (async () => {
+      calls++;
+      return new Response("ok");
+    }) as typeof fetch;
+    const a = { used: 0, limit: 2 };
+    const f = limitFetch(inner, 5, () => a);
+    await f("https://x.test/");
+    await f("https://x.test/");
+    await expect(f("https://x.test/")).rejects.toBeInstanceOf(RequestLimitError);
+    expect(calls).toBe(2);
+  });
+  it("does not count outside a request", async () => {
+    const inner = (async () => new Response("ok")) as typeof fetch;
+    const f = limitFetch(inner, 5, () => undefined);
+    for (let i = 0; i < 5; i++) await f("https://x.test/");
   });
 });

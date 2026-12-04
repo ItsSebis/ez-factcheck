@@ -8,6 +8,8 @@
   "name": "ez-factcheck",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
+  // AsyncLocalStorage: counts outgoing requests per incoming request (src/worker.ts).
+  "compatibility_flags": ["nodejs_als"],
   // The source list is a text file imported by the Worker.
   "rules": [{ "type": "Text", "globs": ["**/*.yaml"], "fallthrough": true }],
   // The web app is served as static assets. The Worker runs for /api/* and for paths that look like
@@ -26,6 +28,9 @@
   "routes": [{ "pattern": "facts.sebis.net", "custom_domain": true }],
   "vars": {
     "HOSTED_MODE": "false",
+    // Outgoing requests one check may make (Workers limit them per invocation): 50 on the Free plan,
+    // 1000 by default on Paid. Keep a margin. With Paid, raise this (and see "limits" in the Wrangler docs).
+    "WORKER_SUBREQUEST_LIMIT": "45",
     // "SHARE_MAX_TTL_DAYS": "30"
     // "SUGGEST_SOURCES": "false"
   },

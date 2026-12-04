@@ -111,7 +111,7 @@ export function splitIntoChunks(text: string, max: number): Span[] {
 }
 
 type ReasoningEffort = "minimal" | "low" | "medium" | "high";
-const FATAL: ReadonlySet<string> = new Set(["invalid_key", "quota_exhausted"]);
+const FATAL: ReadonlySet<string> = new Set(["invalid_key", "quota_exhausted", "request_limit"]);
 
 async function segmentChunk(
   llm: LLMProvider,

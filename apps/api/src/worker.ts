@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { parseSourcePolicy } from "@ez-factcheck/core";
 import type { Hono } from "hono";
 import { createApp } from "./app.js";
@@ -25,6 +26,15 @@ type WorkerEnv = Record<string, unknown> & {
 
 let app: Hono | undefined;
 
+/**
+ * Outgoing requests made so far by the incoming request being handled. Workers allow a fixed number
+ * per invocation (50 on the Free plan, 1000 on Paid by default); one check makes about 100, so a long
+ * text ran into the limit and some claims failed at random. Counting here lets the check stop with a
+ * clear message and keep what it finished. Needs the `nodejs_als` compatibility flag.
+ */
+const requests = new AsyncLocalStorage<{ used: number; limit: number }>();
+const DEFAULT_SUBREQUEST_LIMIT = 45;
+
 function build(env: WorkerEnv): Hono {
   // Settings are plain strings (vars and secrets); bindings such as KV are objects and are skipped.
   const strings: Record<string, string> = {};
@@ -35,7 +45,7 @@ function build(env: WorkerEnv): Hono {
     policy: parseSourcePolicy(sourcesYaml),
     logger: createLogger(),
     // At most 6 connections may be open at once on Workers; stay under it (see limit-fetch.ts).
-    fetch: limitFetch(globalThis.fetch.bind(globalThis)),
+    fetch: limitFetch(globalThis.fetch.bind(globalThis), 5, () => requests.getStore()),
     ...(store ? { store, suggestStore: store } : {}),
     // Cloudflare sets this header itself and overwrites a value sent by the visitor.
     socketAddress: (c) => c.req.header("cf-connecting-ip"),
@@ -50,7 +60,11 @@ export default {
       const res = await env.ASSETS.fetch(request);
       return isMissingFile(pathname, res) ? notFound() : res;
     }
-    app ??= build(env);
-    return app.fetch(request, env, ctx as never);
+    const handler = (app ??= build(env));
+    // WORKER_SUBREQUEST_LIMIT: set it to what your plan allows, less a margin for storage calls.
+    const configured = Number(env["WORKER_SUBREQUEST_LIMIT"]);
+    const limit =
+      Number.isInteger(configured) && configured > 0 ? configured : DEFAULT_SUBREQUEST_LIMIT;
+    return requests.run({ used: 0, limit }, () => handler.fetch(request, env, ctx as never));
   },
 };

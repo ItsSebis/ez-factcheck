@@ -94,7 +94,9 @@ export type ProviderErrorKind =
   | "invalid_output"
   | "timeout"
   | "network"
-  | "server";
+  | "server"
+  /** The host environment refused more outgoing requests (Cloudflare Workers subrequest limit). */
+  | "request_limit";
 
 const RETRYABLE: ReadonlySet<ProviderErrorKind> = new Set([
   "rate_limited",
@@ -102,6 +104,11 @@ const RETRYABLE: ReadonlySet<ProviderErrorKind> = new Set([
   "network",
   "server",
 ]);
+
+/** Thrown by a fetch wrapper that has used up the host's outgoing-request allowance for this check. */
+export class RequestLimitError extends Error {
+  override readonly name = "RequestLimitError";
+}
 
 /** Typed provider failure. Messages are redacted: they never contain the API key. */
 export class ProviderError extends Error {

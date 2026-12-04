@@ -164,7 +164,7 @@ export type LimitationFacts = {
   stopped: number;
   /** Search engines (behind a SearXNG instance) that did not answer during the check. */
   searchDegraded?: readonly string[];
-  stoppedBecause?: "quota_exhausted" | "invalid_key";
+  stoppedBecause?: "quota_exhausted" | "invalid_key" | "request_limit";
   overCap: number;
   /** Pieces of a long text that could not be read by the model. */
   failedChunks: number;
@@ -217,13 +217,17 @@ export function limitations(f: LimitationFacts, lang: Language): string[] {
     );
   if (f.stopped > 0)
     out.push(
-      f.stoppedBecause === "invalid_key"
+      f.stoppedBecause === "request_limit"
         ? de
-          ? `${f.stopped} Aussage(n) nicht geprüft: Ein Anbieter hat den Schlüssel mitten in der Prüfung abgelehnt. Gezeigt ist, was bis dahin fertig war.`
-          : `${f.stopped} claim(s) not checked: a provider rejected the key part-way through. What is shown was finished before that.`
-        : de
-          ? `${f.stopped} Aussage(n) nicht geprüft: Bei einem Anbieter ist das Guthaben oder Kontingent aufgebraucht. Gezeigt ist, was bis dahin fertig war.`
-          : `${f.stopped} claim(s) not checked: a provider has no credit or quota left. What is shown was finished before that.`,
+          ? `${f.stopped} Aussage(n) nicht geprüft: Der Server darf pro Prüfung nur eine begrenzte Zahl ausgehender Anfragen stellen und hat sie aufgebraucht. Gezeigt ist, was bis dahin fertig war. Prüfe einen kürzeren Text oder weniger Aussagen auf einmal.`
+          : `${f.stopped} claim(s) not checked: the server may make only a limited number of outgoing requests per check and used them all. What is shown was finished before that. Check a shorter text, or fewer claims at once.`
+        : f.stoppedBecause === "invalid_key"
+          ? de
+            ? `${f.stopped} Aussage(n) nicht geprüft: Ein Anbieter hat den Schlüssel mitten in der Prüfung abgelehnt. Gezeigt ist, was bis dahin fertig war.`
+            : `${f.stopped} claim(s) not checked: a provider rejected the key part-way through. What is shown was finished before that.`
+          : de
+            ? `${f.stopped} Aussage(n) nicht geprüft: Bei einem Anbieter ist das Guthaben oder Kontingent aufgebraucht. Gezeigt ist, was bis dahin fertig war.`
+            : `${f.stopped} claim(s) not checked: a provider has no credit or quota left. What is shown was finished before that.`,
     );
   if (f.searchDegraded && f.searchDegraded.length > 0) {
     const names = f.searchDegraded.join(", ");

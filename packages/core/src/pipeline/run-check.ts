@@ -147,7 +147,11 @@ export type CheckEvent =
       };
     };
 
-const FATAL_KINDS: ReadonlySet<ProviderErrorKind> = new Set(["invalid_key", "quota_exhausted"]);
+const FATAL_KINDS: ReadonlySet<ProviderErrorKind> = new Set([
+  "invalid_key",
+  "quota_exhausted",
+  "request_limit",
+]);
 
 /** Errors that make every further call pointless: stop the whole run. */
 function isFatal(e: unknown): e is ProviderError {
@@ -678,7 +682,10 @@ async function* pipeline(
     searxngFailed: searxFailed,
     stopped: kinds("stopped"),
     searchDegraded: [...new Set(outcomes.flatMap((o) => o.degraded ?? []))],
-    ...(stopped && (stopped.kind === "quota_exhausted" || stopped.kind === "invalid_key")
+    ...(stopped &&
+    (stopped.kind === "quota_exhausted" ||
+      stopped.kind === "invalid_key" ||
+      stopped.kind === "request_limit")
       ? { stoppedBecause: stopped.kind }
       : {}),
     overCap: seg.droppedOverCap,
