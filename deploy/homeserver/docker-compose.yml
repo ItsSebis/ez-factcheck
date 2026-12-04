@@ -1,0 +1,62 @@
+# EZ-Factcheck on your own hardware, public through a Cloudflare Tunnel (no open ports).
+# Guide: docs/deploy-homeserver-tunnel.md. Run ./preflight.sh first, then:  docker compose up -d
+#
+# The app has no published port: only the tunnel container can reach it, over the private
+# network below. Visitors -> Cloudflare -> tunnel (outbound connection from here) -> the app.
+name: ez-factcheck-home
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" } # Docker keeps logs forever by default
+services:
+  ez-factcheck:
+    # Pin a version for a rollback you can name, e.g. EZFC_IMAGE=ghcr.io/itssebis/ez-factcheck:0.1.4
+    image: ${EZFC_IMAGE:-ghcr.io/itssebis/ez-factcheck:latest}
+    restart: unless-stopped
+    expose:
+      - "8788"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOSTED_MODE: "false" # visitors bring their own keys
+      # One proxy in front: the tunnel. The visitor's address is taken from X-Forwarded-For; without
+      # this every visitor would share one rate limit. Check it as described in the guide.
+      TRUSTED_PROXY_HOPS: "1"
+      LEGAL_FILE: /app/legal.json
+    volumes:
+      - ezfc-data:/data
+      - ./legal.json:/app/legal.json:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    logging: *logging
+    networks: [ezfc]
+
+  cloudflared:
+    image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest}
+    restart: unless-stopped
+    # Locally managed tunnel: ingress comes from cloudflared/config.yml, the identity from the
+    # credentials file that `cloudflared tunnel create` wrote (see the guide).
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    volumes:
+      - ./cloudflared:/etc/cloudflared:ro
+    depends_on:
+      ez-factcheck:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    logging: *logging
+    networks: [ezfc]
+
+networks:
+  ezfc:
+
+volumes:
+  ezfc-data:

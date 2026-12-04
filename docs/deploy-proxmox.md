@@ -36,7 +36,7 @@ check.example.org {
 
 **Nginx Proxy Manager:** a proxy host for your domain to `http://<docker host>:8788`, with an SSL certificate and "Force SSL". Do not turn on "Block common exploits" body inspection or custom logging of headers.
 
-**Cloudflare Tunnel (`cloudflared`):** point the tunnel's public hostname at `http://localhost:8788`. See also `docs/deploy-cloudflare.md` if you would rather run on Workers.
+**Cloudflare Tunnel (`cloudflared`):** a ready compose stack with the tunnel is in `deploy/homeserver/` (guide: [deploy-homeserver-tunnel.md](deploy-homeserver-tunnel.md)). By hand: point the tunnel's public hostname at `http://localhost:8788`. See also `docs/deploy-cloudflare.md` if you would rather run on Workers.
 
 ### Set `TRUSTED_PROXY_HOPS`
 

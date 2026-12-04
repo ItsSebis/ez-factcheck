@@ -1,0 +1,11 @@
+# Copy to config.yml and replace TUNNEL_ID (printed by `cloudflared tunnel create ez-factcheck`).
+# The credentials file is the <TUNNEL_ID>.json that command wrote; put it in this folder.
+tunnel: TUNNEL_ID
+credentials-file: /etc/cloudflared/TUNNEL_ID.json
+
+# Do not turn on request-header logging anywhere: the headers carry visitors' API keys.
+ingress:
+  - hostname: facts.sebis.net
+    service: http://ez-factcheck:8788
+  # Required last rule: everything else gets a 404.
+  - service: http_status:404

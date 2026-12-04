@@ -25,3 +25,10 @@ config/legal.json
 
 # Chrome Web Store zip (built by pack:store)
 apps/extension/store/
+
+# Home server stack: secrets and per-host files
+deploy/homeserver/.env
+deploy/homeserver/legal.json
+deploy/homeserver/cloudflared/config.yml
+deploy/homeserver/cloudflared/*.json
+deploy/homeserver/cloudflared/cert.pem
