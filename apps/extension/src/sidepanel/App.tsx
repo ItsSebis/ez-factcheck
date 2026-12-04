@@ -194,7 +194,17 @@ function SettingsView({
   );
 }
 
-type Subject = { label: string; url?: string; note?: string };
+/**
+ * What was checked. Texts of our own are kept as keys and translated when drawn: the panel switches
+ * to the language of the checked text once the result arrives, after the subject was set.
+ */
+type Subject = {
+  /** The page's own title or address (not translated). */
+  label?: string;
+  labelKey?: "ext.check.subjectSelection" | "ext.check.subjectScreenshot";
+  url?: string;
+  truncated?: boolean;
+};
 
 function CheckView({
   env,
@@ -250,7 +260,7 @@ function CheckView({
       if (!configured) return;
       start(
         { text: job.text },
-        { label: t("ext.check.subjectSelection"), ...(job.pageUrl ? { url: job.pageUrl } : {}) },
+        { labelKey: "ext.check.subjectSelection", ...(job.pageUrl ? { url: job.pageUrl } : {}) },
       );
     };
     void chrome.storage.session.get(JOB_KEY).then((r) => take(r[JOB_KEY]));
@@ -265,7 +275,7 @@ function CheckView({
     setProblem(null);
     const r = await readSelection();
     if (!r.ok) return fail(r.problem);
-    start({ text: r.value }, { label: t("ext.check.subjectSelection") });
+    start({ text: r.value }, { labelKey: "ext.check.subjectSelection" });
   };
   const checkPage = async () => {
     setProblem(null);
@@ -276,7 +286,7 @@ function CheckView({
       {
         label: r.value.title || r.value.url,
         ...(r.value.url ? { url: r.value.url } : {}),
-        ...(r.value.truncated ? { note: t("ext.check.pageTruncated") } : {}),
+        ...(r.value.truncated ? { truncated: true } : {}),
       },
     );
   };
@@ -284,7 +294,7 @@ function CheckView({
     setProblem(null);
     const r = await readScreenshot();
     if (!r.ok) return fail(r.problem);
-    start(r.value, { label: t("ext.check.subjectScreenshot") }, "transcribing");
+    start(r.value, { labelKey: "ext.check.subjectScreenshot" }, "transcribing");
   };
 
   if (!configured)
@@ -373,13 +383,15 @@ function CheckView({
         <>
           {subject && (
             <p className="mt-3 text-sm">
-              <span className="font-medium">{subject.label}</span>
+              <span className="font-medium">
+                {subject.labelKey ? t(subject.labelKey) : subject.label}
+              </span>
               {subject.url && (
                 <span className="block break-all text-neutral-700 dark:text-neutral-300">
                   {subject.url}
                 </span>
               )}
-              {subject.note && <span className="block">{subject.note}</span>}
+              {subject.truncated && <span className="block">{t("ext.check.pageTruncated")}</span>}
             </p>
           )}
           {run.result.meta.source && <SourceCard source={run.result.meta.source} />}

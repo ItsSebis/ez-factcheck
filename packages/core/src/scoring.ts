@@ -11,11 +11,18 @@ export type ScoringConfig = {
   weights: Record<Verdict, number>;
   /** Below this many checkable claims, factfulness is not graded. */
   minClaimsToGrade: number;
+  /**
+   * Below this many claims with a decisive verdict (true, false, misleading), factfulness is not
+   * graded either: a text whose claims all ended "unverifiable" was not really checked, and a
+   * low grade would read as "bad" instead of "not checked".
+   */
+  minDecidedToGrade: number;
 };
 
 export const DEFAULT_SCORING: ScoringConfig = {
   weights: { true: 1, misleading: 0.5, unverifiable: 0.4, vague_guess: 0.4, false: 0 },
   minClaimsToGrade: 3,
+  minDecidedToGrade: 2,
 };
 
 const VERDICT_LABEL: Record<Language, Record<Verdict, string>> = {
@@ -49,6 +56,8 @@ export function validateScoringConfig(config: ScoringConfig): void {
     throw new Error("misleading must lie strictly between false and true");
   if (!Number.isInteger(config.minClaimsToGrade) || config.minClaimsToGrade < 1)
     throw new Error("minClaimsToGrade must be a positive integer");
+  if (!Number.isInteger(config.minDecidedToGrade) || config.minDecidedToGrade < 0)
+    throw new Error("minDecidedToGrade must be a non-negative integer");
 }
 
 /** Weighted share of credit over all claims, 0..100, with the maths spelled out in `why`. */
@@ -56,16 +65,35 @@ export function factfulnessGrade(
   verdicts: readonly Verdict[],
   lang: Language,
   config: ScoringConfig = DEFAULT_SCORING,
+  /** Claims that were never checked (no search key, limit reached, provider stopped): left out of the maths. */
+  notChecked = 0,
 ): Grade {
   const n = verdicts.length;
+  const skipped =
+    notChecked > 0
+      ? { de: ` ${notChecked} nicht geprüft.`, en: ` ${notChecked} not checked.` }
+      : { de: "", en: "" };
   if (n < config.minClaimsToGrade) {
     return {
       score: null,
       basedOn: n,
       why:
         lang === "de"
-          ? `Nur ${n} prüfbare Aussage(n): zu wenig für eine Note.`
-          : `Only ${n} checkable claim(s): too little to grade.`,
+          ? `Nur ${n} geprüfte Aussage(n): zu wenig für eine Note.${skipped.de}`
+          : `Only ${n} checked claim(s): too little to grade.${skipped.en}`,
+    };
+  }
+  const decided = verdicts.filter(
+    (v) => v === "true" || v === "false" || v === "misleading",
+  ).length;
+  if (decided < config.minDecidedToGrade) {
+    return {
+      score: null,
+      basedOn: n,
+      why:
+        lang === "de"
+          ? `Nur ${decided} von ${n} Aussagen konnten mit Quellen entschieden werden: zu wenig für eine Note.${skipped.de}`
+          : `Only ${decided} of ${n} claims could be decided with sources: too little to grade.${skipped.en}`,
     };
   }
   const w = config.weights;

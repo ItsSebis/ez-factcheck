@@ -160,6 +160,23 @@ test("checks a whole article page: only the article's text goes in, not the navi
   await article.close();
 });
 
+test("notes about what was checked follow the result's language (a long page, German text)", async () => {
+  const article = await context.newPage();
+  await article.goto(`${BASE}/fixture/long`);
+  const panel = await openConfiguredPanel(); // the panel starts in English
+  await panel.getByRole("button", { name: "Check this page" }).click();
+  await expect(panel.getByRole("heading", { name: /Tatsachenaussagen/ })).toBeVisible({
+    timeout: 30_000,
+  });
+  // The note was created while the panel was still English; it must be German now, not frozen.
+  await expect(
+    panel.getByText("Die Seite ist lang: Nur der erste Teil wurde geprüft."),
+  ).toBeVisible();
+  await expect(panel.getByText("The page is long")).toHaveCount(0);
+  await panel.close();
+  await article.close();
+});
+
 test("a selection sent from the right-click menu is checked (the job hand-over)", async () => {
   const panel = await openConfiguredPanel();
   await panel.evaluate(() =>

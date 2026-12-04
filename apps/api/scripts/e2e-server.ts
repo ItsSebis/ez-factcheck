@@ -213,6 +213,15 @@ root.get("/fixture/article", (c) =>
 <p>Gewerkschaften und Arbeitgeberverbände bewerten die Entwicklung seit Jahren sehr unterschiedlich, und auch in der Politik gehen die Einschätzungen weit auseinander, wie die Debatte im Bundestag zeigte.</p>
 </article><aside>Anzeige: Jetzt Kredit sichern!</aside><footer>Impressum Datenschutz Cookie-Einstellungen</footer></body></html>`),
 );
+// A page longer than the extension's text limit, to see the "only the first part was checked" note.
+root.get("/fixture/long", (c) =>
+  c.html(`<!doctype html><html lang="de"><head><title>Langer Bericht</title></head><body>
+<article><h1>Langer Bericht</h1><p>${CLAIM} ${OPINION}</p>${Array.from(
+    { length: 60 },
+    (_, i) =>
+      `<p>Absatz ${i + 1}: Die Zahlen werden jedes Jahr veröffentlicht und von Fachleuten unterschiedlich bewertet, weil sich Definitionen und Erhebungsmethoden von Land zu Land und von Jahr zu Jahr unterscheiden können.</p>`,
+  ).join("")}</article></body></html>`),
+);
 root.route("/", staticRoute(new URL("../../web/dist", import.meta.url).pathname));
 
 const port = Number(process.env["PORT"] ?? 8799);

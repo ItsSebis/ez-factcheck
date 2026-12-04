@@ -12,7 +12,8 @@ export type PipelineNote =
   | "unverifiable_no_search_key"
   | "unverifiable_judge_rejected"
   | "unverifiable_budget"
-  | "unverifiable_error";
+  | "unverifiable_error"
+  | "unverifiable_stopped";
 export type ClaimNote = ExplanationKey | PipelineNote;
 
 type Params = { sources: string; context: string };
@@ -44,6 +45,8 @@ const EXPLANATIONS: Record<Language, Record<ClaimNote, (p: Params) => string>> =
       "A second review found that the sources do not clearly support a verdict.",
     unverifiable_budget: () => "Not checked: the limit for this check was reached.",
     unverifiable_error: () => "Not checked because of a technical problem.",
+    unverifiable_stopped: () =>
+      "Not checked: the check stopped early because a provider refused further requests.",
   },
   de: {
     true_tier1: (p) => `Bestätigt durch ${p.sources}.`,
@@ -71,6 +74,8 @@ const EXPLANATIONS: Record<Language, Record<ClaimNote, (p: Params) => string>> =
       "Eine zweite Prüfung ergab, dass die Quellen kein Urteil klar stützen.",
     unverifiable_budget: () => "Nicht geprüft: Das Limit für diese Prüfung war erreicht.",
     unverifiable_error: () => "Wegen eines technischen Problems nicht geprüft.",
+    unverifiable_stopped: () =>
+      "Nicht geprüft: Die Prüfung wurde vorzeitig beendet, weil ein Anbieter weitere Anfragen abgelehnt hat.",
   },
 };
 
@@ -151,6 +156,9 @@ export type LimitationFacts = {
   noSearch: number;
   budget: number;
   errors: number;
+  /** Claims left unchecked because a provider refused (no credit, quota, key) part-way through. */
+  stopped: number;
+  stoppedBecause?: "quota_exhausted" | "invalid_key";
   overCap: number;
   /** Pieces of a long text that could not be read by the model. */
   failedChunks: number;
@@ -192,6 +200,16 @@ export function limitations(f: LimitationFacts, lang: Language): string[] {
       de
         ? `${f.errors} Aussage(n) wegen technischer Probleme nicht geprüft.`
         : `${f.errors} claim(s) not checked because of technical problems.`,
+    );
+  if (f.stopped > 0)
+    out.push(
+      f.stoppedBecause === "invalid_key"
+        ? de
+          ? `${f.stopped} Aussage(n) nicht geprüft: Ein Anbieter hat den Schlüssel mitten in der Prüfung abgelehnt. Gezeigt ist, was bis dahin fertig war.`
+          : `${f.stopped} claim(s) not checked: a provider rejected the key part-way through. What is shown was finished before that.`
+        : de
+          ? `${f.stopped} Aussage(n) nicht geprüft: Bei einem Anbieter ist das Guthaben oder Kontingent aufgebraucht. Gezeigt ist, was bis dahin fertig war.`
+          : `${f.stopped} claim(s) not checked: a provider has no credit or quota left. What is shown was finished before that.`,
     );
   if (f.overCap > 0)
     out.push(

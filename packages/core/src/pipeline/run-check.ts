@@ -18,7 +18,12 @@ import {
   type Verdict,
 } from "../schema.js";
 import { discoverUnlisted, searchForClaim, type ListedHit, type UnlistedHit } from "../search.js";
-import { factfulnessGrade, neutralityGrade, opinionShareGrade } from "../scoring.js";
+import {
+  DEFAULT_SCORING,
+  factfulnessGrade,
+  neutralityGrade,
+  opinionShareGrade,
+} from "../scoring.js";
 import { claimCacheKey, type ClaimCache } from "../cache.js";
 import type { SourcePolicy } from "../sources.js";
 import { analyzeOpinions, judgeNeutrality, reformulateQuery } from "./analysis.js";
@@ -165,7 +170,7 @@ async function* completeInParallel<T, R>(
 
 type ClaimOutcome = {
   claim: Claim;
-  kind: "ok" | "no_search" | "budget" | "error" | "judge_rejected";
+  kind: "ok" | "no_search" | "budget" | "error" | "judge_rejected" | "stopped";
   unlisted: UnlistedHit[];
   /** Set when no allow-listed page came back for this claim: the query to use for source discovery. */
   discoveryQuery?: string;
@@ -478,9 +483,38 @@ async function* pipeline(
   yield { type: "stage", stage: "checking" };
   const outcomes: ClaimOutcome[] = [];
   let done = 0;
-  for await (const { value } of completeInParallel(seg.claims, cfg.concurrency, (d) =>
-    checkClaim(d, { deps, llm, cfg, lang }),
-  )) {
+  // A provider that refuses (no credit, quota, key) ends the checking, but what is finished stays.
+  let stopped: ProviderError | undefined;
+  const stoppedOutcome = (d: ClaimDraft): ClaimOutcome => {
+    const refLabel = formatRefPeriod(
+      parseRefPeriod(d.refPeriod, (deps.now ?? (() => new Date()))()),
+    );
+    return {
+      kind: "stopped",
+      unlisted: [],
+      claim: {
+        id: d.id,
+        text: d.text,
+        span: d.span,
+        ...(refLabel ? { refPeriod: refLabel } : {}),
+        verdict: "unverifiable",
+        confidence: "low",
+        explanation: explainClaim("unverifiable_stopped", lang, {}),
+        sources: [],
+      },
+      ...(stopped ? { warning: { kind: stopped.kind, message: stopped.message } } : {}),
+    };
+  };
+  for await (const { value } of completeInParallel(seg.claims, cfg.concurrency, async (d) => {
+    if (stopped) return stoppedOutcome(d);
+    try {
+      return await checkClaim(d, { deps, llm, cfg, lang });
+    } catch (e) {
+      if (!isFatal(e)) throw e;
+      stopped ??= e;
+      return stoppedOutcome(d);
+    }
+  })) {
     outcomes.push(value);
     done += 1;
     yield { type: "claim_checked", done, total: seg.claims.length, claim: value.claim };
@@ -489,6 +523,9 @@ async function* pipeline(
       yield { type: "claim_diagnostics", claimId: value.claim.id, ...value.diagnostics };
   }
   outcomes.sort((a, b) => a.claim.span[0] - b.claim.span[0]);
+  // Nothing finished before the provider refused: there is nothing to keep, so say what went wrong.
+  if (stopped && !outcomes.some((o) => o.kind === "ok" && o.claim.verdict !== "vague_guess"))
+    throw stopped;
 
   const unlistedByHost = new Map<string, UnlistedHit>();
   // Source discovery: at most one open-web search per run, for the first claim with no listed hit.
@@ -513,11 +550,12 @@ async function* pipeline(
 
   yield { type: "stage", stage: "opinions" };
   const opinionsRes = await opinionsP;
-  if (!opinionsRes.ok && isFatal(opinionsRes.error)) throw opinionsRes.error;
+  if (!stopped && !opinionsRes.ok && isFatal(opinionsRes.error)) throw opinionsRes.error;
 
   yield { type: "stage", stage: "neutrality" };
   const neutralityRes = neutralityP ? await neutralityP : undefined;
-  if (neutralityRes && !neutralityRes.ok && isFatal(neutralityRes.error)) throw neutralityRes.error;
+  if (!stopped && neutralityRes && !neutralityRes.ok && isFatal(neutralityRes.error))
+    throw neutralityRes.error;
 
   yield { type: "stage", stage: "scoring" };
 
@@ -555,6 +593,10 @@ async function* pipeline(
     noSearch: kinds("no_search"),
     budget: kinds("budget"),
     errors: kinds("error"),
+    stopped: kinds("stopped"),
+    ...(stopped && (stopped.kind === "quota_exhausted" || stopped.kind === "invalid_key")
+      ? { stoppedBecause: stopped.kind }
+      : {}),
     overCap: seg.droppedOverCap,
     failedChunks: seg.failedChunks,
     unlocated: seg.droppedUnlocated,
@@ -572,8 +614,12 @@ async function* pipeline(
     opinions,
     grades: {
       factfulness: factfulnessGrade(
-        claims.map((c) => c.verdict),
+        outcomes
+          .filter((o) => o.kind === "ok" || o.kind === "judge_rejected")
+          .map((o) => o.claim.verdict),
         lang,
+        DEFAULT_SCORING,
+        kinds("no_search") + kinds("budget") + kinds("error") + kinds("stopped"),
       ),
       neutrality,
       opinionShare: opinionShareGrade(

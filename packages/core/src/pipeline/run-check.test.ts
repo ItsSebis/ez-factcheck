@@ -759,6 +759,107 @@ describe("degradation and errors", () => {
     expect(events.at(-1)).toMatchObject({ type: "error", error: { kind: "invalid_key" } });
     expect(events.some((e) => e.type === "result")).toBe(false);
   });
+  describe("a provider that refuses part-way (no credit, quota, key)", () => {
+    const Q = [
+      "The unemployment rate was 5.7 percent in 2023.",
+      "The army has 180000 soldiers according to the report.",
+      "Berlin has 3.7 million inhabitants and is the capital.",
+    ];
+    const englishHit: SearchHit = { ...destatis, snippet: Q[0] as string };
+    const three = {
+      evidence: () => ({
+        sources: [
+          {
+            id: "1",
+            stance: "supports" as const,
+            passage: Q[0] as string,
+            missing_context: null,
+            published: null,
+            cites_origin: null,
+          },
+        ],
+      }),
+      segment: () => ({
+        language: "en",
+        statements: Q.map((quote, i) => ({
+          ...claimStatement(quote, `query-${i}`),
+          claim: quote,
+        })),
+      }),
+    };
+    /** Answers the first search, then refuses every further one with the given kind. */
+    const refusingAfterFirst = (kind: "quota_exhausted" | "invalid_key") => {
+      let n = 0;
+      return {
+        id: "stub-search",
+        async search() {
+          n += 1;
+          if (n > 1) throw new ProviderError(kind, "stub-search", "no credit left");
+          return { hits: [englishHit], credits: 1 };
+        },
+      };
+    };
+
+    it("keeps the claims already checked, marks the rest not checked, and says why", async () => {
+      const { deps } = setup({ handlers: three });
+      const events = await run(
+        { ...deps, search: refusingAfterFirst("quota_exhausted") },
+        Q.join(" "),
+        { concurrency: 1 },
+      );
+      expect(events.at(-1)?.type).toBe("result");
+      const result = resultOf(events);
+      expect(result.claims).toHaveLength(3);
+      expect(result.claims.map((c) => c.verdict)).toEqual(["true", "unverifiable", "unverifiable"]);
+      expect(result.claims[1]!.explanation).toMatch(/provider refused/);
+      expect(result.claims[0]!.sources.length).toBeGreaterThan(0);
+      expect(result.limitations.join(" ")).toMatch(
+        /2 claim\(s\) not checked: a provider has no credit or quota left/,
+      );
+      expect(events.some((e) => e.type === "warning" && e.kind === "quota_exhausted")).toBe(true);
+      // the claims that were never checked are not counted in the grade
+      expect(result.grades.factfulness.score).toBeNull();
+      expect(result.grades.factfulness.why).toMatch(/2 not checked/);
+    });
+
+    it("stops spending: claims after the refusal make no further search calls", async () => {
+      const { deps } = setup({ handlers: three });
+      let calls = 0;
+      const search = refusingAfterFirst("quota_exhausted");
+      const counting = {
+        ...search,
+        async search(...a: Parameters<typeof search.search>) {
+          calls += 1;
+          return search.search(...a);
+        },
+      };
+      await run({ ...deps, search: counting }, Q.join(" "), { concurrency: 1 });
+      expect(calls).toBe(2); // the first claim, then the one that was refused
+    });
+
+    it("works the same for a key rejected part-way", async () => {
+      const { deps } = setup({ handlers: three });
+      const result = resultOf(
+        await run({ ...deps, search: refusingAfterFirst("invalid_key") }, Q.join(" "), {
+          concurrency: 1,
+        }),
+      );
+      expect(result.limitations.join(" ")).toMatch(/rejected the key part-way/);
+    });
+
+    it("still ends in a typed error when nothing had been finished", async () => {
+      const { deps } = setup({ handlers: three });
+      const refusing = {
+        id: "stub-search",
+        async search(): Promise<never> {
+          throw new ProviderError("quota_exhausted", "stub-search", "no credit left");
+        },
+      };
+      const events = await run({ ...deps, search: refusing }, Q.join(" "), { concurrency: 1 });
+      expect(events.at(-1)).toMatchObject({ type: "error", error: { kind: "quota_exhausted" } });
+      expect(events.some((e) => e.type === "result")).toBe(false);
+    });
+  });
   it("a failing opinion analysis or neutrality rating is reported, not fatal", async () => {
     const fail = () => {
       throw new ProviderError("server", "stub", "x");

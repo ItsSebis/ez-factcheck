@@ -58,6 +58,7 @@ describe("summary and limitations", () => {
     noSearch: 0,
     budget: 0,
     errors: 0,
+    stopped: 0,
     overCap: 0,
     unlocated: 0,
     failedChunks: 0,
@@ -70,12 +71,22 @@ describe("summary and limitations", () => {
   it("is empty when nothing went wrong", () => {
     expect(limitations(none, "en")).toEqual([]);
   });
+  it("names the reason when a provider stopped part-way, in both languages", () => {
+    const q = limitations({ ...none, stopped: 3, stoppedBecause: "quota_exhausted" }, "en");
+    expect(q).toEqual([
+      "3 claim(s) not checked: a provider has no credit or quota left. What is shown was finished before that.",
+    ]);
+    expect(limitations({ ...none, stopped: 2, stoppedBecause: "invalid_key" }, "de")[0]).toContain(
+      "Schlüssel mitten in der Prüfung abgelehnt",
+    );
+  });
   it("lists each problem", () => {
     const l = limitations(
       {
         noSearch: 2,
         budget: 1,
         errors: 1,
+        stopped: 4,
         overCap: 3,
         unlocated: 1,
         failedChunks: 2,
@@ -87,7 +98,7 @@ describe("summary and limitations", () => {
       },
       "en",
     );
-    expect(l).toHaveLength(11);
+    expect(l).toHaveLength(12);
   });
 });
 

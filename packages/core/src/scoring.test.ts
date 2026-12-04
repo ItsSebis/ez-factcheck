@@ -38,6 +38,25 @@ describe("factfulnessGrade", () => {
     }
     expect(factfulnessGrade(["true"], "de").why).toMatch(/zu wenig/);
   });
+  it("is null when too few claims were decided with sources, however many there are (nothing was really checked)", () => {
+    const allUnchecked = Array.from({ length: 15 }, () => "unverifiable" as const);
+    const g = factfulnessGrade(allUnchecked, "en");
+    expect(g.score).toBeNull();
+    expect(g.why).toBe("Only 0 of 15 claims could be decided with sources: too little to grade.");
+    expect(
+      factfulnessGrade(["true", "unverifiable", "unverifiable", "vague_guess"], "de").why,
+    ).toMatch(/Nur 1 von 4 Aussagen konnten mit Quellen entschieden werden/);
+    // two decided claims are enough
+    expect(factfulnessGrade(["true", "false", "unverifiable"], "en").score).not.toBeNull();
+  });
+  it("says how many claims were never checked and leaves them out of the maths", () => {
+    const g = factfulnessGrade(["true", "true"], "en", DEFAULT_SCORING, 13);
+    expect(g.score).toBeNull();
+    expect(g.why).toContain("13 not checked.");
+    const ok = factfulnessGrade(["true", "true", "false"], "en", DEFAULT_SCORING, 4);
+    expect(ok.score).toBe(67);
+    expect(ok.basedOn).toBe(3);
+  });
   it("shows the maths and rounds the way the fixtures do", () => {
     const g = factfulnessGrade(["true", "false", "misleading", "unverifiable"], "en");
     expect(g.score).toBe(48); // (1+0+0.5+0.4)/4 = 0.475
@@ -47,7 +66,7 @@ describe("factfulnessGrade", () => {
     );
   });
   it("honours a custom config", () => {
-    const cfg = { ...DEFAULT_SCORING, minClaimsToGrade: 1 };
+    const cfg = { ...DEFAULT_SCORING, minClaimsToGrade: 1, minDecidedToGrade: 1 };
     expect(factfulnessGrade(["true"], "en", cfg).score).toBe(100);
   });
   it("reproduces the grades stored in the fixtures", () => {
