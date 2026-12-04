@@ -15,3 +15,5 @@ convert "$src" -resize 192x192 -strip "$out/icon-192.png"
 convert "$src" -resize 512x512 -strip "$out/icon-512.png"
 cp "$out/icon-512.png" "$out/icon-maskable-512.png"
 if command -v optipng >/dev/null; then optipng -quiet "$out"/*.png; fi
+# The browser extension's toolbar and store icons.
+for s in 16 48 128; do convert "$src" -resize ${s}x${s} -strip "apps/extension/public/icon-$s.png"; done

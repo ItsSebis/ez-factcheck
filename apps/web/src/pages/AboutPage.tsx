@@ -20,6 +20,7 @@ export function AboutPage({ focusLimits }: { focusLimits: boolean }) {
   useEffect(() => {
     if (focusLimits) document.getElementById("limits")?.scrollIntoView();
   }, [focusLimits]);
+  const server = typeof window === "undefined" ? "https://…" : window.location.origin;
   const h = "mt-6 text-lg font-semibold";
   return (
     <article className="mt-6 max-w-prose">
@@ -48,6 +49,25 @@ export function AboutPage({ focusLimits }: { focusLimits: boolean }) {
       <List prefix="about.limits" n={7} />
       <h3 className={h}>{t("about.privacy.h")}</h3>
       <List prefix="about.privacy" n={4} />
+      <h3 id="extension" className={h}>
+        {t("about.ext.h")}
+      </h3>
+      <p className="mt-2">{t("about.ext.p")}</p>
+      <ol className="mt-2 list-decimal space-y-2 pl-5">
+        {[1, 2, 3, 4].map((i) => (
+          <li key={i}>{t(`about.ext.${i}`, { server })}</li>
+        ))}
+      </ol>
+      <p className="mt-2">
+        <a
+          className="text-blue-800 underline dark:text-blue-300"
+          href="https://github.com/ItsSebis/ez-factcheck/blob/main/apps/extension/README.md"
+          target="_blank"
+          rel="noreferrer noopener"
+        >
+          {t("about.ext.link")}
+        </a>
+      </p>
       <h3 className={h}>{t("about.open.h")}</h3>
       <p className="mt-2">{t("about.open.p")}</p>
     </article>

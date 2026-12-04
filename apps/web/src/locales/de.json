@@ -174,5 +174,12 @@
   "about.resp.5": "Die Kosten für Modell- und Suchanbieter stellen dir diese selbst in Rechnung. Der Betreiber hat weder auf die Preise noch darauf Einfluss, was diese Anbieter mit dem Text tun.",
   "legal.disclaimer": "Haftungsausschluss (Disclaimer)",
   "legal.disclaimer.content": "Inhalte und Links Dritter",
-  "legal.disclaimer.content.t": "Seiten, die in einem Ergebnis zitiert oder verlinkt werden, gehören Dritten. Für deren Inhalte sind die jeweiligen Betreiber verantwortlich. Der Betreiber dieses Servers hat keinen Einfluss darauf und prüft sie nur in dem Umfang, den die Quellenrichtlinie beschreibt; ein Link oder Zitat ist keine Empfehlung. Eine gesetzlich nicht ausschließbare Haftung bleibt unberührt."
+  "legal.disclaimer.content.t": "Seiten, die in einem Ergebnis zitiert oder verlinkt werden, gehören Dritten. Für deren Inhalte sind die jeweiligen Betreiber verantwortlich. Der Betreiber dieses Servers hat keinen Einfluss darauf und prüft sie nur in dem Umfang, den die Quellenrichtlinie beschreibt; ein Link oder Zitat ist keine Empfehlung. Eine gesetzlich nicht ausschließbare Haftung bleibt unberührt.",
+  "about.ext.h": "Auch als Browser-Erweiterung",
+  "about.ext.p": "Ein Chrome-Seitenpanel, das markierten Text, die gelesene Seite oder einen Screenshot des Tabs mit derselben Pipeline und deinen eigenen Schlüsseln prüft. Sie ist noch nicht im Chrome Web Store, daher wird sie vorerst entpackt installiert.",
+  "about.ext.1": "Code holen und bauen: Repository klonen, dann pnpm install und pnpm --filter @ez-factcheck/extension build ausführen. Das schreibt apps/extension/dist.",
+  "about.ext.2": "In Chrome (ab Version 116) chrome://extensions öffnen, den Entwicklermodus einschalten, „Entpackte Erweiterung laden“ wählen und apps/extension/dist auswählen.",
+  "about.ext.3": "Auf das Symbol in der Symbolleiste klicken, die Einstellungen öffnen, die Adresse dieses Servers ({{server}}) eintragen und „Speichern und erlauben“ drücken. Chrome fragt dann, ob die Erweiterung mit genau dieser Adresse sprechen darf.",
+  "about.ext.4": "Schlüssel deines Modellanbieters und, für die Quellenprüfung, einen Tavily-Schlüssel eintragen. Sie bleiben auf diesem Gerät. Der gleiche Haftungsausschluss gilt auch in der Erweiterung.",
+  "about.ext.link": "Vollständige Anleitung und Berechtigungen (README)"
 }

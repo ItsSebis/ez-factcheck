@@ -174,5 +174,12 @@
   "about.resp.5": "Costs for the model and search providers are billed to you by them. The operator has no influence on prices or on what these providers do with the text.",
   "legal.disclaimer": "Disclaimer (Haftungsausschluss)",
   "legal.disclaimer.content": "Third-party content and links",
-  "legal.disclaimer.content.t": "Pages quoted or linked in a result belong to third parties. Their operators are responsible for their content. The operator of this server has no influence on it and checks it only to the extent described in the source policy; a link or quote is not an endorsement. This does not limit liability that cannot be excluded by law."
+  "legal.disclaimer.content.t": "Pages quoted or linked in a result belong to third parties. Their operators are responsible for their content. The operator of this server has no influence on it and checks it only to the extent described in the source policy; a link or quote is not an endorsement. This does not limit liability that cannot be excluded by law.",
+  "about.ext.h": "Also available as a browser extension",
+  "about.ext.p": "A Chrome side panel that checks selected text, the page you are reading or a screenshot of the tab, with the same pipeline and your own keys. It is not in the Chrome Web Store yet, so for now it is installed unpacked.",
+  "about.ext.1": "Get the code and build it: clone the repository, then run pnpm install and pnpm --filter @ez-factcheck/extension build. This writes apps/extension/dist.",
+  "about.ext.2": "In Chrome (116 or newer) open chrome://extensions, turn on Developer mode, press Load unpacked and choose apps/extension/dist.",
+  "about.ext.3": "Click the toolbar icon, open Settings, enter this server's address ({{server}}) and press Save and allow. Chrome then asks to let the extension talk to that one address.",
+  "about.ext.4": "Add your model provider key and, for source checking, a Tavily key. They stay on that device. The same disclaimer applies in the extension.",
+  "about.ext.link": "Full instructions and permissions (README)"
 }

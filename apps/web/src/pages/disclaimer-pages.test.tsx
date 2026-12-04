@@ -26,6 +26,16 @@ describe("disclaimer on the website's pages", () => {
     expect(out).toMatch(/keine Verantwortung und keine Haftung/);
     expect(out).toMatch(/kein Wahrheitsorakel/);
   });
+  it("About points to the browser extension with unpacked-install steps, in both languages", async () => {
+    const en = render(<AboutPage focusLimits={false} />);
+    expect(en).toContain("Also available as a browser extension");
+    expect(en).toMatch(/Load unpacked/);
+    expect(en).toMatch(/apps\/extension\/README\.md/);
+    await i18n.changeLanguage("de");
+    const de = render(<AboutPage focusLimits={false} />);
+    expect(de).toContain("Auch als Browser-Erweiterung");
+    expect(de).toMatch(/Entpackte Erweiterung laden/);
+  });
   it("the landing text carries the short disclaimer with a link to it", () => {
     const out = render(<Intro />);
     expect(out).toContain("Not a truth oracle");
