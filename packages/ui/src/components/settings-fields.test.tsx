@@ -52,6 +52,7 @@ describe("settings form: password managers and transfer", () => {
     expect(Array.from(sel.querySelectorAll("option")).map((o) => o.textContent)).toEqual([
       "Tavily",
       "Brave Search",
+      "SearXNG (self-hosted)",
     ]);
     expect(tavily.body.textContent).toContain("no card needed to start");
     expect(tavily.body.innerHTML).toContain("https://app.tavily.com");
@@ -65,6 +66,28 @@ describe("settings form: password managers and transfer", () => {
       (i) => attr(i, "autocomplete") === "username",
     )!;
     expect(attr(name, "value")).toBe("EZ-Factcheck Brave Search");
+  });
+  it("SearXNG: address field, optional key, and the reliability note; the other providers show no address field", () => {
+    expect(doc().getElementById("search-url")).toBeNull();
+    const d = doc({ searchProvider: "searxng" });
+    const url = d.getElementById("search-url")!;
+    expect(url.getAttribute("type")).toBe("url");
+    expect(attr(url, "autocomplete")).toBe("off");
+    expect(d.body.textContent).toContain("SearXNG is free, but you run it");
+    expect(d.body.textContent).toContain("less reliable than a paid provider");
+    expect(d.body.textContent).toContain("Access key for the instance (optional)");
+    expect(d.body.textContent).toContain("json");
+    expect(
+      Array.from(d.getElementById("search-provider")!.querySelectorAll("option")).map(
+        (o) => o.textContent,
+      ),
+    ).toEqual(["Tavily", "Brave Search", "SearXNG (self-hosted)"]);
+    // the key stays a password field in its own form, named for the service
+    const name = Array.from(
+      d.getElementById("search-key")!.closest("form")!.querySelectorAll("input"),
+    ).find((i) => attr(i, "autocomplete") === "username")!;
+    expect(attr(name, "value")).toBe("EZ-Factcheck SearXNG");
+    expect(d.getElementById("search-key")!.getAttribute("type")).toBe("password");
   });
   it("shows the transfer section with its warning, and the capped-key tip", () => {
     const d = doc();

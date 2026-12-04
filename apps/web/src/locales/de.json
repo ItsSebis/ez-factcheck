@@ -17,7 +17,7 @@
   "check.cancel": "Abbrechen",
   "check.warnings_one": "{{count}} Aussage konnte nicht vollständig geprüft werden (Problem beim Anbieter). Ihr Urteil kann schwächer ausfallen als üblich.",
   "check.warnings_other": "{{count}} Aussagen konnten nicht vollständig geprüft werden (Probleme beim Anbieter). Ihre Urteile können schwächer ausfallen als üblich.",
-  "warn.noSearch": "Kein Such-Schlüssel gesetzt: Aussagen können nicht mit Quellen abgeglichen werden und enden als „nicht überprüfbar“.",
+  "warn.noSearch": "Keine Suche eingerichtet (es fehlt der Schlüssel, bei SearXNG die Adresse): Aussagen können nicht mit Quellen abgeglichen werden und enden als „nicht überprüfbar“.",
   "warn.fix": "Such-Schlüssel hinzufügen",
   "check.mode": "Art der Eingabe",
   "check.mode.text": "Text",
@@ -157,7 +157,7 @@
   "legal.p2.h": "2. Was bei einer Prüfung geschieht",
   "legal.p2.t": "Der Text, Link oder Screenshot, den Sie eingeben, wird zusammen mit Ihren eigenen API-Schlüsseln an diesen Server gesendet. Der Server gibt den Text an den Modellanbieter und den Suchanbieter weiter, für die Sie Schlüssel eingegeben haben, und liefert das Ergebnis zurück. Ihre Schlüssel werden nur für diese eine Anfrage verwendet und weder gespeichert noch in Protokolle geschrieben. Auch der Text selbst wird nicht gespeichert: Das Ergebnis liegt nur in Ihrem Browser. Wenn Sie einen Link eingeben, ruft der Server diese Seite ab (deren Betreiber sieht die Adresse dieses Servers, nicht Ihre). Rechtsgrundlage: Erbringung des von Ihnen angefragten Dienstes (Art. 6 Abs. 1 lit. b DSGVO).",
   "legal.p3.h": "3. Modell- und Suchanbieter",
-  "legal.p3.t": "Ihr Text, oder daraus abgeleitete Suchanfragen, gehen an OpenRouter oder Google (Gemini) und für die Suche an Tavily oder Brave Search (je nach Ihrer Wahl). Diese Anbieter verarbeiten die Daten nach ihren eigenen Bedingungen und Datenschutzerklärungen; Sie haben dort ein eigenes Konto und nutzen Ihren eigenen Schlüssel. Darauf, was sie speichern, hat dieser Server keinen Einfluss.",
+  "legal.p3.t": "Ihr Text, oder daraus abgeleitete Suchanfragen, gehen an OpenRouter oder Google (Gemini) und für die Suche an Tavily oder Brave Search (je nach Ihrer Wahl) oder an die SearXNG-Instanz, deren Adresse Sie eingetragen haben. Diese Anbieter verarbeiten die Daten nach ihren eigenen Bedingungen und Datenschutzerklärungen; Sie haben dort ein eigenes Konto und nutzen Ihren eigenen Schlüssel. Darauf, was sie speichern, hat dieser Server keinen Einfluss.",
   "legal.p4.h": "4. Teilen-Links",
   "legal.p4.t": "Nur wenn Sie einen Teilen-Link erstellen, wird das Ergebnis der Prüfung, einschließlich des geprüften Textes, auf diesem Server gespeichert, bis der Link abläuft (höchstens 30 Tage) oder Sie ihn löschen. Wer den Link hat, kann es lesen. Teilen Sie keine Ergebnisse, die personenbezogene Daten Dritter enthalten.",
   "legal.p5.h": "5. Kurzzeitiges Merken von Urteilen",
@@ -182,7 +182,7 @@
   "about.ext.1": "Code holen und bauen: Repository klonen, dann pnpm install und pnpm --filter @ez-factcheck/extension build ausführen. Das schreibt apps/extension/dist.",
   "about.ext.2": "In Chrome (ab Version 116) chrome://extensions öffnen, den Entwicklermodus einschalten, „Entpackte Erweiterung laden“ wählen und apps/extension/dist auswählen.",
   "about.ext.3": "Auf das Symbol in der Symbolleiste klicken, die Einstellungen öffnen, die Adresse dieses Servers ({{server}}) eintragen und „Speichern und erlauben“ drücken. Chrome fragt dann, ob die Erweiterung mit genau dieser Adresse sprechen darf.",
-  "about.ext.4": "Schlüssel deines Modellanbieters und, für die Quellenprüfung, einen Such-Schlüssel (Tavily oder Brave) eintragen. Sie bleiben auf diesem Gerät. Der gleiche Haftungsausschluss gilt auch in der Erweiterung.",
+  "about.ext.4": "Schlüssel deines Modellanbieters und, für die Quellenprüfung, einen Such-Schlüssel (Tavily oder Brave) oder deine SearXNG-Adresse eintragen. Sie bleiben auf diesem Gerät. Der gleiche Haftungsausschluss gilt auch in der Erweiterung.",
   "about.ext.link": "Vollständige Anleitung und Berechtigungen (README)",
   "warn.no_url": "Link-Eingabe ist auf diesem Server nicht verfügbar (er kann Webseiten nicht sicher abrufen). Füge stattdessen den Text ein."
 }

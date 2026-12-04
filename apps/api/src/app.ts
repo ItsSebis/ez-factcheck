@@ -42,6 +42,11 @@ export function createApp(env: Env, opts: AppOptions): Hono {
       maxInputChars: env.MAX_INPUT_CHARS,
       // Reading a page from a link needs the connect-time address check, which Workers cannot do.
       urlInput: ctx.safeFetch !== undefined,
+      // A user's SearXNG instance needs the same connector; private addresses only if the operator allows them.
+      searxng: {
+        enabled: ctx.searxngFetch !== undefined,
+        allowPrivate: ctx.searxngFetch !== undefined && env.SEARXNG_ALLOW_PRIVATE,
+      },
       share: {
         enabled: env.SHARE_MAX_TTL_DAYS > 0,
         maxTtlDays: env.SHARE_MAX_TTL_DAYS,

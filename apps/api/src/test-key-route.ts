@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { ProviderError, redactSecrets, type ModelRole } from "@ez-factcheck/core";
-import { buildProviders, readCredentials } from "./byok.js";
+import { buildProviders, readCredentials, searxngSupport } from "./byok.js";
 import { rateLimit, type AppContext } from "./context.js";
 
 type Probe = { ok: true } | { ok: false; kind: string; message: string };
@@ -31,11 +31,11 @@ export function testKeyRoute(ctx: AppContext): Hono {
     const cred = readCredentials(c);
     if (!cred.ok) return c.json({ error: { kind: cred.kind, message: cred.message } }, cred.status);
     const { secrets, models } = cred.value;
-    const built = buildProviders(cred.value, ctx.fetch);
+    const built = buildProviders(cred.value, ctx.fetch, searxngSupport(ctx));
     if (!built.ok)
       return c.json(
-        { error: { kind: "invalid_key", message: redactSecrets(built.message, secrets) } },
-        401,
+        { error: { kind: built.kind, message: redactSecrets(built.message, secrets) } },
+        built.status,
       );
 
     const probeError = (e: unknown): Probe => ({

@@ -1,7 +1,7 @@
 import { PROVIDER_PRESETS, type ModelRole } from "@ez-factcheck/core";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { testKey, type TestKeyResponse } from "../lib/api";
+import { fetchServerOffers, testKey, type ServerOffers, type TestKeyResponse } from "../lib/api";
 import { Disclaimer } from "./Disclaimer";
 import { TransferPanel } from "./TransferPanel";
 import {
@@ -24,6 +24,13 @@ type TestState =
 const SEARCH_PROVIDERS: Record<SearchProviderName, { label: string; signupUrl: string }> = {
   tavily: { label: "Tavily", signupUrl: "https://app.tavily.com" },
   brave: { label: "Brave Search", signupUrl: "https://api-dashboard.search.brave.com" },
+  // No sign-up: the user runs it. The link goes to the project's own setup documentation.
+  searxng: { label: "SearXNG", signupUrl: "https://docs.searxng.org/admin/installation.html" },
+};
+const NOTE_KEY: Record<SearchProviderName, string> = {
+  tavily: "settings.searchTavilyNote",
+  brave: "settings.searchBraveNote",
+  searxng: "settings.searchSearxngNote",
 };
 
 const ROLES: ModelRole[] = ["extract", "verify", "judge"];
@@ -52,6 +59,17 @@ export function SettingsForm({
   const [test, setTest] = useState<TestState>({ status: "idle" });
   const preset = PROVIDER_PRESETS[settings.provider];
   const searchPreset = SEARCH_PROVIDERS[settings.searchProvider];
+  const searx = settings.searchProvider === "searxng";
+  // What this server can do (SearXNG needs a server that can fetch safely; not on Cloudflare Workers).
+  const [offers, setOffers] = useState<ServerOffers | null>(null);
+  useEffect(() => {
+    let live = true;
+    void fetchServerOffers(baseUrl).then((o) => live && setOffers(o));
+    return () => {
+      live = false;
+    };
+  }, [baseUrl]);
+  const searxOk = offers === null || offers.searxng.enabled;
 
   const set = (patch: Partial<Settings>) => {
     setTest({ status: "idle" });
@@ -137,20 +155,61 @@ export function SettingsForm({
           className={input}
         >
           {SEARCH_PROVIDER_NAMES.map((p) => (
-            <option key={p} value={p}>
-              {SEARCH_PROVIDERS[p].label}
+            <option key={p} value={p} disabled={p === "searxng" && !searxOk && !searx}>
+              {p === "searxng" ? t("settings.searchSearxngLabel") : SEARCH_PROVIDERS[p].label}
             </option>
           ))}
         </select>
         <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
-          {t(`settings.search${settings.searchProvider === "brave" ? "Brave" : "Tavily"}Note`)}
+          {t(NOTE_KEY[settings.searchProvider])}
         </p>
+        {searx && !searxOk && (
+          <p role="alert" className="mt-1 text-sm text-red-800 dark:text-red-200">
+            {t("settings.searxUnavailable")}
+          </p>
+        )}
+        {searx && searxOk && offers && !offers.searxng.allowPrivate && (
+          <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
+            {t("settings.searxPublicOnly")}
+          </p>
+        )}
       </div>
+
+      {searx && (
+        <div className="mt-4">
+          <label htmlFor="search-url" className="font-medium">
+            {t("settings.searxUrl")}
+          </label>
+          <input
+            id="search-url"
+            name="searxng-url"
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="https://search.example.org"
+            value={settings.searchUrl}
+            onChange={(e) => set({ searchUrl: e.target.value })}
+            className={input}
+          />
+          <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
+            {t("settings.searxUrlHelp")}{" "}
+            <a
+              className="underline"
+              href={searchPreset.signupUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              {t("settings.searxSetup")}
+            </a>
+          </p>
+        </div>
+      )}
 
       <form className="mt-4" onSubmit={(e) => e.preventDefault()}>
         <PasswordManagerName value={`EZ-Factcheck ${searchPreset.label}`} />
         <label htmlFor="search-key" className="font-medium">
-          {t("settings.searchKey")}
+          {t(searx ? "settings.searxKey" : "settings.searchKey")}
         </label>
         <input
           id="search-key"
@@ -163,15 +222,21 @@ export function SettingsForm({
           className={input}
         />
         <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
-          {t("settings.searchKeyHelp")}{" "}
-          <a
-            className="underline"
-            href={searchPreset.signupUrl}
-            target="_blank"
-            rel="noreferrer noopener"
-          >
-            {t("settings.getKey", { provider: searchPreset.label })}
-          </a>
+          {searx ? (
+            t("settings.searxKeyHelp")
+          ) : (
+            <>
+              {t("settings.searchKeyHelp")}{" "}
+              <a
+                className="underline"
+                href={searchPreset.signupUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                {t("settings.getKey", { provider: searchPreset.label })}
+              </a>
+            </>
+          )}
         </p>
       </form>
       <p className="mt-3 rounded-lg bg-neutral-100 p-2 text-sm dark:bg-neutral-800">

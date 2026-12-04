@@ -50,14 +50,15 @@ Request headers carry the visitors' API keys. The app never logs them. Make sure
 
 All in `.env.example`. The ones that matter for a public instance:
 
-| Variable                                 | Default | Meaning                                                                          |
-| ---------------------------------------- | ------- | -------------------------------------------------------------------------------- |
-| `TRUSTED_PROXY_HOPS`                     | 0       | See above. Set it behind any proxy or tunnel.                                    |
-| `RATE_LIMIT_PER_MIN`, `RATE_LIMIT_BURST` | 10, 5   | Checks per minute and visitor.                                                   |
-| `HOSTED_MODE`                            | false   | Leave it **false**. Visitors bring their own keys.                               |
-| `SHARE_MAX_TTL_DAYS`                     | 30      | Longest life of a share link; `0` turns share links off.                         |
-| `LEGAL_JSON` or `LEGAL_FILE`             | empty   | Operator details for the Imprint and privacy page (see below).                   |
-| `SUGGEST_SOURCES`, `ADMIN_TOKEN`         | off     | Source suggestions and their admin page. Use a long random token and HTTPS only. |
+| Variable                                 | Default | Meaning                                                                                                                                          |
+| ---------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `TRUSTED_PROXY_HOPS`                     | 0       | See above. Set it behind any proxy or tunnel.                                                                                                    |
+| `RATE_LIMIT_PER_MIN`, `RATE_LIMIT_BURST` | 10, 5   | Checks per minute and visitor.                                                                                                                   |
+| `HOSTED_MODE`                            | false   | Leave it **false**. Visitors bring their own keys.                                                                                               |
+| `SHARE_MAX_TTL_DAYS`                     | 30      | Longest life of a share link; `0` turns share links off.                                                                                         |
+| `LEGAL_JSON` or `LEGAL_FILE`             | empty   | Operator details for the Imprint and privacy page (see below).                                                                                   |
+| `SUGGEST_SOURCES`, `ADMIN_TOKEN`         | off     | Source suggestions and their admin page. Use a long random token and HTTPS only.                                                                 |
+| `SEARXNG_ALLOW_PRIVATE`                  | off     | Lets users' SearXNG addresses point at private networks and localhost. Only for a server nobody but you can reach; see [searxng.md](searxng.md). |
 
 ## 6. Imprint and privacy page (public sites in Germany)
 

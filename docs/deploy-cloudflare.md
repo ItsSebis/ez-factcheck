@@ -84,6 +84,7 @@ or run the workflow by hand. Then open the site, check `/api/health`, `/#/legal`
 
 ## What differs from the Docker image
 
+- **No SearXNG.** A user's SearXNG address needs the same connect-time check as link input; the choice is disabled in Settings on Workers.
 - **No link input.** The SSRF guard checks the resolved address at connect time, which Workers cannot do. Without it, a link check answers "This server cannot fetch web pages", and text and screenshots work as usual. Cloudflare blocks requests to its own and to private networks itself, but that is not the same protection, so it stays off until someone has verified it.
 - **Rate limits and the claim cache are per isolate** (in memory): they reset when an isolate is replaced, and different isolates do not share them. Use Cloudflare's rate limiting for real protection: a rate limiting rule on `/api/check` and `/api/share` in the dashboard (WAF, Rate limiting rules), or the Workers rate limiting binding (commented in `wrangler.jsonc` as a todo, not wired). The visitor's address comes from `cf-connecting-ip`; leave `TRUSTED_PROXY_HOPS` at 0.
 - **Share links live on KV**: they appear in other regions with a delay of up to a minute, and KV keeps an entry for at least 60 seconds. The suggestion queue (`SUGGEST_SOURCES`) is best-effort on KV: two writers at the same moment can overwrite each other.

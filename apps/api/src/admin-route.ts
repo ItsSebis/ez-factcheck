@@ -10,7 +10,7 @@ import {
   type Suggestion,
 } from "@ez-factcheck/core";
 import { z } from "zod";
-import { buildProviders, readCredentials } from "./byok.js";
+import { buildProviders, readCredentials, searxngSupport } from "./byok.js";
 import type { AppContext } from "./context.js";
 
 const HOST = /^[a-z0-9-]{1,63}(\.[a-z0-9-]{1,63})+$/;
@@ -107,8 +107,9 @@ export function adminRoute(ctx: AppContext): Hono {
     // The reviewer's own key pays for the assessment (BYOK, like a check).
     const cred = readCredentials(c);
     if (!cred.ok) return c.json({ error: { kind: cred.kind, message: cred.message } }, cred.status);
-    const built = buildProviders(cred.value, ctx.fetch);
-    if (!built.ok) return c.json({ error: { kind: "invalid_key", message: built.message } }, 401);
+    const built = buildProviders(cred.value, ctx.fetch, searxngSupport(ctx));
+    if (!built.ok)
+      return c.json({ error: { kind: built.kind, message: built.message } }, built.status);
     try {
       const assessment = await assessDomain({
         llm: built.llm,

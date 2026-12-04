@@ -54,6 +54,18 @@ describe("Node SSRF connector (real sockets)", () => {
     expect(hits).toEqual([]); // the internal server never saw a request
   });
 
+  it("allowPrivate (the operator's SEARXNG_ALLOW_PRIVATE) reaches a local server; the default never does", async () => {
+    hits.length = 0;
+    const open = createNodeSafeFetch({ allowPrivate: true });
+    const res = await open(`http://127.0.0.1:${port}/x`);
+    expect(res.status).toBeGreaterThan(0);
+    expect(hits.length).toBe(1);
+    hits.length = 0;
+    const guarded = createNodeSafeFetch();
+    await expect(guarded(`http://127.0.0.1:${port}/x`)).rejects.toThrow();
+    expect(hits).toEqual([]);
+  });
+
   it("refuses names that resolve to any private address, even among public ones", async () => {
     hits.length = 0;
     for (const addrs of [

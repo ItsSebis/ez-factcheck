@@ -45,6 +45,12 @@ const envSchema = z.object({
    * does one extra open-web search to collect unlisted domains for review. They are never cited.
    */
   SUGGEST_SOURCES: bool,
+  /**
+   * SearXNG instances on private networks (localhost, 192.168.x.x). Off: a user's SearXNG address must be
+   * public, because the server connects to it and an address chosen by a visitor must not reach your
+   * network. Turn it on only for a server that only you can reach (your own home server).
+   */
+  SEARXNG_ALLOW_PRIVATE: bool,
   SUGGEST_MAX_ENTRIES: z.coerce.number().int().positive().default(200),
   /** A domain is assessed at most once per this many days. */
   SUGGEST_ASSESS_TTL_DAYS: z.coerce.number().int().positive().default(30),

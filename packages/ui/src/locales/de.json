@@ -156,5 +156,14 @@
   "transfer.problem.generic": "Das hat nicht geklappt.",
   "settings.searchProvider": "Suchanbieter",
   "settings.searchTavilyNote": "Tavily: Bezahlung nach Verbrauch, etwa 0,008 $ je Such-Credit, 1.000 kostenlose Credits im Monat, zum Start keine Karte nötig.",
-  "settings.searchBraveNote": "Brave Search: etwa 0,005 $ je Anfrage, verlangt aber bei der Anmeldung eine Kreditkarte, auch für das monatliche Gratis-Guthaben. Es liefert kürzere Auszüge als Tavily und durchsucht je Suche nur die ersten, höchstrangigen Quellen der Quellenliste; mehr Aussagen können daher „nicht prüfbar“ bleiben."
+  "settings.searchBraveNote": "Brave Search: etwa 0,005 $ je Anfrage, verlangt aber bei der Anmeldung eine Kreditkarte, auch für das monatliche Gratis-Guthaben. Es liefert kürzere Auszüge als Tavily und durchsucht je Suche nur die ersten, höchstrangigen Quellen der Quellenliste; mehr Aussagen können daher „nicht prüfbar“ bleiben.",
+  "settings.searchSearxngLabel": "SearXNG (selbst betrieben)",
+  "settings.searchSearxngNote": "SearXNG ist kostenlos, aber du betreibst es selbst und es kann daher weniger zuverlässig sein als ein bezahlter Anbieter: Es gibt keine Dienstgarantie. Die Suchmaschinen dahinter (Google, Bing und andere) können es jederzeit drosseln oder sperren, und die Qualität kann mitten in einer Sitzung ohne Vorwarnung nachlassen. Die Ergebnisse werden aus den von dir eingerichteten Maschinen zusammengeführt, sind nicht nach Relevanz geordnet und kommen als kurze Auszüge; mehr Aussagen können daher „nicht prüfbar“ bleiben. Die Instanz braucht json in ihrer settings.yml.",
+  "settings.searxUrl": "Adresse der SearXNG-Instanz",
+  "settings.searxUrlHelp": "Zum Beispiel https://search.example.org. Deine Suchanfragen gehen an diese Adresse.",
+  "settings.searxSetup": "SearXNG einrichten",
+  "settings.searxKey": "Zugangsschlüssel für die Instanz (optional)",
+  "settings.searxKeyHelp": "Nur, wenn deine Instanz hinter einem Proxy liegt, der einen Schlüssel verlangt; er wird als Bearer-Token gesendet. SearXNG selbst hat keinen.",
+  "settings.searxUnavailable": "Dieser Server kann SearXNG nicht nutzen (er muss sicher Seiten abrufen können; Cloudflare Workers kann das nicht). Wähle Tavily oder Brave Search, oder nutze einen selbst betriebenen EZ-Factcheck-Server.",
+  "settings.searxPublicOnly": "Dieser Server erreicht nur SearXNG-Instanzen mit öffentlicher https-Adresse, keine im Heimnetz und nicht localhost."
 }

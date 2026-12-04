@@ -5,6 +5,7 @@ import {
   ResultView,
   SourceCard,
   hasLlmKey,
+  hasSearch,
   prepareImage,
   reduceRun,
   streamCheck,
@@ -133,7 +134,7 @@ export function CheckPage({ settings }: { settings: Settings }) {
   const running = run.status === "running";
   return (
     <>
-      {settings.searchKey.trim() === "" && (
+      {!hasSearch(settings) && (
         <div
           role="note"
           className="mt-4 rounded-lg bg-yellow-50 p-3 text-sm text-yellow-900 dark:bg-yellow-900/30 dark:text-yellow-100"

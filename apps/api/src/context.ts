@@ -23,6 +23,11 @@ export type AppOptions = {
   fetch?: FetchLike;
   /** SSRF-safe connector for fetching pages (URL input). Node: createNodeSafeFetch(). */
   safeFetch?: SafeFetchLike;
+  /**
+   * Connector for a user's SearXNG instance (Node only). Public addresses only, unless the operator
+   * set SEARXNG_ALLOW_PRIVATE and passes a connector without the address check.
+   */
+  searxngFetch?: SafeFetchLike;
   /** The runtime's view of the caller's address (Node: the socket). Used for rate limits only. */
   socketAddress?: (c: Context) => string | undefined;
   /** Structured logger; events carry no input text (see request-log.ts). Default: silent. */
@@ -41,6 +46,7 @@ export type AppContext = {
   policy: SourcePolicy;
   fetch: FetchLike | undefined;
   safeFetch: SafeFetchLike | undefined;
+  searxngFetch: SafeFetchLike | undefined;
   logger: Logger;
   cache: ClaimCache | undefined;
   store: Store;
@@ -78,6 +84,7 @@ export function buildContext(env: Env, opts: AppOptions): AppContext {
     policy: opts.policy,
     fetch: opts.fetch,
     safeFetch: opts.safeFetch,
+    searxngFetch: opts.searxngFetch,
     logger: opts.logger ?? silentLogger,
     cache,
     store: opts.store ?? new MemoryStore({ maxEntries: env.SHARE_MAX_ENTRIES }),

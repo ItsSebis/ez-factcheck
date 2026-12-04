@@ -3,13 +3,15 @@ import { PROVIDER_PRESETS, type ModelsByRole } from "@ez-factcheck/core";
 export type ProviderName = keyof typeof PROVIDER_PRESETS;
 export const PROVIDER_NAMES = Object.keys(PROVIDER_PRESETS) as ProviderName[];
 
-export const SEARCH_PROVIDER_NAMES = ["tavily", "brave"] as const;
+export const SEARCH_PROVIDER_NAMES = ["tavily", "brave", "searxng"] as const;
 export type SearchProviderName = (typeof SEARCH_PROVIDER_NAMES)[number];
 
 export type Settings = {
   provider: ProviderName;
   /** Whose key the search key is. Tavily unless chosen otherwise. */
   searchProvider: SearchProviderName;
+  /** Address of the user's own SearXNG instance (only used with searchProvider "searxng"). Not a secret. */
+  searchUrl: string;
   llmKey: string;
   /** Optional search key (Tavily or Brave). Without it claims end up "unverifiable". */
   searchKey: string;
@@ -22,6 +24,7 @@ export type Settings = {
 export const DEFAULT_SETTINGS: Settings = {
   provider: "openrouter",
   searchProvider: "tavily",
+  searchUrl: "",
   llmKey: "",
   searchKey: "",
   models: { extract: "", verify: "", judge: "" },
@@ -34,7 +37,7 @@ const KEYS_KEY = "ezfc.keys";
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 export type Stores = { local: Store; session: Store };
 
-type Prefs = Pick<Settings, "provider" | "searchProvider" | "models" | "remember">;
+type Prefs = Pick<Settings, "provider" | "searchProvider" | "searchUrl" | "models" | "remember">;
 type Keys = Pick<Settings, "llmKey" | "searchKey">;
 
 function readJson(store: Store, key: string): Record<string, unknown> {
@@ -63,6 +66,7 @@ export function loadSettings({ local, session }: Stores): Settings {
   return {
     provider,
     searchProvider,
+    searchUrl: str(prefs["searchUrl"]),
     remember,
     models: { extract: str(m["extract"]), verify: str(m["verify"]), judge: str(m["judge"]) },
     llmKey: str(keys["llmKey"]),
@@ -74,6 +78,7 @@ export function saveSettings({ local, session }: Stores, s: Settings): void {
   const prefs: Prefs = {
     provider: s.provider,
     searchProvider: s.searchProvider,
+    searchUrl: s.searchUrl,
     models: s.models,
     remember: s.remember,
   };
@@ -101,3 +106,10 @@ export function effectiveModels(s: Settings): ModelsByRole {
 }
 
 export const hasLlmKey = (s: Settings): boolean => s.llmKey.trim().length > 0;
+
+/**
+ * Whether a search is set up: SearXNG needs the instance address (a key is optional); the others
+ * need their key. Without it claims end "unverifiable".
+ */
+export const hasSearch = (s: Settings): boolean =>
+  s.searchProvider === "searxng" ? s.searchUrl.trim() !== "" : s.searchKey.trim() !== "";

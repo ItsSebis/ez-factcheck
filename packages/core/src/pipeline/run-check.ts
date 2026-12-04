@@ -172,10 +172,17 @@ type ClaimOutcome = {
   claim: Claim;
   kind: "ok" | "no_search" | "budget" | "error" | "judge_rejected" | "stopped";
   unlisted: UnlistedHit[];
+  /** Search engines behind the search provider that did not answer for this claim (SearXNG). */
+  degraded?: string[];
   /** Set when no allow-listed page came back for this claim: the query to use for source discovery. */
   discoveryQuery?: string;
   /** Why a claim ended as "error" or "judge_rejected" (for diagnostics, not shown as the explanation). */
-  warning?: { kind: ProviderErrorKind | "budget" | "internal"; message: string };
+  warning?: {
+    kind: ProviderErrorKind | "budget" | "internal";
+    message: string;
+    /** Which provider failed (for "your SearXNG instance did not deliver"). Not shown. */
+    provider?: string;
+  };
   diagnostics?: {
     explanationKey: ClaimNote;
     searches: number;
@@ -204,6 +211,10 @@ async function checkClaim(
   };
   const unlisted: UnlistedHit[] = [];
   let discoveryQuery: string | undefined;
+  const degraded: string[] = [];
+  const noteDegraded = (names: readonly string[]) => {
+    for (const n of names) if (!degraded.includes(n)) degraded.push(n);
+  };
   let warning: ClaimOutcome["warning"];
   let diagnostics: ClaimOutcome["diagnostics"];
 
@@ -217,6 +228,7 @@ async function checkClaim(
   ): ClaimOutcome => ({
     kind,
     unlisted,
+    ...(degraded.length ? { degraded: [...degraded] } : {}),
     ...(discoveryQuery ? { discoveryQuery } : {}),
     ...(warning ? { warning } : {}),
     ...(diagnostics ? { diagnostics: { ...diagnostics, explanationKey: note } } : {}),
@@ -270,6 +282,7 @@ async function checkClaim(
       max: cfg.maxSourcesPerClaim + 2,
     });
     unlisted.push(...found.unlisted);
+    noteDegraded(found.degraded);
 
     if (found.skipped === "budget" && found.hits.length === 0)
       return make("budget", "unverifiable", "low", "unverifiable_budget");
@@ -319,6 +332,7 @@ async function checkClaim(
           max: cfg.maxSourcesPerClaim + 2,
         });
         unlisted.push(...more.unlisted);
+        noteDegraded(more.degraded);
         searches += more.searches;
         if (more.hits.length > 0) anyListed = true;
         const fresh = more.hits.filter((h) => !hostByUrl.has(h.url));
@@ -402,7 +416,7 @@ async function checkClaim(
     }
     warning =
       e instanceof ProviderError
-        ? { kind: e.kind, message: e.message }
+        ? { kind: e.kind, message: e.message, provider: e.provider }
         : { kind: "internal", message: e instanceof Error ? e.constructor.name : "unknown error" };
     return make("error", "unverifiable", "low", "unverifiable_error");
   }
@@ -589,11 +603,17 @@ async function* pipeline(
         };
 
   const kinds = (k: ClaimOutcome["kind"]) => outcomes.filter((o) => o.kind === k).length;
+  // Claims that ended in an error because the user's SearXNG instance gave nothing (named separately: the fix is theirs).
+  const searxFailed = outcomes.filter(
+    (o) => o.kind === "error" && o.warning?.provider === "searxng",
+  ).length;
   const facts: LimitationFacts = {
     noSearch: kinds("no_search"),
     budget: kinds("budget"),
-    errors: kinds("error"),
+    errors: kinds("error") - searxFailed,
+    searxngFailed: searxFailed,
     stopped: kinds("stopped"),
+    searchDegraded: [...new Set(outcomes.flatMap((o) => o.degraded ?? []))],
     ...(stopped && (stopped.kind === "quota_exhausted" || stopped.kind === "invalid_key")
       ? { stoppedBecause: stopped.kind }
       : {}),

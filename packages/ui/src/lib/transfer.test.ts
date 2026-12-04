@@ -16,7 +16,8 @@ const FAST = 100_000; // the lowest count import accepts; the real one (600,000)
 const settings: Settings = {
   ...DEFAULT_SETTINGS,
   provider: "gemini",
-  searchProvider: "brave",
+  searchProvider: "searxng",
+  searchUrl: "https://private-searx.example.net",
   llmKey: "AIza-SECRET-LLM-KEY-123",
   searchKey: "tvly-SECRET-SEARCH-KEY",
   models: { extract: "m-a", verify: "m-b", judge: "" },
@@ -40,12 +41,13 @@ describe("settings transfer code", () => {
     expect(code.startsWith(TRANSFER_PREFIX)).toBe(true);
     expect(code.length).toBeLessThan(1500);
     const flat = code + unb64(code.slice(TRANSFER_PREFIX.length));
-    for (const secret of ["SECRET", "AIza", "tvly", "gemini", "brave", "m-a"])
+    for (const secret of ["SECRET", "AIza", "tvly", "gemini", "searxng", "private-searx", "m-a"])
       expect(flat).not.toContain(secret);
     const back = await importSettings(code, PASS);
     expect(back).toEqual({
       provider: "gemini",
-      searchProvider: "brave",
+      searchProvider: "searxng",
+      searchUrl: settings.searchUrl,
       llmKey: settings.llmKey,
       searchKey: settings.searchKey,
       models: settings.models,
@@ -116,6 +118,7 @@ describe("settings transfer code", () => {
     expect(p).toEqual({
       provider: "openrouter",
       searchProvider: "tavily", // a code from before Brave existed means Tavily
+      searchUrl: "",
       llmKey: "k",
       searchKey: "",
       models: { extract: "", verify: "ok", judge: "" },
@@ -134,6 +137,7 @@ describe("settings transfer code", () => {
     const next = applyPayload(current, {
       provider: "gemini",
       searchProvider: "brave",
+      searchUrl: "",
       llmKey: "new",
       searchKey: "s",
       models: { extract: "", verify: "", judge: "" },

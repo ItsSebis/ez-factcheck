@@ -31,6 +31,8 @@ const policy = parseSourcePolicy(
 const app = createApp(env, {
   policy,
   safeFetch: createNodeSafeFetch(),
+  // Users' SearXNG instances: public addresses only, unless the operator opted in to private ones.
+  searxngFetch: createNodeSafeFetch({ allowPrivate: env.SEARXNG_ALLOW_PRIVATE }),
   logger: createLogger(),
   ...(env.SUGGEST_DB_PATH ? { suggestStore: createSqliteStore(env.SUGGEST_DB_PATH, 10) } : {}),
   ...(env.SHARE_DB_PATH

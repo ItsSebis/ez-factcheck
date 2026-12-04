@@ -40,12 +40,42 @@ export async function postJson(args: {
   timeoutMs: number;
   secrets: readonly string[];
 }): Promise<HttpResult> {
+  return requestJson({
+    ...args,
+    method: "POST",
+    headers: { "content-type": "application/json", ...args.headers },
+    body: JSON.stringify(args.body),
+  });
+}
+
+/** GET and parse JSON, with the same error handling as `postJson`. */
+export async function getJson(args: {
+  fetch: FetchLike;
+  provider: string;
+  url: string;
+  headers: Record<string, string>;
+  timeoutMs: number;
+  secrets: readonly string[];
+}): Promise<HttpResult> {
+  return requestJson({ ...args, method: "GET" });
+}
+
+async function requestJson(args: {
+  fetch: FetchLike;
+  provider: string;
+  url: string;
+  method: "GET" | "POST";
+  headers: Record<string, string>;
+  body?: string;
+  timeoutMs: number;
+  secrets: readonly string[];
+}): Promise<HttpResult> {
   let res: Response;
   try {
     res = await args.fetch(args.url, {
-      method: "POST",
-      headers: { "content-type": "application/json", ...args.headers },
-      body: JSON.stringify(args.body),
+      method: args.method,
+      headers: args.headers,
+      ...(args.body === undefined ? {} : { body: args.body }),
       signal: AbortSignal.timeout(args.timeoutMs),
     });
   } catch (e) {

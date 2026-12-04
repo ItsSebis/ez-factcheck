@@ -10,9 +10,9 @@ EZ-Factcheck is bring-your-own-key. A key is spendable money, so give this tool 
    - **Tavily:** keys can carry a usage limit; see its key-management guide. <https://docs.tavily.com/documentation/best-practices/api-key-management> (We could not confirm the exact options from the documentation; look at what your dashboard offers.)
 3. **A typical check costs a few cents.** A limit of a few dollars is plenty.
 
-## Search provider: Tavily or Brave
+## Search provider: Tavily, Brave or SearXNG
 
-Settings has a **Search provider** choice. Tavily is the default; Brave Search is an optional alternative. Keys are not interchangeable: pick the provider whose key you pasted.
+Settings has a **Search provider** choice. Tavily is the default; Brave Search and your own SearXNG instance are optional alternatives (SearXNG: free but self-run and less predictable, see [searxng.md](searxng.md)). Keys are not interchangeable: pick the provider whose key you pasted.
 
 |                                                     | Tavily                                                             | Brave Search                                                                                                     |
 | --------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |

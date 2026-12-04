@@ -43,7 +43,10 @@ export function TransferPanel({
       min: PASSPHRASE_MIN_LENGTH,
     });
 
-  const canExport = settings.llmKey.trim() !== "" || settings.searchKey.trim() !== "";
+  const canExport =
+    settings.llmKey.trim() !== "" ||
+    settings.searchKey.trim() !== "" ||
+    settings.searchUrl.trim() !== "";
 
   const doExport = async () => {
     setBusy(true);

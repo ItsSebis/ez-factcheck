@@ -3,6 +3,7 @@ import {
   DEFAULT_SETTINGS,
   clearKeys,
   effectiveModels,
+  hasSearch,
   loadSettings,
   saveSettings,
   type Settings,
@@ -45,6 +46,25 @@ describe("settings storage", () => {
     expect([...s.local.m.values()].join()).not.toContain("SECRET");
   });
 
+  it("remembers the SearXNG address as a preference (not a key), and hasSearch knows what counts as set up", () => {
+    const s = mk();
+    saveSettings(s, { ...withKeys, searchProvider: "searxng", searchUrl: "https://s.example.org" });
+    expect([...s.local.m.values()].join()).toContain("https://s.example.org");
+    expect(loadSettings(s).searchUrl).toBe("https://s.example.org");
+    clearKeys(s);
+    expect(loadSettings(s).searchUrl).toBe("https://s.example.org"); // removing keys leaves it
+    const base = { ...DEFAULT_SETTINGS };
+    expect(hasSearch({ ...base, searchKey: "k" })).toBe(true);
+    expect(hasSearch(base)).toBe(false);
+    expect(hasSearch({ ...base, searchProvider: "searxng" })).toBe(false);
+    expect(
+      hasSearch({ ...base, searchProvider: "searxng", searchUrl: "https://s.example.org" }),
+    ).toBe(true);
+    // a key alone does not make SearXNG usable, and the address alone does not make Tavily usable
+    expect(hasSearch({ ...base, searchProvider: "searxng", searchKey: "k" })).toBe(false);
+    expect(hasSearch({ ...base, searchUrl: "https://s.example.org" })).toBe(false);
+  });
+
   it("clearKeys removes keys from both stores but keeps preferences", () => {
     const s = mk();
     saveSettings(s, { ...withKeys, provider: "gemini", remember: true });
@@ -81,6 +101,19 @@ describe("settings storage", () => {
     expect(credentialHeaders({ ...withKeys, searchProvider: "brave" })["x-search-provider"]).toBe(
       "brave",
     );
+    // SearXNG: the instance address travels too (only for SearXNG), the key is optional.
+    const sx = credentialHeaders({
+      ...withKeys,
+      searchProvider: "searxng",
+      searchUrl: " https://search.example.org ",
+      searchKey: "",
+    });
+    expect(sx["x-search-provider"]).toBe("searxng");
+    expect(sx["x-search-url"]).toBe("https://search.example.org");
+    expect(sx["x-search-key"]).toBeUndefined();
+    expect(
+      credentialHeaders({ ...withKeys, searchUrl: "https://x.example.org" })["x-search-url"],
+    ).toBeUndefined();
   });
 });
 

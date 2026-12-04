@@ -57,6 +57,8 @@ export type ClaimSearchResult = {
   blocked: number;
   /** Searches actually issued for this claim (0 to 2). */
   searches: number;
+  /** Upstream engines that did not answer (SearXNG): the hits may be incomplete. */
+  degraded: string[];
   queries: string[];
   /** Set when the run's search budget stopped us before a hit was found. */
   skipped?: "budget";
@@ -86,7 +88,14 @@ export async function searchForClaim(args: {
     maxTier,
     ...(args.regionOrder ? { regionOrder: args.regionOrder } : {}),
   });
-  const out: ClaimSearchResult = { hits: [], unlisted: [], blocked: 0, searches: 0, queries: [] };
+  const out: ClaimSearchResult = {
+    hits: [],
+    unlisted: [],
+    blocked: 0,
+    searches: 0,
+    degraded: [],
+    queries: [],
+  };
   const seenUnlisted = new Set<string>();
 
   const attempt = async (query: string): Promise<boolean> => {
@@ -102,6 +111,7 @@ export async function searchForClaim(args: {
       ...(args.region ? { region: args.region } : {}),
     });
     args.budget.recordSearchCredits(res.credits);
+    for (const d of res.degraded ?? []) if (!out.degraded.includes(d)) out.degraded.push(d);
     const filtered = filterHits(args.policy, res.hits);
     out.blocked += filtered.blocked;
     for (const u of filtered.unlisted)

@@ -42,11 +42,16 @@ export function guardedLookup(inner: LookupFn = dnsLookup as LookupFn): LookupFn
  * request and re-checked here for defence in depth.
  */
 export function createNodeSafeFetch(
-  opts: { lookup?: LookupFn | undefined; connectTimeoutMs?: number } = {},
+  opts: {
+    lookup?: LookupFn | undefined;
+    connectTimeoutMs?: number;
+    /** No address check at all: only for the operator's own SearXNG setting SEARXNG_ALLOW_PRIVATE. */
+    allowPrivate?: boolean;
+  } = {},
 ): SafeFetchLike {
   const agent = new Agent({
     connect: {
-      lookup: guardedLookup(opts.lookup) as never,
+      ...(opts.allowPrivate ? {} : { lookup: guardedLookup(opts.lookup) as never }),
       timeout: opts.connectTimeoutMs ?? 5000,
     },
     // No connection reuse across users: every fetch is a fresh, checked connection.
@@ -56,7 +61,7 @@ export function createNodeSafeFetch(
   });
   return async (url, init) => {
     const host = new URL(url).hostname.replace(/^\[|\]$/g, "");
-    if (isIP(host) && isBlockedIp(host))
+    if (!opts.allowPrivate && isIP(host) && isBlockedIp(host))
       throw new TypeError("fetch failed", { cause: new Error("EZ_BLOCKED_ADDRESS " + host) });
     return (await undiciFetch(url, {
       ...(init as object),

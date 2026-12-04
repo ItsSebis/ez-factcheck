@@ -80,6 +80,15 @@ describe("summary and limitations", () => {
       "Schlüssel mitten in der Prüfung abgelehnt",
     );
   });
+  it("says when search engines behind the search provider did not answer, in both languages", () => {
+    expect(limitations({ ...none, searchDegraded: ["google (CAPTCHA)", "bing"] }, "en")).toEqual([
+      'Some search engines behind your SearXNG instance did not answer (google (CAPTCHA), bing): the search may have been incomplete. "Unverifiable" then does not mean no source exists.',
+    ]);
+    expect(limitations({ ...none, searchDegraded: ["google"] }, "de")[0]).toContain(
+      "SearXNG-Instanz haben nicht geantwortet (google)",
+    );
+    expect(limitations({ ...none, searchDegraded: [] }, "en")).toEqual([]);
+  });
   it("lists each problem", () => {
     const l = limitations(
       {

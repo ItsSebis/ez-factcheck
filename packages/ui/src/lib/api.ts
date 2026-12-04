@@ -7,6 +7,9 @@ export function credentialHeaders(s: Settings): Record<string, string> {
   return {
     "x-llm-provider": s.provider,
     "x-search-provider": s.searchProvider,
+    ...(s.searchProvider === "searxng" && s.searchUrl.trim()
+      ? { "x-search-url": s.searchUrl.trim() }
+      : {}),
     "x-llm-key": s.llmKey.trim(),
     ...(s.searchKey.trim() ? { "x-search-key": s.searchKey.trim() } : {}),
     "x-llm-model-extract": m.extract,
@@ -94,6 +97,33 @@ export async function streamCheck(
     }
   } catch {
     if (!signal?.aborted) fail({ kind: "network", message: "The connection was interrupted." });
+  }
+}
+
+/** What the server offers beyond the basics (GET /api/config). Unknown or unreadable: everything is assumed available, a failed check then explains itself. */
+export type ServerOffers = {
+  urlInput: boolean;
+  searxng: { enabled: boolean; allowPrivate: boolean };
+};
+
+export async function fetchServerOffers(baseUrl = ""): Promise<ServerOffers> {
+  const unknown: ServerOffers = { urlInput: true, searxng: { enabled: true, allowPrivate: false } };
+  try {
+    const res = await fetch(`${baseUrl}/api/config`);
+    const b = (await res.json()) as {
+      urlInput?: boolean;
+      searxng?: { enabled?: boolean; allowPrivate?: boolean };
+    };
+    return {
+      urlInput: b.urlInput !== false,
+      // An older server has no such field and no SearXNG.
+      searxng: {
+        enabled: b.searxng?.enabled === true,
+        allowPrivate: b.searxng?.allowPrivate === true,
+      },
+    };
+  } catch {
+    return unknown;
   }
 }
 

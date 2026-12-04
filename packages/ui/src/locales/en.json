@@ -156,5 +156,14 @@
   "transfer.problem.generic": "That did not work.",
   "settings.searchProvider": "Search provider",
   "settings.searchTavilyNote": "Tavily: pay as you go, about $0.008 per search credit, 1,000 free credits a month, no card needed to start.",
-  "settings.searchBraveNote": "Brave Search: about $0.005 per request, but it asks for a credit card when you sign up, even for its monthly free credit. It returns shorter excerpts than Tavily and covers only the first, highest-ranked sources of the source list in each search, so more claims may end as “unverifiable”."
+  "settings.searchBraveNote": "Brave Search: about $0.005 per request, but it asks for a credit card when you sign up, even for its monthly free credit. It returns shorter excerpts than Tavily and covers only the first, highest-ranked sources of the source list in each search, so more claims may end as “unverifiable”.",
+  "settings.searchSearxngLabel": "SearXNG (self-hosted)",
+  "settings.searchSearxngNote": "SearXNG is free, but you run it, so it can be less reliable than a paid provider: there is no service guarantee. The engines behind it (Google, Bing and others) can rate-limit or block it at any time, and quality can drop mid-session without warning. Results are merged from the engines you set up, are not ranked for relevance and come as short excerpts, so more claims may end as “unverifiable”. The instance needs json enabled in its settings.yml.",
+  "settings.searxUrl": "SearXNG instance address",
+  "settings.searxUrlHelp": "For example https://search.example.org. Your searches go to this address.",
+  "settings.searxSetup": "How to set up SearXNG",
+  "settings.searxKey": "Access key for the instance (optional)",
+  "settings.searxKeyHelp": "Only if your instance sits behind a proxy that asks for a key; it is sent as a Bearer token. SearXNG itself has none.",
+  "settings.searxUnavailable": "This server cannot use SearXNG (it needs a server that can fetch safely; Cloudflare Workers cannot). Pick Tavily or Brave Search, or use a self-hosted EZ-Factcheck server.",
+  "settings.searxPublicOnly": "This server only reaches SearXNG instances with a public https address, not one on your home network or localhost."
 }

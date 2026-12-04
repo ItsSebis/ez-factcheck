@@ -103,6 +103,23 @@ const noSourceSegment = {
     },
   ],
 };
+/** A text containing this marker gets the same claim worded differently, so the claim cache does not answer it. */
+const FLAKY = "FLAKY-SUCHE";
+const flakySegment = {
+  language: "de",
+  statements: [
+    {
+      quote: CLAIM,
+      type: "fact_claim",
+      claim: "Die Arbeitslosenquote in Deutschland betrug im Jahr 2023 genau 5,7 Prozent.",
+      checkable: true,
+      ref_period: "2023",
+      search_query: "Arbeitslosenquote Deutschland 2023 flaky",
+      opinion_kind: null,
+      rationale: "Zahl",
+    },
+  ],
+};
 const ABOUT_PAGE =
   "Über uns. Die Beispiel-Nachrichten GmbH gehört zu 100 Prozent der Stiftung Beispiel. Korrekturen werden unter jedem Artikel veröffentlicht und geprüft.";
 answers["assess"] = {
@@ -132,6 +149,23 @@ const json = (body: unknown) =>
 
 const fakeFetch = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+  if (url.includes(".example.org/search?")) {
+    // SearXNG: a snippet in "content"; flaky.example.org also reports an engine that did not answer.
+    const q = new URL(url).searchParams.get("q") ?? "";
+    return json({
+      results: /site:/.test(q)
+        ? [
+            {
+              url: "https://www.destatis.de/DE/arbeit.html",
+              title: "Arbeitsmarkt",
+              content: `${PASSAGE} Quelle: Bundesagentur für Arbeit.`,
+              publishedDate: "2026-01-10T08:00:00",
+            },
+          ]
+        : [],
+      unresponsive_engines: url.includes("flaky.") ? [["google", "CAPTCHA"]] : [],
+    });
+  }
   if (url.includes("api.search.brave.com")) {
     // Brave: a description instead of page text, and the site: terms inside the query.
     const sent = JSON.parse(String(init?.body ?? "{}")) as { q?: string };
@@ -179,12 +213,15 @@ const fakeFetch = async (input: string | URL | Request, init?: RequestInit): Pro
   };
   const name = body.response_format?.json_schema?.name ?? "";
   const marked = JSON.stringify(body).includes(NO_SOURCE);
+  const flaky = JSON.stringify(body).includes(FLAKY);
   const answer =
-    name === "segment" && marked
-      ? noSourceSegment
-      : name === "query" && marked
-        ? { query: `${NO_SOURCE} Alternative` }
-        : (answers[name] ?? { ok: true });
+    name === "segment" && flaky
+      ? flakySegment
+      : name === "segment" && marked
+        ? noSourceSegment
+        : name === "query" && marked
+          ? { query: `${NO_SOURCE} Alternative` }
+          : (answers[name] ?? { ok: true });
   return json({
     choices: [{ message: { content: JSON.stringify(answer) }, finish_reason: "stop" }],
     usage: { prompt_tokens: 100, completion_tokens: 50, cost: 0.0002 },
@@ -195,6 +232,8 @@ const ADMIN_TOKEN = "e2e-admin-token-0123456789";
 const api = createApp(parseEnv({ RATE_LIMIT_PER_MIN: "0", SUGGEST_SOURCES: "true", ADMIN_TOKEN }), {
   policy,
   fetch: fakeFetch,
+  // Present so SearXNG counts as available; the fake network answers for it (fetch above wins).
+  searxngFetch: fakeFetch as never,
   safeFetch: async () =>
     new Response(`<html><body><p>${ABOUT_PAGE}</p></body></html>`, {
       headers: { "content-type": "text/html" },

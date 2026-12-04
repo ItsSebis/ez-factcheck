@@ -759,6 +759,39 @@ describe("degradation and errors", () => {
     expect(events.at(-1)).toMatchObject({ type: "error", error: { kind: "invalid_key" } });
     expect(events.some((e) => e.type === "result")).toBe(false);
   });
+  it("tells the reader when the search engines behind the search provider did not all answer", async () => {
+    const { deps } = setup();
+    const degradedSearch = {
+      id: "stub-searxng",
+      async search() {
+        return { hits: [destatis], credits: 0, degraded: ["google (CAPTCHA)"] };
+      },
+    };
+    const result = resultOf(await run({ ...deps, search: degradedSearch }));
+    expect(result.claims[0]!.verdict).toBe("true"); // the hits that did arrive still count
+    expect(result.limitations.join(" ")).toMatch(/Suchmaschinen hinter deiner SearXNG-Instanz/);
+    expect(result.limitations.join(" ")).toContain("google (CAPTCHA)");
+    expect(result.meta.cost).not.toHaveProperty("searchCredits");
+  });
+  it("a SearXNG instance that returned nothing is named as the reason, not 'technical problems'", async () => {
+    const { deps } = setup();
+    const blind = {
+      id: "searxng",
+      async search(): Promise<never> {
+        throw new ProviderError("rate_limited", "searxng", "its search engines did not answer");
+      },
+    };
+    const result = resultOf(await run({ ...deps, search: blind }));
+    expect(result.claims[0]!.verdict).toBe("unverifiable");
+    const text = result.limitations.join(" ");
+    expect(text).toMatch(/SearXNG-Instanz hat nichts geliefert/);
+    expect(text).not.toMatch(/technischen Problemen/);
+  });
+  it("says nothing about engines when none failed", async () => {
+    const { deps } = setup();
+    const result = resultOf(await run(deps));
+    expect(result.limitations.join(" ")).not.toMatch(/SearXNG|Suchmaschinen/);
+  });
   describe("a provider that refuses part-way (no credit, quota, key)", () => {
     const Q = [
       "The unemployment rate was 5.7 percent in 2023.",

@@ -28,7 +28,7 @@ const MAX_FIELD = 512;
 
 export type TransferPayload = Pick<
   Settings,
-  "provider" | "searchProvider" | "llmKey" | "searchKey" | "models"
+  "provider" | "searchProvider" | "searchUrl" | "llmKey" | "searchKey" | "models"
 >;
 
 export type TransferProblem =
@@ -113,6 +113,7 @@ export async function exportSettings(
     provider: s.provider,
     llmKey: s.llmKey,
     searchProvider: s.searchProvider,
+    searchUrl: s.searchUrl,
     searchKey: s.searchKey,
     models: s.models,
   };
@@ -159,6 +160,7 @@ export function parsePayload(raw: unknown): TransferPayload {
   return {
     provider,
     searchProvider,
+    searchUrl: field(o["searchUrl"]),
     llmKey: field(o["llmKey"]),
     searchKey: field(o["searchKey"]),
     models: {

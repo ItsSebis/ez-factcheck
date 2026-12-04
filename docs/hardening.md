@@ -4,19 +4,20 @@ What the server does to stay up and keep your data out of its own logs. All limi
 
 ## Abuse controls
 
-| Control                                                       | Default                                                                                    | Where                         |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------- |
-| Rate limit per client (token bucket) for `/api/check`         | 10 per minute, burst 5                                                                     | `rate-limit.ts`, `context.ts` |
-| Rate limit for `/api/test-key`                                | twice the check allowance                                                                  | same                          |
-| Hosted mode (`HOSTED_MODE=true`)                              | half the allowance                                                                         | `context.ts`                  |
-| Checks running at once, per client / in total                 | 2 / 10                                                                                     | `ConcurrencyLimiter`          |
-| Overall deadline for one check                                | 300 s, then an error event and the slot is freed                                           | `check-route.ts`              |
-| Text length, claims per run, tokens per run, searches per run | 8,000 chars, 15, 250,000, 25                                                               | `env.ts`, core budget         |
-| Request body                                                  | about 5.4 MB (a 4 MB image as base64); text over twice the limit is refused before parsing | `check-route.ts`              |
-| Image                                                         | type judged by its bytes, 4 MB                                                             | core `ingest/image.ts`        |
-| URL                                                           | 2,048 characters, SSRF rules (M3)                                                          | core `ingest/ssrf.ts`         |
-| Slow clients                                                  | headers within 15 s, request within 60 s, idle connections closed after 5 s                | `server-limits.ts`            |
-| Open connections, header count, header size                   | 1,000, 50, 16 KB                                                                           | `server-limits.ts`            |
+| Control                                                       | Default                                                                                                                             | Where                                        |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Rate limit per client (token bucket) for `/api/check`         | 10 per minute, burst 5                                                                                                              | `rate-limit.ts`, `context.ts`                |
+| Rate limit for `/api/test-key`                                | twice the check allowance                                                                                                           | same                                         |
+| Hosted mode (`HOSTED_MODE=true`)                              | half the allowance                                                                                                                  | `context.ts`                                 |
+| Checks running at once, per client / in total                 | 2 / 10                                                                                                                              | `ConcurrencyLimiter`                         |
+| Overall deadline for one check                                | 300 s, then an error event and the slot is freed                                                                                    | `check-route.ts`                             |
+| Text length, claims per run, tokens per run, searches per run | 8,000 chars, 15, 250,000, 25                                                                                                        | `env.ts`, core budget                        |
+| Request body                                                  | about 5.4 MB (a 4 MB image as base64); text over twice the limit is refused before parsing                                          | `check-route.ts`                             |
+| Image                                                         | type judged by its bytes, 4 MB                                                                                                      | core `ingest/image.ts`                       |
+| URL                                                           | 2,048 characters, SSRF rules (M3)                                                                                                   | core `ingest/ssrf.ts`                        |
+| SearXNG address (supplied by the visitor)                     | public https only, connect-time address check, a few ports; private networks only with `SEARXNG_ALLOW_PRIVATE=true`; off on Workers | `providers/searxng.ts`, `safe-fetch-node.ts` |
+| Slow clients                                                  | headers within 15 s, request within 60 s, idle connections closed after 5 s                                                         | `server-limits.ts`                           |
+| Open connections, header count, header size                   | 1,000, 50, 16 KB                                                                                                                    | `server-limits.ts`                           |
 
 Refused requests get `429` with `Retry-After` (`too_many_requests`), or `503` (`busy`) when the whole server is at its cap. Invalid requests still use up rate-limit tokens, so probing with bad input is not free.
 

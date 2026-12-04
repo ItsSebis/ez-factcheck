@@ -156,8 +156,12 @@ export type LimitationFacts = {
   noSearch: number;
   budget: number;
   errors: number;
+  /** Claims not checked because the user's SearXNG instance returned nothing or refused. */
+  searxngFailed?: number;
   /** Claims left unchecked because a provider refused (no credit, quota, key) part-way through. */
   stopped: number;
+  /** Search engines (behind a SearXNG instance) that did not answer during the check. */
+  searchDegraded?: readonly string[];
   stoppedBecause?: "quota_exhausted" | "invalid_key";
   overCap: number;
   /** Pieces of a long text that could not be read by the model. */
@@ -195,6 +199,12 @@ export function limitations(f: LimitationFacts, lang: Language): string[] {
         ? `${f.budget} Aussage(n) nicht geprüft: Das Limit für diese Prüfung war erreicht.`
         : `${f.budget} claim(s) not checked: the limit for this check was reached.`,
     );
+  if (f.searxngFailed && f.searxngFailed > 0)
+    out.push(
+      de
+        ? `${f.searxngFailed} Aussage(n) nicht geprüft: Deine SearXNG-Instanz hat nichts geliefert (ihre Suchmaschinen antworten nicht oder sie hat die Anfrage abgelehnt). „Schlüssel testen“ in den Einstellungen zeigt den Grund.`
+        : `${f.searxngFailed} claim(s) not checked: your SearXNG instance returned nothing (its search engines did not answer, or it refused the request). "Test key" in Settings shows the reason.`,
+    );
   if (f.errors > 0)
     out.push(
       de
@@ -211,6 +221,14 @@ export function limitations(f: LimitationFacts, lang: Language): string[] {
           ? `${f.stopped} Aussage(n) nicht geprüft: Bei einem Anbieter ist das Guthaben oder Kontingent aufgebraucht. Gezeigt ist, was bis dahin fertig war.`
           : `${f.stopped} claim(s) not checked: a provider has no credit or quota left. What is shown was finished before that.`,
     );
+  if (f.searchDegraded && f.searchDegraded.length > 0) {
+    const names = f.searchDegraded.join(", ");
+    out.push(
+      de
+        ? `Einige Suchmaschinen hinter deiner SearXNG-Instanz haben nicht geantwortet (${names}): Die Suche kann unvollständig gewesen sein. „Nicht prüfbar“ heißt dann nicht, dass es keine Quelle gibt.`
+        : `Some search engines behind your SearXNG instance did not answer (${names}): the search may have been incomplete. "Unverifiable" then does not mean no source exists.`,
+    );
+  }
   if (f.overCap > 0)
     out.push(
       de

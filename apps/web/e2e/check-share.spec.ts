@@ -396,3 +396,66 @@ test("the real test server offers the Link tab", async ({ page }) => {
   await page.getByRole("link", { name: "Check a text" }).click();
   await expect(page.getByRole("tab", { name: "Link" })).toBeEnabled();
 });
+
+test("search provider SearXNG: address and note, announced to the server, a check works, failed engines are reported", async ({
+  page,
+}) => {
+  const sent: { provider: string; url: string }[] = [];
+  page.on("request", (r) => {
+    const h = r.headers();
+    if (h["x-search-provider"] && r.url().includes("/api/check"))
+      sent.push({ provider: h["x-search-provider"], url: h["x-search-url"] ?? "" });
+  });
+  await page.goto("/#/settings");
+  await page.getByLabel("Provider API key").fill("sk-or-v1-e2e0123456789abcdef0123456789");
+  await page.getByLabel("Search provider").selectOption("searxng");
+  await expect(page.getByText(/SearXNG is free, but you run it/)).toBeVisible();
+  await expect(page.getByText(/less reliable than a paid provider/)).toBeVisible();
+  await expect(page.getByLabel("Access key for the instance (optional)")).toBeVisible();
+  // No address yet: the check page says search is not set up.
+  await page.getByRole("link", { name: "Check a text" }).click();
+  await expect(page.getByText(/No search set up/)).toBeVisible();
+
+  await page.goto("/#/settings");
+  await page.getByLabel("SearXNG instance address").fill("https://search.example.org");
+  await page.getByRole("button", { name: "Test key" }).click();
+  await expect(page.getByText("All good.")).toBeVisible();
+  await page.getByRole("link", { name: "Check a text" }).click();
+  await expect(page.getByText(/No search set up/)).toHaveCount(0);
+  await page.getByLabel("Text to check").fill(TEXT);
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "Bestätigt durch destatis.de" }).first(),
+  ).toContainText("Wahr", { timeout: 30_000 });
+  expect(sent).toEqual([{ provider: "searxng", url: "https://search.example.org" }]);
+  await expect(page.getByText(/Suchmaschinen hinter deiner SearXNG-Instanz/)).toHaveCount(0);
+
+  // An instance whose engines did not all answer: the result says the search may be incomplete.
+  await page.goto("/#/settings");
+  await page.getByLabel("Adresse der SearXNG-Instanz").fill("https://flaky.example.org");
+  await page.getByRole("link", { name: "Text prüfen" }).click();
+  await page.getByLabel("Zu prüfender Text").fill(`${TEXT} FLAKY-SUCHE`);
+  await page.getByRole("button", { name: "Prüfen", exact: true }).click();
+  await expect(page.getByText(/Suchmaschinen hinter deiner SearXNG-Instanz/)).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page.getByText(/google \(CAPTCHA\)/)).toBeVisible();
+});
+
+test("a server without SearXNG support says so in settings and disables the choice", async ({
+  page,
+}) => {
+  await page.route("**/api/config", (route) =>
+    route.fulfill({
+      json: {
+        hostedMode: false,
+        maxInputChars: 8000,
+        urlInput: false,
+        searxng: { enabled: false, allowPrivate: false },
+        share: { enabled: true, maxTtlDays: 30, defaultTtlDays: 7 },
+      },
+    }),
+  );
+  await page.goto("/#/settings");
+  await expect(page.getByRole("option", { name: "SearXNG (self-hosted)" })).toBeDisabled();
+});

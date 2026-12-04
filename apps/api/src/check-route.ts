@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { streamSSE } from "hono/streaming";
 import { z } from "zod";
-import { buildProviders, readCredentials } from "./byok.js";
+import { buildProviders, readCredentials, searxngSupport } from "./byok.js";
 import {
   RunBudget,
   redactSecrets,
@@ -75,8 +75,8 @@ export function checkRoute(ctx: AppContext): Hono {
         `The text is longer than ${env.MAX_INPUT_CHARS} characters.`,
       );
 
-    const built = buildProviders(cred.value, ctx.fetch);
-    if (!built.ok) return fail(401, "invalid_key", built.message);
+    const built = buildProviders(cred.value, ctx.fetch, searxngSupport(ctx));
+    if (!built.ok) return fail(built.status, built.kind, built.message);
 
     // Checks running at once are capped per client and in total.
     const slot = ctx.concurrency.acquire(ctx.clientOf(c));

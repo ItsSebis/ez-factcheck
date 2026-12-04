@@ -11,7 +11,7 @@ pnpm --filter @ez-factcheck/extension build        # writes apps/extension/dist
 
 In Chrome: `chrome://extensions`, turn on **Developer mode**, **Load unpacked**, choose `apps/extension/dist`. Needs Chrome 116 or newer (side panel API).
 
-Then click the toolbar icon, open **Settings**, enter the address of an EZ-Factcheck server (your own, see `docs/deploy-proxmox.md`; `http://localhost:8788` works for one on this computer), press **Save and allow** (Chrome asks to let the extension talk to that one address), and add your provider key and, for source checking, a Tavily or Brave Search key (pick the search provider in Settings).
+Then click the toolbar icon, open **Settings**, enter the address of an EZ-Factcheck server (your own, see `docs/deploy-proxmox.md`; `http://localhost:8788` works for one on this computer), press **Save and allow** (Chrome asks to let the extension talk to that one address), and add your provider key and, for source checking, a search key (Tavily or Brave Search) or the address of your own SearXNG instance (pick the search provider in Settings; SearXNG needs a server that can reach it, see [docs/searxng.md](../../docs/searxng.md)).
 
 ## Store package
 

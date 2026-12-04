@@ -63,7 +63,16 @@ export type SearchOptions = {
   discovery?: boolean;
 };
 
-export type SearchResponse = { hits: SearchHit[]; credits: number };
+export type SearchResponse = {
+  hits: SearchHit[];
+  /** Billing units used (Tavily credits, Brave requests; 0 for a free self-hosted search). */
+  credits: number;
+  /**
+   * Upstream engines that did not answer, when the provider can tell (SearXNG). The hits are then
+   * possibly incomplete; the run says so instead of reading "nothing found" as "nothing exists".
+   */
+  degraded?: string[];
+};
 
 export interface SearchProvider {
   readonly id: string;
