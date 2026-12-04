@@ -114,7 +114,7 @@ The API passes OpenRouter's own message through for a rejected key ("User not fo
 
 ### F11 (docs): things that are consistent and worth knowing
 
-- `package.json` versions still say `0.0.0` while tags are `v0.1.x`.
+- `package.json` versions said `0.0.0` while tags were `v0.1.x`: now `0.1.2` everywhere (bumped after the `v0.1.2` tag, so the tag itself still has the old numbers).
 - `docs/M6-REPORT.md` says Workers rate limiting and cache are per isolate; the live site confirms the share limit trips quickly. Cloudflare's own rate limiting rule is still a todo.
 - The hosting line in the legal data, the public phone number in the Imprint and the missing mention of the extension in the privacy text (carried over from earlier) are still open.
 
